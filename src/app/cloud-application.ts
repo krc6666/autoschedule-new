@@ -3,6 +3,7 @@ import { CloudError, type CloudBackend } from "./cloud-contract";
 import { CloudWorkspace } from "./cloud-workspace";
 import {
   createBrowserCloudPersistence,
+  editorSessionId,
   readCloudRecoveryFile,
   type BrowserCloudPersistence,
 } from "../infrastructure/cloud-recovery-store";
@@ -20,6 +21,9 @@ import {
 } from "../ui/components/operation-audit-page";
 import { WorkspaceVersionsController } from "./workspace-versions-controller";
 import { EditorSessionPoller } from "./editor-session-poller";
+import type { AccountAccess } from "./account-access";
+import { AccountPanelElement } from "../ui/components/account-panel";
+import { ReadonlyWorkspaceElement } from "../ui/components/readonly-workspace";
 import {
   WorkspaceVersionsPageElement,
   type WorkspaceVersionsCommand,
@@ -27,21 +31,6 @@ import {
 
 const TOKEN_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function editorSessionId(scope: string): string {
-  const key = `autoschedule.editor-session:${scope}`;
-  try {
-    const existing = sessionStorage.getItem(key);
-    if (existing) return existing;
-    const value =
-      globalThis.crypto?.randomUUID?.() ??
-      `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    sessionStorage.setItem(key, value);
-    return value;
-  } catch {
-    return `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  }
-}
 
 export interface CloudApplicationOptions {
   persistence?: (scope: string, userId: string) => BrowserCloudPersistence;
@@ -63,7 +52,7 @@ export function mountCloudApplication(
   const now = options.now ?? Date.now;
   const token = new URLSearchParams(location.hash.slice(1)).get("schedule");
   let disposed = false;
-  if (token !== null) {
+  if (token !== null && !backend.accounts) {
     const view = new PublicScheduleElement();
     root.replaceChildren(view);
     if (!TOKEN_PATTERN.test(token))
@@ -89,12 +78,20 @@ export function mountCloudApplication(
   }
 
   const panel = new CloudPanelElement();
+  const accountPanel = new AccountPanelElement();
   const editorRoot = document.createElement("div");
   const auditRoot = document.createElement("div");
   const versionsRoot = document.createElement("div");
   versionsRoot.hidden = true;
   auditRoot.hidden = true;
-  root.replaceChildren(panel, editorRoot, auditRoot, versionsRoot);
+  root.replaceChildren(
+    panel,
+    accountPanel,
+    editorRoot,
+    auditRoot,
+    versionsRoot
+  );
+  let access: AccountAccess | null = null;
   let audit: OperationAuditController | null = null;
   let versions: WorkspaceVersionsController | null = null;
   let workspace: CloudWorkspace | null = null;
@@ -145,6 +142,8 @@ export function mountCloudApplication(
       versionsPage.canRestore = !state.conflict;
     }
     panel.state = state;
+    accountPanel.access = access;
+    accountPanel.busy = state.busy;
   };
   const closeEditor = () => {
     sessionPoller.stop();
@@ -152,7 +151,8 @@ export function mountCloudApplication(
     heartbeatTimer = undefined;
     if (sessionHeld) {
       sessionHeld = false;
-      void backend.releaseSession(sessionId).catch(() => {});
+      // Other tabs on the same device share this id. Closing one tab must not
+      // release their lease; explicit logout releases, abnormal closure expires.
     }
     versions?.dispose();
     versions = null;
@@ -173,10 +173,55 @@ export function mountCloudApplication(
     workspace = null;
     editorRoot.replaceChildren();
   };
+  const authorizeRead = async () => {
+    if (backend.accounts && access)
+      await backend.accounts.check(access, sessionId);
+    await backend.touchSession(sessionId);
+  };
   const mountEditor = (current: CloudWorkspace) => {
+    if (access && !access.canWrite) {
+      const view = new ReadonlyWorkspaceElement();
+      view.model = current.store.getState().model;
+      view.addEventListener("readonly-export", (event) => {
+        const { kind, date } = (
+          event as CustomEvent<{ kind: "config" | "schedule"; date: string }>
+        ).detail;
+        void (async () => {
+          try {
+            await authorizeRead();
+            if (disposed || workspace !== current || state.sessionPaused)
+              return;
+            const { buildConfigWorkbook, writeWorkbook } =
+              await import("../infrastructure/excel");
+            const { buildReadonlyScheduleWorkbook } =
+              await import("../infrastructure/readonly-workbook");
+            if (disposed || workspace !== current) return;
+            const model = current.store.getState().model;
+            writeWorkbook(
+              kind === "config"
+                ? buildConfigWorkbook(model)
+                : buildReadonlyScheduleWorkbook(model, date),
+              `${model.activeGroupId}组_${kind === "config" ? "配置" : date + "班表"}.xlsx`
+            );
+          } catch (error) {
+            pauseSession(error);
+          }
+        })();
+      });
+      editorRoot.replaceChildren(view);
+      editor = {
+        dispose: () => view.remove(),
+        canTransferWorkspace: () => true,
+        hasUnsavedRules: () => false,
+        confirmLeaveRules: () => true,
+      };
+      return;
+    }
     editor = (options.mountEditor ?? mountAutoscheduleApp)(editorRoot, {
       store: current.store,
       cloud: true,
+      access: access ?? undefined,
+      authorizeRead: backend.accounts ? authorizeRead : undefined,
       preferences: persistence!.preferences,
       onRulesChange: () => render(),
       shouldWarnOnExit: () =>
@@ -241,6 +286,10 @@ export function mountCloudApplication(
   const connect = async () => {
     const request = ++epoch;
     closeEditor();
+    access = null;
+    accountPanel.online = null;
+    accountPanel.open = false;
+    accountPanel.accounts = [];
     render({
       phase: "loading",
       busy: true,
@@ -249,6 +298,7 @@ export function mountCloudApplication(
       notice: null,
       saveFeedback: { phase: "idle" },
       outgoingRequest: null,
+      access: null,
     });
     try {
       const userId = await backend.currentUser();
@@ -265,6 +315,21 @@ export function mountCloudApplication(
         });
         return;
       }
+      if (backend.accounts) {
+        access = await backend.accounts.status();
+        if (disposed || request !== epoch) return;
+        render({ access });
+        if (access.status !== "approved") {
+          render({
+            phase: "account",
+            busy: false,
+            message: "",
+            dirty: false,
+            conflict: false,
+          });
+          return;
+        }
+      }
       await backend.acquireSession(sessionId);
       if (disposed || request !== epoch) {
         void backend.releaseSession(sessionId).catch(() => {});
@@ -275,21 +340,48 @@ export function mountCloudApplication(
       if (disposed || request !== epoch) return;
       persistence = (options.persistence ?? createBrowserCloudPersistence)(
         scope,
-        userId
+        access
+          ? `${userId}:${access.admin ? "admin" : access.groupId}:${access.canWrite ? "write" : "read"}`
+          : userId
       );
       workspace = new CloudWorkspace(
         backend,
         remote,
         persistence.recovery,
-        sessionId
+        sessionId,
+        access ?? undefined
       );
       const current = workspace;
       current.onChange = () => render();
       mountEditor(current);
+      const refreshOnline = async () => {
+        if (!backend.accounts) return;
+        try {
+          const peers = await backend.accounts.online(sessionId);
+          if (!disposed && workspace === current) accountPanel.online = peers;
+        } catch {
+          if (!disposed && workspace === current) accountPanel.online = null;
+        }
+      };
+      void refreshOnline();
+      if (token !== null && backend.accounts) {
+        if (!TOKEN_PATTERN.test(token)) throw new Error("查看链接不完整。");
+        const publicView = new PublicScheduleElement();
+        publicView.schedule = await backend.readPublication(token);
+        if (disposed || workspace !== current) return;
+        editor?.dispose();
+        editorRoot.replaceChildren(publicView);
+        editor = {
+          dispose: () => publicView.remove(),
+          canTransferWorkspace: () => true,
+          hasUnsavedRules: () => false,
+          confirmLeaveRules: () => true,
+        };
+      }
       heartbeatTimer = window.setInterval(() => {
-        void backend
-          .touchSession(sessionId)
+        void authorizeRead()
           .then(() => {
+            void refreshOnline();
             if (!disposed && workspace === current && state.sessionPaused) {
               render({
                 sessionPaused: false,
@@ -385,6 +477,72 @@ export function mountCloudApplication(
   };
   const handle = async (command: CloudCommand) => {
     if (pendingCommand !== null || disposed) return;
+    if (
+      command.type === "accounts" ||
+      command.type === "manage-account" ||
+      command.type === "apply-account"
+    ) {
+      if (!backend.accounts) return;
+      if (command.type !== "apply-account" && !access?.admin) return;
+      pendingCommand = command.type;
+      render({ busy: true });
+      try {
+        if (command.type === "apply-account") {
+          access = await backend.accounts.apply(command.group, command.name);
+          render({
+            access,
+            message: "申请已提交，等待管理员批准。",
+            notice: "info",
+          });
+        } else if (command.type === "accounts") {
+          accountPanel.open = !accountPanel.open;
+          if (accountPanel.open)
+            accountPanel.accounts = await backend.accounts.list(sessionId);
+        } else {
+          await backend.accounts.manage(
+            sessionId,
+            command.id,
+            command.group,
+            command.write,
+            command.status
+          );
+          accountPanel.accounts = await backend.accounts.list(sessionId);
+          render({
+            message: "账号权限已在服务器更新，旧页面后续请求将按新权限执行。",
+            notice: "info",
+          });
+        }
+      } catch (error) {
+        render({
+          message: error instanceof Error ? error.message : "账号操作未成功",
+          notice: "error",
+        });
+      } finally {
+        pendingCommand = null;
+        render({ busy: false });
+      }
+      return;
+    }
+    if (
+      access &&
+      !access.canWrite &&
+      [
+        "save",
+        "restore",
+        "restore-version",
+        "import-local",
+        "publish",
+      ].includes(command.type)
+    ) {
+      render({ message: "当前账号只有查看权限。", notice: "error" });
+      return;
+    }
+    if (
+      access &&
+      !access.admin &&
+      ["audit", "versions", "restore-version"].includes(command.type)
+    )
+      return;
     if (command.type === "decide-login") {
       const current = workspace;
       if (
@@ -571,7 +729,16 @@ export function mountCloudApplication(
         : {}),
     });
     try {
-      if (command.type === "login") {
+      if (command.type === "register") {
+        if (!backend.accounts) throw new Error("账号注册服务未启用。");
+        await backend.accounts.register(command.email, command.password);
+        render({
+          phase: "login",
+          message:
+            "注册申请已发送，请查收验证邮件；完成邮箱验证后登录并申请班组。批准前不能读取排班资料。",
+          notice: "info",
+        });
+      } else if (command.type === "login") {
         await backend.signIn(command.email, command.password);
         await connect();
       } else if (command.type === "retry") {
@@ -583,6 +750,8 @@ export function mountCloudApplication(
         await connect();
       } else if (workspace) {
         if (command.type === "resume-session") {
+          if (backend.accounts && access)
+            await backend.accounts.check(access, null);
           await backend.acquireSession(sessionId);
           if (disposed || workspace !== actionWorkspace) return;
           render({
@@ -591,6 +760,23 @@ export function mountCloudApplication(
             notice: "info",
           });
           sessionPoller.start(null);
+          return;
+        }
+        if (command.type === "reload-latest") {
+          if (editor?.hasUnsavedRules() || !editor?.canTransferWorkspace())
+            throw new Error(
+              "请先保存规则、航班档案或结束当前编辑，再保留副本读取最新资料。"
+            );
+          if (
+            !confirm(
+              "将下载当前修改副本，再读取云端最新资料。请保留下载文件并自行核对，不会自动合并。是否继续？"
+            )
+          )
+            return;
+          if (backend.accounts) await authorizeRead();
+          download(workspace.recoveryJson());
+          workspace.discardRecovery();
+          await connect();
           return;
         }
         if (
@@ -613,6 +799,7 @@ export function mountCloudApplication(
             "规则或航班档案有未保存的修改，请先点击“保存规则”或配置页的“确认并保存航班档案”，再进行云端保存、发布或下载。"
           );
         if (command.type === "download") {
+          if (backend.accounts) await authorizeRead();
           download(workspace.recoveryJson());
           render({
             message: "恢复副本已下载。",
@@ -717,6 +904,7 @@ export function mountCloudApplication(
               }
               if (!editor.confirmLeaveRules(confirm)) break;
               if (!workspace.recoveryConflict) workspace.stash();
+              await backend.releaseSession(sessionId);
               closeEditor();
               await backend.signOut();
               ++epoch;
@@ -778,6 +966,7 @@ export function mountCloudApplication(
     void handle((event as CustomEvent<CloudCommand>).detail);
   };
   panel.addEventListener("cloud-command", listener);
+  accountPanel.addEventListener("cloud-command", listener);
   const unsubscribeAuth = backend.onSignedOut(() => {
     // Never await another Auth operation inside Supabase's synchronous callback.
     queueMicrotask(() => {
@@ -795,6 +984,10 @@ export function mountCloudApplication(
         /* Existing committed recovery copy remains. */
       }
       closeEditor();
+      access = null;
+      accountPanel.accounts = [];
+      accountPanel.online = null;
+      accountPanel.open = false;
       render({
         phase: "login",
         busy: false,
@@ -829,8 +1022,10 @@ export function mountCloudApplication(
       void cancelLoginRequest().catch(() => {});
       unsubscribeAuth();
       panel.removeEventListener("cloud-command", listener);
+      accountPanel.removeEventListener("cloud-command", listener);
       closeEditor();
       panel.remove();
+      accountPanel.remove();
     },
   };
 }

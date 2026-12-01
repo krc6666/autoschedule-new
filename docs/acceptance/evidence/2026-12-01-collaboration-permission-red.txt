@@ -1,0 +1,80 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/supabase-backend.test.ts (23 tests | 4 failed) 244ms
+     × explains the actual permission failure: ACCOUNT_FORBIDDEN 16ms
+     × explains the actual permission failure: GROUP_FORBIDDEN 9ms
+     × explains the actual permission failure: WRITE_FORBIDDEN 11ms
+     × explains the actual permission failure: EMAIL_VERIFICATION_REQUIRED 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > explains the actual permission failure: ACCOUNT_FORBIDDEN
+AssertionError: expected [Function] to throw error including '账号尚未批准或已停用' but got '当前账号没有管理员权限，请检查项目中的管理员设置。'
+
+Expected: "账号尚未批准或已停用"
+Received: "当前账号没有管理员权限，请检查项目中的管理员设置。"
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:342:32
+    340|       { data: { code: "42501", message: code }, status: 403 },
+    341|     ]);
+    342|     await expect(backend.load()).rejects.toThrow(message);
+       |                                ^
+    343|   });
+    344|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > explains the actual permission failure: GROUP_FORBIDDEN
+AssertionError: expected [Function] to throw error including '没有此班组权限' but got '当前账号没有管理员权限，请检查项目中的管理员设置。'
+
+Expected: "没有此班组权限"
+Received: "当前账号没有管理员权限，请检查项目中的管理员设置。"
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:342:32
+    340|       { data: { code: "42501", message: code }, status: 403 },
+    341|     ]);
+    342|     await expect(backend.load()).rejects.toThrow(message);
+       |                                ^
+    343|   });
+    344|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > explains the actual permission failure: WRITE_FORBIDDEN
+AssertionError: expected [Function] to throw error including '只有查看权限' but got '当前账号没有管理员权限，请检查项目中的管理员设置。'
+
+Expected: "只有查看权限"
+Received: "当前账号没有管理员权限，请检查项目中的管理员设置。"
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:342:32
+    340|       { data: { code: "42501", message: code }, status: 403 },
+    341|     ]);
+    342|     await expect(backend.load()).rejects.toThrow(message);
+       |                                ^
+    343|   });
+    344|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > explains the actual permission failure: EMAIL_VERIFICATION_REQUIRED
+AssertionError: expected [Function] to throw error including '先完成邮箱验证' but got '当前账号没有管理员权限，请检查项目中的管理员设置。'
+
+Expected: "先完成邮箱验证"
+Received: "当前账号没有管理员权限，请检查项目中的管理员设置。"
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:342:32
+    340|       { data: { code: "42501", message: code }, status: 403 },
+    341|     ]);
+    342|     await expect(backend.load()).rejects.toThrow(message);
+       |                                ^
+    343|   });
+    344|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 19 passed (23)
+   Start at  12:26:18
+   Duration  1.95s (transform 1.23s, setup 0ms, import 1.49s, tests 244ms, environment 0ms)

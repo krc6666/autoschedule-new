@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/group-collaboration-database.test.ts (4 tests | 4 skipped) 2293ms
+npm.cmd :
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/infrastructure/group-collaboration-d ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/group-collaboration-database.test.ts > group collaboration server boundary
+Error: ENOENT: no such file or directory, open 'D:\autoschedule-migrate\autoschedule\supabase\migrations\202612010001_g
+roup_collaboration.sql'
+ ❯ tests/infrastructure/group-collaboration-database.test.ts:29:19
+     27|     await db.exec("reset role");
+     28|     const before = await db.query("select model from autoschedule_work…
+     29|     await db.exec(readFileSync("supabase/migrations/202612010001_group…
+       |                   ^
+     30|     expect((await db.query("select model from autoschedule_workspace")…
+     31|   },30000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 skipped (4)
+   Start at  11:44:45
+   Duration  4.39s (transform 1.57s, setup 0ms, import 1.85s, tests 2.29s, environment 0ms)

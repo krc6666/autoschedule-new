@@ -4,8 +4,19 @@ import type {
   EditorLoginRequest,
 } from "../../app/cloud-contract";
 import { LightDomElement } from "./light-dom-element";
+import type { AccountAccess } from "../../app/account-access";
 
 export type CloudCommand =
+  | { type: "register"; email: string; password: string }
+  | { type: "apply-account"; name: string; group: "A" | "B" }
+  | {
+      type: "manage-account";
+      id: string;
+      group: "A" | "B";
+      write: boolean;
+      status: AccountAccess["status"];
+    }
+  | { type: "accounts" }
   | { type: "login"; email: string; password: string }
   | { type: "restore"; file: File }
   | { type: "restore-version"; id: string }
@@ -23,10 +34,10 @@ export type CloudCommand =
         | "versions"
         | "workspace";
     }
-  | { type: "resume-session" };
+  | { type: "resume-session" | "reload-latest" };
 
 export interface CloudPanelState {
-  phase: "loading" | "login" | "editor" | "error";
+  phase: "loading" | "login" | "editor" | "error" | "account";
   busy: boolean;
   message: string;
   notice: "info" | "error" | null;
@@ -43,6 +54,7 @@ export interface CloudPanelState {
   outgoingRequest?: EditorLoginRequest | null;
   auditOpen?: boolean;
   versionsOpen?: boolean;
+  access?: AccountAccess | null;
 }
 
 const FAILURE_LABELS = {
@@ -59,6 +71,7 @@ export class CloudPanelElement extends LightDomElement {
   state!: CloudPanelState;
   private showSaveTime = false;
   private timeTimer: number | undefined;
+  private registering = false;
 
   override connectedCallback(): void {
     super.connectedCallback();
@@ -190,6 +203,7 @@ export class CloudPanelElement extends LightDomElement {
   protected override render() {
     const s = this.state;
     if (!s) return null;
+    const readonly = Boolean(s.access && !s.access.canWrite);
     return html`<section class="cloud-panel" aria-label="云端工作区">
       <div class="cloud-toolbar">
         <span class="cloud-workspace-label"
@@ -200,6 +214,7 @@ export class CloudPanelElement extends LightDomElement {
             ? html` <button
                   class="btn btn-primary btn-sm cloud-save-button"
                   data-cloud-action="save"
+                  ?hidden=${readonly}
                   ?disabled=${s.busy || s.conflict || s.sessionPaused}
                   @click=${() => this.command({ type: "save" })}
                 >
@@ -209,6 +224,7 @@ export class CloudPanelElement extends LightDomElement {
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   data-cloud-action="audit"
+                  ?hidden=${Boolean(s.access && !s.access.admin)}
                   aria-pressed=${Boolean(s.auditOpen)}
                   ?disabled=${s.busy}
                   @click=${() => this.command({ type: "audit" })}
@@ -218,6 +234,7 @@ export class CloudPanelElement extends LightDomElement {
                 <button
                   class="btn btn-outline-secondary btn-sm"
                   data-cloud-action="versions"
+                  ?hidden=${Boolean(s.access && !s.access.admin)}
                   aria-pressed=${Boolean(s.versionsOpen)}
                   ?disabled=${s.busy}
                   @click=${() => this.command({ type: "versions" })}
@@ -233,6 +250,7 @@ export class CloudPanelElement extends LightDomElement {
                   >
                     <button
                       data-cloud-action="publish"
+                      ?hidden=${readonly}
                       ?disabled=${s.busy || s.conflict || s.dirty || s.sessionPaused}
                       @click=${() => this.command({ type: "publish" })}
                     >
@@ -247,6 +265,7 @@ export class CloudPanelElement extends LightDomElement {
                     </button>
                     <button
                       data-cloud-action="restore"
+                      ?hidden=${readonly}
                       ?disabled=${s.busy || s.conflict}
                       @click=${() => {
                         this.closeMenu();
@@ -326,7 +345,7 @@ export class CloudPanelElement extends LightDomElement {
               @submit=${this.login}
             >
               <label
-                >管理员邮箱<input
+                >邮箱<input
                   name="email"
                   class="form-control"
                   type="email"
@@ -348,13 +367,26 @@ export class CloudPanelElement extends LightDomElement {
                 type="submit"
                 ?disabled=${s.busy}
               >
-                登录
+                ${this.registering ? "提交注册" : "登录"}
               </button>
+              <button
+                type="button"
+                class="btn btn-link align-self-end"
+                ?disabled=${s.busy}
+                @click=${() => {
+                  this.registering = !this.registering;
+                  this.requestUpdate();
+                }}
+              >
+                ${this.registering ? "返回登录" : "注册账号"}
+              </button>
+              ${this.registering ? html`<p>注册后请查收验证邮件，验证并登录后申请班组；管理员批准前无法读取排班资料。</p>` : null}
             </form>`
           : null
       }
       ${s.message && (s.phase === "error" || s.phase === "login" || s.notice) ? html`<div class="cloud-panel-notice" role=${s.notice === "error" || s.phase === "error" ? "alert" : "status"}>${s.message}</div>` : null}
       ${s.conflict ? html`<div class="cloud-panel-notice" role="alert">云端版本已变化，编辑已暂停。<button class="btn btn-link btn-sm" ?disabled=${s.busy} @click=${() => this.command({ type: "discard" })}>放弃本机未保存修改，使用云端内容</button></div>` : null}
+      ${s.saveFeedback.phase === "failed" && s.saveFeedback.kind === "conflict" ? html`<div class="cloud-panel-notice" role="alert">当前输入仍保留。<button class="btn btn-outline-secondary btn-sm" ?disabled=${s.busy} @click=${() => this.command({ type: "download" })}>保留当前修改副本</button><button class="btn btn-outline-secondary btn-sm" ?disabled=${s.busy} @click=${() => this.command({ type: "reload-latest" })}>保留副本并读取最新资料</button></div>` : null}
       ${s.phase === "error" ? html`<div class="d-flex gap-2 mt-2">${s.outgoingRequest?.status === "pending" ? html`<span role="status">等待原设备确认…</span>` : html`<button class="btn btn-outline-secondary btn-sm" ?disabled=${s.busy} @click=${() => this.command({ type: "retry" })}>${s.sessionActive ? "重新申请登录" : "重新连接"}</button>`}<button class="btn btn-link btn-sm" ?disabled=${s.busy} @click=${() => this.command({ type: "logout" })}>${s.outgoingRequest?.status === "pending" ? "取消登录申请" : "退出当前登录"}</button></div>` : null}
     </section>`;
   }
@@ -364,7 +396,7 @@ export class CloudPanelElement extends LightDomElement {
     const form = event.currentTarget as HTMLFormElement;
     const values = new FormData(form);
     const command: CloudCommand = {
-      type: "login",
+      type: this.registering ? "register" : "login",
       email: String(values.get("email") ?? "").trim(),
       password: String(values.get("password") ?? ""),
     };

@@ -1,0 +1,38 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+stderr | tests/ui/group-collaboration.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/group-collaboration.test.ts (5 tests | 1 failed) 156ms
+     × exports the history date currently displayed when no active schedule exists 64ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/group-collaboration.test.ts > account collaboration surfaces > exports the history date currently displayed when no active schedule exists
+AssertionError: expected { kind: 'schedule', date: undefined } to deeply equal { Object (kind, date) }
+
+- Expected
++ Received
+
+  {
+-   "date": "2026-11-30",
++   "date": undefined,
+    "kind": "schedule",
+  }
+
+ ❯ tests/ui/group-collaboration.test.ts:86:64
+     84|     button.click();
+     85|     expect(exported).toHaveBeenCalledTimes(1);
+     86|     expect((exported.mock.calls[0]![0] as CustomEvent).detail).toEqual…
+       |                                                                ^
+     87|       kind: "schedule", date: "2026-11-30",
+     88|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  12:33:41
+   Duration  3.71s (transform 2.52s, setup 0ms, import 2.99s, tests 156ms, environment 360ms)

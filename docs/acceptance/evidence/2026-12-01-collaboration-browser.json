@@ -1,0 +1,27 @@
+{
+  "environment": "Real Chrome independent contexts, actual Vite entry and official SDK, native isolated PostgreSQL roles; intercepted synthetic Auth/mail transport; no production connection",
+  "checks": {
+    "concurrentAdminAB": true,
+    "pendingHasNoBusinessRead": true,
+    "webApproval": true,
+    "presenceAutomaticJoin": true,
+    "independentSaves": true,
+    "conflictKeepsInputAndDownload": true,
+    "reloadPersistence": true,
+    "readOnlyUiAndServer": true,
+    "readonlyHistoryWorkbookMatchesDisplayedDate": true,
+    "sameDeviceTabsSurviveClosure": true,
+    "handoffRejectSaveFailAndApprove": true,
+    "reacquiredLeaseCannotResumeOrExportOldScope": true,
+    "disableOldPageServer": true,
+    "disabledPageExportDenied": true,
+    "presenceDedupAndExpiry": true,
+    "presenceAutomaticLogoutAndDisconnect": true,
+    "mobileNoPageOverflow": true
+  },
+  "pageErrors": [],
+  "limitations": [
+    "Hosted Supabase Auth, real email verification and production migration are not verified.",
+    "Native multi-device hardware and real production business files not used."
+  ]
+}

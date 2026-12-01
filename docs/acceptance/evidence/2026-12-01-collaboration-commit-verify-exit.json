@@ -1,0 +1,7 @@
+{
+  "code": 0,
+  "startedAt": "2026-12-01T07:24:31.323Z",
+  "finishedAt": "2026-12-01T07:42:38.765Z",
+  "workers": 1,
+  "environment": "Windows, isolated commit checkout, unchanged timeouts/assertions"
+}

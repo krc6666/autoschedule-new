@@ -1,6 +1,11 @@
 import { createDefaultState } from "../defaults";
 import type { AppState } from "../model";
 import {
+  assertAccountMutation,
+  restrictAccountModel,
+  type AccountAccess,
+} from "./account-access";
+import {
   CloudError,
   type CloudBackend,
   type CloudPublication,
@@ -45,15 +50,19 @@ export class CloudWorkspace {
     private readonly backend: CloudBackend,
     remote: { version: number; model: AppState | null },
     private readonly cache: CloudRecoveryStore,
-    private readonly sessionId = "test-session"
+    private readonly sessionId = "test-session",
+    access?: AccountAccess
   ) {
     this.version = remote.version;
     let initial = remote.model ?? createDefaultState();
+    if (access) initial = restrictAccountModel(initial, access);
     this.baseline = remote.model ? workspaceFingerprint(initial) : "";
     try {
       const value = cache.read();
       if (value) {
-        const model = value.model;
+        const model = access
+          ? restrictAccountModel(value.model, access)
+          : value.model;
         this.recovery = value;
         const hasEdits = value.unsaved;
         if (hasEdits && value.baseVersion !== remote.version) {
@@ -72,6 +81,9 @@ export class CloudWorkspace {
     }
     this.store = createAutoscheduleStore({
       initialState: initial,
+      validateMutation: access
+        ? (before, after) => assertAccountMutation(access, before, after)
+        : undefined,
       persistence: {
         load: () => initial,
         save: (model) => {

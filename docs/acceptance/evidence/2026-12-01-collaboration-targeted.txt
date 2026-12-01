@@ -1,0 +1,8 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  10 passed (10)
+      Tests  98 passed (98)
+   Start at  13:09:53
+   Duration  10.22s (transform 26.16s, setup 0ms, import 33.86s, tests 9.93s, environment 2.56s)

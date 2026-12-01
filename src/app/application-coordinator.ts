@@ -1,4 +1,9 @@
 import type { UiCommand } from "../ui/events/ui-command";
+import {
+  accountAllowsCommand,
+  AccountPermissionError,
+  type AccountAccess,
+} from "./account-access";
 import { ConfigurationController } from "./controllers/configuration-controller";
 import { PolicyController } from "./controllers/policy-controller";
 import { RecordsController } from "./controllers/records-controller";
@@ -35,6 +40,8 @@ import {
 } from "./preflight-drafts";
 
 export interface ApplicationCoordinatorOptions {
+  access?: AccountAccess;
+  authorizeRead?: () => Promise<void>;
   preferences: ApplicationPreferences;
   confirm?: (message: string) => boolean;
   onViewChange?: (view: ApplicationViewState) => void;
@@ -346,6 +353,26 @@ export class ApplicationCoordinator implements ApplicationContext {
   }
 
   async handle(command: UiCommand): Promise<void> {
+    if (command.type.startsWith("export-")) {
+      try {
+        await this.options.authorizeRead?.();
+      } catch (error) {
+        this.toast(
+          error instanceof Error
+            ? error.message
+            : "当前无法验证导出权限，请重新连接。",
+          "warning"
+        );
+        return;
+      }
+    }
+    if (
+      this.options.access &&
+      !accountAllowsCommand(this.options.access, command)
+    ) {
+      this.toast("当前账号没有此操作权限。", "warning");
+      return;
+    }
     if (
       this.currentView.historyEditDate &&
       !COMMANDS_ALLOWED_DURING_HISTORY_EDIT.has(command.type)
@@ -400,6 +427,12 @@ export class ApplicationCoordinator implements ApplicationContext {
         if (await controller.handle(command)) return;
       }
       throw new Error(`未处理的界面命令：${command.type}`);
+    } catch (error) {
+      if (error instanceof AccountPermissionError) {
+        this.toast(error.message, "warning");
+        return;
+      }
+      throw error;
     } finally {
       if (reservesSchedule) this.scheduleCommandPending = false;
     }

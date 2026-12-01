@@ -4,7 +4,6 @@ import type { AppState } from "../model";
 import {
   CloudError,
   type CloudBackend,
-  type CloudPublication,
   type PublicSchedule,
 } from "../app/cloud-contract";
 import {
@@ -15,6 +14,7 @@ import {
 import type { CloudConfiguration } from "./supabase-config";
 import { parseAuditDetails, parseAuditPage } from "./operation-audit-response";
 import { parseWorkspaceVersions } from "./workspace-version-response";
+import { createCollaborationTransport } from "./collaboration-transport";
 import { parseEditorLoginRequest } from "./editor-session-response";
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -185,7 +185,25 @@ function fail(error: { message: string; code?: string }): never {
       "云端已有更新，已阻止旧数据覆盖。本次修改尚未保存到云端，请核对后重新登录读取最新数据。"
     );
   }
-  if (error.code === "42501" || error.message.includes("ADMIN_REQUIRED")) {
+  for (const [code, message] of [
+    [
+      "ACCOUNT_ACCESS_CHANGED",
+      "账号权限已变更，请退出并重新登录；当前输入保留。",
+    ],
+    ["ACCOUNT_FORBIDDEN", "账号尚未批准或已停用，请联系管理员。"],
+    ["GROUP_FORBIDDEN", "当前账号没有此班组权限，未读取或修改资料。"],
+    ["WRITE_FORBIDDEN", "当前账号只有查看权限，未保存修改。"],
+    ["EMAIL_VERIFICATION_REQUIRED", "请先完成邮箱验证，再提交或批准申请。"],
+  ] as const) {
+    if (error.message.includes(code))
+      throw new CloudError("unauthorized", message);
+  }
+  if (
+    error.code === "42501" ||
+    /ADMIN_REQUIRED|ACCOUNT_FORBIDDEN|GROUP_FORBIDDEN|WRITE_FORBIDDEN/.test(
+      error.message
+    )
+  ) {
     throw new CloudError(
       "unauthorized",
       "当前账号没有管理员权限，请检查项目中的管理员设置。"
@@ -206,7 +224,7 @@ function fail(error: { message: string; code?: string }): never {
 export function createSupabaseBackend(
   config: CloudConfiguration,
   client: SupabaseClient = createClient(config.url, config.publicKey, {
-    auth: { detectSessionInUrl: false },
+    auth: { detectSessionInUrl: true },
     global: {
       fetch: (input, init) =>
         fetch(input, {
@@ -224,7 +242,22 @@ export function createSupabaseBackend(
     if (error) fail(error);
     return data as unknown;
   };
+  const collaboration = createCollaborationTransport(
+    client,
+    rpc,
+    restoreCloudModel,
+    (data) => {
+      if (!record(data) || typeof data.token !== "string")
+        throw new CloudError("invalid", "发布回执不完整。");
+      return {
+        token: data.token,
+        snapshot: parsePublicSchedule(data.snapshot),
+      };
+    }
+  );
   return {
+    accounts: collaboration.accounts,
+    ...collaboration.operations,
     async currentUser() {
       const { data: session, error: sessionError } =
         await client.auth.getSession();
@@ -254,6 +287,7 @@ export function createSupabaseBackend(
         p_session_id: sessionId,
         p_takeover: false,
       });
+      collaboration.setSession(sessionId);
     },
     async touchSession(sessionId) {
       await rpc("cloud_touch_editor_session", { p_session_id: sessionId });
@@ -295,44 +329,6 @@ export function createSupabaseBackend(
       });
       return () => data.subscription.unsubscribe();
     },
-    async load() {
-      const data = await rpc("cloud_load_workspace");
-      if (
-        !record(data) ||
-        !Number.isSafeInteger(data.version) ||
-        Number(data.version) < 0 ||
-        (data.version === 0) !== (data.model === null)
-      ) {
-        throw new CloudError(
-          "invalid",
-          "云端版本信息不完整，未加载或覆盖数据。"
-        );
-      }
-      return {
-        version: Number(data.version),
-        model: data.model === null ? null : restoreCloudModel(data.model),
-      };
-    },
-    async save(expectedVersion, model, sessionId) {
-      const version = await rpc(
-        sessionId ? "cloud_save_workspace_locked" : "cloud_save_workspace",
-        {
-          p_expected_version: expectedVersion,
-          p_model: model,
-          ...(sessionId ? { p_session_id: sessionId } : {}),
-        }
-      );
-      if (
-        !Number.isSafeInteger(version) ||
-        Number(version) !== expectedVersion + 1
-      ) {
-        throw new CloudError(
-          "invalid",
-          "云端保存回执不正确，请重新读取版本后核对。"
-        );
-      }
-      return Number(version);
-    },
     async listAudit(beforeId = null) {
       return parseAuditPage(
         await rpc("cloud_list_audit", { p_before_id: beforeId })
@@ -341,32 +337,6 @@ export function createSupabaseBackend(
     async listVersions() {
       return parseWorkspaceVersions(await rpc("cloud_list_workspace_versions"));
     },
-    async restoreVersion(expectedVersion, id, sessionId) {
-      if (!/^[1-9]\d*$/.test(id))
-        throw new CloudError("invalid", "历史版本编号不正确。");
-      const model = restoreCloudModel(
-        await rpc("cloud_read_workspace_version", { p_version_id: id })
-      );
-      const version = await rpc(
-        sessionId
-          ? "cloud_restore_workspace_version_locked"
-          : "cloud_restore_workspace_version",
-        {
-          p_expected_version: expectedVersion,
-          p_version_id: id,
-          ...(sessionId ? { p_session_id: sessionId } : {}),
-        }
-      );
-      if (
-        !Number.isSafeInteger(version) ||
-        Number(version) !== expectedVersion + 1
-      )
-        throw new CloudError(
-          "invalid",
-          "历史恢复回执不正确，请重新读取云端后核对。"
-        );
-      return { version: Number(version), model };
-    },
     async auditDetails(entryId, afterIndex = 0) {
       return parseAuditDetails(
         await rpc("cloud_audit_details", {
@@ -374,22 +344,6 @@ export function createSupabaseBackend(
           p_after_index: afterIndex,
         })
       );
-    },
-    async publish(expectedVersion, groupId, sessionId) {
-      const data = await rpc(
-        sessionId ? "cloud_publish_schedule_locked" : "cloud_publish_schedule",
-        {
-          p_expected_version: expectedVersion,
-          p_group_id: groupId,
-          ...(sessionId ? { p_session_id: sessionId } : {}),
-        }
-      );
-      if (!record(data) || typeof data.token !== "string")
-        throw new CloudError("invalid", "发布回执不完整。");
-      return {
-        token: data.token,
-        snapshot: parsePublicSchedule(data.snapshot),
-      } satisfies CloudPublication;
     },
     async readPublication(token) {
       const data = await rpc("cloud_read_publication", { p_token: token });

@@ -20,8 +20,8 @@ enabled = true
 site_url = "http://localhost:5173"
 additional_redirect_urls = []
 jwt_expiry = 3600
-enable_signup = false
+enable_signup = true
 
 [auth.email]
-enable_signup = false
+enable_signup = true
 enable_confirmations = true

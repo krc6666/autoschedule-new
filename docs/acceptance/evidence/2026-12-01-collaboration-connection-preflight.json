@@ -1,0 +1,23 @@
+{
+  "kind": "Real database connection preflight; no authenticated queries or cloud writes",
+  "observedAt": "2026-12-01T06:35:15.832Z",
+  "placeholderRecognition": {
+    "originalAccepted": true,
+    "officialDatabasePasswordVariantAccepted": true,
+    "scriptSyntaxValid": true
+  },
+  "certificate": {
+    "source": "https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt",
+    "subject": "Supabase Root 2021 CA",
+    "sslmode": "verify-full"
+  },
+  "probe": {
+    "reachable": true,
+    "certificateValidationFailed": false,
+    "authenticationReached": true,
+    "error": "fe_sendauth: no password supplied"
+  },
+  "encryptedConnectionPresent": false,
+  "cloudWrites": false,
+  "remaining": "Owner must re-enter the database password in the existing local secure connection dialog and click validate/save. Do not send credentials in chat. Then inspect actual database metadata, back up and verify restoration before applying missing migrations."
+}

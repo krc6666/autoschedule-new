@@ -1,0 +1,164 @@
+{
+  "observedAt": "2026-12-01T07:10:22.015Z",
+  "authorization": "Owner explicitly requested repair until usable, then continued; no source-control or public web deployment authorization.",
+  "backup": {
+    "fullDatabaseArchive": true,
+    "sha256": "d9fb1a95bf66bd18d5bc93fd2dc406e8023082cc9d8c4296c9bb4cd76fc881f7",
+    "bytes": 3538457,
+    "protectedOutsideRepository": true,
+    "authIncluded": true,
+    "firstPoolerAttempt": "Failed during COPY due to SSL connection closed; partial archive retained and never used",
+    "successfulConnection": "TLS verify-full direct database after owner network change"
+  },
+  "restore": {
+    "schemasVerified": ["public", "auth"],
+    "platformSchemasRestored": false,
+    "originalTablesMatched": 35,
+    "allRestoredRows": 4417,
+    "matchingCloudAndMigration": true,
+    "limitation": "Complete archive contains all database schemas; independent restore executed only application and Auth schemas with roles recreated by name, not hosted platform extensions or role credentials."
+  },
+  "legacyReview": {
+    "standardBaselineThrough": "202611180001",
+    "differences": "Only whitespace in cloud_load_workspace, cloud_read_publication and cloud_require_admin; metadata/privileges and remaining schema matched",
+    "genericUpgraderBypassed": true,
+    "approach": "Task-specific reviewed transaction tested on independent restore; exact actual baseline and data hashes checked under locks before installation"
+  },
+  "exactTransactionRehearsal": {
+    "ExactTransactionalSqlRehearsalPassed": true,
+    "CloudWrites": false
+  },
+  "installation": {
+    "CloudWrites": true,
+    "TransactionCommitted": true,
+    "AppliedVersions": ["202611200001", "202612010001"],
+    "AdoptedReviewedLegacyVersions": 5,
+    "PreservedOriginalDataCheckedWithinTransaction": true,
+    "BackupSha256": "d9fb1a95bf66bd18d5bc93fd2dc406e8023082cc9d8c4296c9bb4cd76fc881f7",
+    "Ready": {
+      "ready": true,
+      "readInstalled": true,
+      "saveInstalled": true,
+      "scopesInstalled": true,
+      "accountsInstalled": true,
+      "boundariesChecked": true,
+      "accessCheckInstalled": true
+    }
+  },
+  "serverAndApiChecks": {
+    "RealDatabase": {
+      "adminCount": 1,
+      "pendingCount": 1,
+      "readyChecksPassed": true,
+      "pendingStatusPassed": true,
+      "unexpectedPrivileges": 0,
+      "adminAccountListPassed": true,
+      "confirmedAuthUserCount": 2,
+      "testMutationsRolledBack": true,
+      "originalWorkspaceVersion": 60,
+      "pendingBusinessReadDenied": true,
+      "pendingBusinessWriteDenied": true,
+      "originalAdminStatusAndReadPassed": true
+    },
+    "RealRestApi": [
+      {
+        "name": "cloud_account_status",
+        "httpStatus": 401,
+        "code": "42501",
+        "missingFromCache": false,
+        "anonymousDenied": true
+      },
+      {
+        "name": "cloud_load_scopes",
+        "httpStatus": 401,
+        "code": "42501",
+        "missingFromCache": false,
+        "anonymousDenied": true
+      },
+      {
+        "name": "cloud_check_account_access",
+        "httpStatus": 401,
+        "code": "42501",
+        "missingFromCache": false,
+        "anonymousDenied": true
+      }
+    ],
+    "BrowserLoginWithUserCredentials": "awaiting owner verification",
+    "PhysicalMultiDeviceAcceptance": "not completed",
+    "RealEmails": "Both existing accounts confirmed in Auth; no new email sent by assistant"
+  },
+  "businessPreservation": {
+    "matchesRestoredBackup": true,
+    "groups": {
+      "A": {
+        "fields": {
+          "staff": "5c26dbc4675ba60a7ae966e0a6f2b415",
+          "flights": "e00f18d3aaf810ece9766bc88c44d580",
+          "history": "f6b8eb935c2a8763bd43d2a182fa3a15",
+          "settings": "758cc5670a135fb2cf76900555028485",
+          "leaveTypes": "8bb5cf33b5c49cf8ee5232781ef5e9ba",
+          "assignments": "d751713988987e9331980363e24189ce",
+          "positionRules": "3e0726bc97e7b146ed2b4ef2e49b9fbe",
+          "activeScheduleDate": "37a6259cc0c1dae299a7866489dff0bd",
+          "halfRestSelections": "4d2c14545df0bcec89f96b084e1bcbdc",
+          "dutyRosterOverrides": "a8d85b510c758801383e3334ba79eb23",
+          "schedulePolicyStale": "68934a3e9455fa72420237eb05902327",
+          "flightSeasonOverrides": "99914b932bd37a50b983c5e7c90ae93b",
+          "flightPlanConfirmations": "d751713988987e9331980363e24189ce",
+          "flightLeaderCoverageHistory": "c21ce006e2e24b827a3717cdd75b267d",
+          "latePriorityFrequencyAdjustments": "9345c936c6e6f4919116b3fdb75fbf09",
+          "ordinaryPriorityFrequencyAdjustments": "d751713988987e9331980363e24189ce"
+        },
+        "staffCount": 24,
+        "historyCount": 2274,
+        "wholeGroupHash": "a7d02492f8c4ddea0bc99bd38f40b058",
+        "assignmentCount": 0
+      },
+      "B": {
+        "fields": {
+          "staff": "5ae15b9ce544eb2359b2fc7a777b6fea",
+          "flights": "cbff58b0bb7061617c2f1edb425bbb15",
+          "history": "d751713988987e9331980363e24189ce",
+          "settings": "a6bb8f22d32ca0cfc73b50976224f97b",
+          "leaveTypes": "d751713988987e9331980363e24189ce",
+          "assignments": "d751713988987e9331980363e24189ce",
+          "positionRules": "71b59d2797a2565feea95d698a850817",
+          "activeScheduleDate": "37a6259cc0c1dae299a7866489dff0bd",
+          "halfRestSelections": "d751713988987e9331980363e24189ce",
+          "dutyRosterOverrides": "fcc228611a2d6d8b5282dc9b5547db67",
+          "schedulePolicyStale": "68934a3e9455fa72420237eb05902327",
+          "flightSeasonOverrides": "99914b932bd37a50b983c5e7c90ae93b",
+          "flightPlanConfirmations": "d751713988987e9331980363e24189ce",
+          "latePriorityFrequencyAdjustments": "d751713988987e9331980363e24189ce",
+          "ordinaryPriorityFrequencyAdjustments": "d751713988987e9331980363e24189ce"
+        },
+        "staffCount": 15,
+        "historyCount": 0,
+        "wholeGroupHash": "27f9ead809290ad891eca810fd9ae148",
+        "assignmentCount": 0
+      }
+    },
+    "adminHash": "6bc34809ccb7ede54b811a1adf980ce3",
+    "adminCount": 1,
+    "auditCount": 32,
+    "sharedHash": "3758c2ac0b3100dbe8e605b9e3d23064",
+    "modelVersion": 12,
+    "versionsCount": 20,
+    "workspaceHash": "cc74cc7f716535c07db3b27e898745af",
+    "workspaceVersion": 60
+  },
+  "realAcceptance": {
+    "userBrowserLogin": "awaiting owner",
+    "realApprovalInBrowser": "unverified",
+    "AAndBConcurrentProductionUse": "unverified",
+    "physicalDeviceHandover": "unverified",
+    "newEmailDelivery": "not retested; both existing Auth accounts verified"
+  },
+  "externalOperations": {
+    "cloudMigrationInstalled": true,
+    "sourceCommit": false,
+    "push": false,
+    "publicWebDeployment": false,
+    "gateProjectModified": false
+  }
+}

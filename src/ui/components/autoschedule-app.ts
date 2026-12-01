@@ -1,4 +1,5 @@
 import { html } from "lit";
+import { accountGroups, type AccountAccess } from "../../app/account-access";
 import { createRef, ref, type Ref } from "lit/directives/ref.js";
 
 import type { ApplicationViewState } from "../../app/application-view-state";
@@ -39,11 +40,13 @@ export class AutoscheduleAppElement extends LightDomElement {
     view: { attribute: false },
     commandHandler: { attribute: false },
     cloud: { type: Boolean },
+    access: { attribute: false },
   };
   model!: AppState;
   view!: ApplicationViewState;
   commandHandler!: UiCommandHandler;
   cloud = false;
+  access?: AccountAccess;
   private readonly workbookInput: Ref<HTMLInputElement> = createRef();
   private pendingImport: PendingImport = { mode: "all" };
 
@@ -74,12 +77,26 @@ export class AutoscheduleAppElement extends LightDomElement {
           class="form-select form-select-sm"
           @change=${this.switchGroup}
         >
-          <option value="A" ?selected=${this.model.activeGroupId === "A"}>
-            A 组
-          </option>
-          <option value="B" ?selected=${this.model.activeGroupId === "B"}>
-            B 组
-          </option>
+          ${
+            !this.access || accountGroups(this.access).includes("A")
+              ? html`<option
+                  value="A"
+                  ?selected=${this.model.activeGroupId === "A"}
+                >
+                  A 组
+                </option>`
+              : null
+          }
+          ${
+            !this.access || accountGroups(this.access).includes("B")
+              ? html`<option
+                  value="B"
+                  ?selected=${this.model.activeGroupId === "B"}
+                >
+                  B 组
+                </option>`
+              : null
+          }
         </select>
       </div>
       <header class="app-header border-bottom bg-white sticky-top">
@@ -156,9 +173,13 @@ export class AutoscheduleAppElement extends LightDomElement {
               </div>
             </div>
           </div>
-          <autoschedule-flight-season-review
-            .model=${this.model}
-          ></autoschedule-flight-season-review>
+          ${
+            !this.access || this.access.admin
+              ? html`<autoschedule-flight-season-review
+                  .model=${this.model}
+                ></autoschedule-flight-season-review>`
+              : null
+          }
           <div class="view-root">${this.page(this.view.section)}</div>
         </main>
       </div>

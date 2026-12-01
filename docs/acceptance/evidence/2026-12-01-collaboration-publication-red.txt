@@ -1,0 +1,80 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/supabase-backend.test.ts (26 tests | 3 failed) 272ms
+     × rejects a malformed scoped publication receipt: null 13ms
+     × rejects a malformed scoped publication receipt: {} 10ms
+     × rejects a malformed scoped publication receipt: {"token":"link","snapshot":{}} 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > rejects a malformed scoped publication receipt: null
+AssertionError: promise resolved "null" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+null
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:349:58
+    347|     async (data) => {
+    348|       const { backend } = await connectedAdapter([{ data }]);
+    349|       await expect(backend.publish(1, "A", "session-one")).rejects.toM…
+       |                                                          ^
+    350|         kind: "invalid",
+    351|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > rejects a malformed scoped publication receipt: {}
+AssertionError: promise resolved "{}" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
+- }
++ {}
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:349:58
+    347|     async (data) => {
+    348|       const { backend } = await connectedAdapter([{ data }]);
+    349|       await expect(backend.publish(1, "A", "session-one")).rejects.toM…
+       |                                                          ^
+    350|         kind: "invalid",
+    351|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/infrastructure/supabase-backend.test.ts > official Supabase SDK adapter > rejects a malformed scoped publication receipt: {"token":"link","snapshot":{}}
+AssertionError: promise resolved "{ token: 'link', snapshot: {} }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "snapshot": {},
++   "token": "link",
+  }
+
+ ❯ tests/infrastructure/supabase-backend.test.ts:349:58
+    347|     async (data) => {
+    348|       const { backend } = await connectedAdapter([{ data }]);
+    349|       await expect(backend.publish(1, "A", "session-one")).rejects.toM…
+       |                                                          ^
+    350|         kind: "invalid",
+    351|       });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 23 passed (26)
+   Start at  12:29:12
+   Duration  2.03s (transform 1.25s, setup 0ms, import 1.50s, tests 272ms, environment 0ms)

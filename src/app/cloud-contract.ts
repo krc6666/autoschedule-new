@@ -1,6 +1,7 @@
 import type { AppState, ScheduleGroupId } from "../model";
 import type { AuditDetails, AuditPage } from "./operation-audit-contract";
 import type { WorkspaceVersion } from "./workspace-version-contract";
+import type { AccountService } from "./account-access";
 
 export interface PublicScheduleRow {
   flightNo: string;
@@ -40,6 +41,7 @@ export type CloudSaveFeedback =
   | { phase: "failed"; kind: CloudError["kind"] | "unknown"; message: string };
 
 export interface CloudBackend {
+  accounts?: AccountService;
   currentUser(): Promise<string | null>;
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;

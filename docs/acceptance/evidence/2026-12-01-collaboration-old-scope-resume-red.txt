@@ -1,0 +1,28 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+stderr | tests/ui/group-collaboration.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/group-collaboration.test.ts (6 tests | 1 failed) 318ms
+     × refuses to resume an old scope after permission changes, preserving the current page 146ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/group-collaboration.test.ts > account collaboration surfaces > refuses to resume an old scope after permission changes, preserving the current page
+AssertionError: expected "vi.fn()" to be called at least once
+ ❯ tests/ui/group-collaboration.test.ts:85:19
+     83|     );
+     84|     await settle();
+     85|     expect(check).toHaveBeenCalled();
+       |                   ^
+     86|     expect(f.fixture.backend.acquireSession).toHaveBeenCalledTimes(1);
+     87|     expect(f.root.querySelector("autoschedule-readonly-workspace")).no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:06:48
+   Duration  5.75s (transform 3.79s, setup 0ms, import 4.49s, tests 318ms, environment 666ms)

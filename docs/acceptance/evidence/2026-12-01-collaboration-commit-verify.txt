@@ -1,0 +1,76 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/.codex-worktrees/collaboration-commit-20261201
+
+
+ Test Files  269 passed (269)
+      Tests  2487 passed (2487)
+   Start at  15:24:46
+   Duration  400.28s (transform 10.46s, setup 0ms, import 65.99s, tests 254.00s, environment 22.07s)
+
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/.codex-worktrees/collaboration-commit-20261201
+
+
+ Test Files  8 passed (8)
+      Tests  21 passed (21)
+   Start at  15:31:27
+   Duration  645.55s (transform 3.01s, setup 0ms, import 4.91s, tests 636.12s, environment 500ms)
+
+
+> autoschedule@1.0.0 build
+> tsc -b && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 433 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         0.54 kB │ gzip:     0.36 kB
+dist/assets/highs-69D6BryB.js                          42.30 kB
+dist/assets/highs-B9jpMy_e.js                          42.97 kB
+dist/assets/bootstrap-icons-mSm7cUeB.woff2            134.04 kB
+dist/assets/bootstrap-icons-BeopsB42.woff             180.29 kB
+dist/assets/schedule.worker-CLvRv35V.js               474.75 kB
+dist/assets/highs-D01W9kFF.wasm                     3,651.47 kB │ gzip: 1,097.46 kB
+dist/assets/highs-DEeTqoGR.wasm                     3,674.43 kB │ gzip: 1,092.08 kB
+dist/assets/style-CAY2sAlL.css                        377.46 kB │ gzip:    57.41 kB
+dist/assets/__vite-browser-external-D7Ct-6yo.js         0.19 kB │ gzip:     0.18 kB │ map:     0.21 kB
+dist/assets/excel-worksheet-oF5J6KyG.js                 0.64 kB │ gzip:     0.41 kB │ map:     2.59 kB
+dist/assets/readonly-workbook-DNbLGt2M.js               0.79 kB │ gzip:     0.51 kB │ map:     2.02 kB
+dist/assets/late-priority-counts-excel-Dm2fufi0.js      3.16 kB │ gzip:     1.75 kB │ map:    12.84 kB
+dist/assets/duty-roster-excel-7IAz8myA.js               7.12 kB │ gzip:     3.31 kB │ map:    25.69 kB
+dist/assets/highs-solver-wf1Yw-8r.js                   25.94 kB │ gzip:     6.55 kB │ map:   145.40 kB
+dist/assets/highs-DV3aEQEL.js                          42.42 kB │ gzip:    15.10 kB │ map:   207.59 kB
+dist/assets/highs-bAGJmj2R.js                          43.09 kB │ gzip:    15.33 kB │ map:   211.53 kB
+dist/assets/excel-CTKmn92v.js                          50.47 kB │ gzip:    16.93 kB │ map:   200.82 kB
+dist/assets/cloud-application-B3JR8Yf0.js              64.42 kB │ gzip:    19.11 kB │ map:   160.49 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js               201.09 kB │ gzip:    47.47 kB │ map:   602.74 kB
+dist/assets/supabase-backend-Crru6maP.js              243.20 kB │ gzip:    65.48 kB │ map: 1,294.48 kB
+dist/assets/xlsx.min-DijmQeeA.js                      869.59 kB │ gzip:   322.62 kB │ map: 1,678.41 kB
+dist/assets/index-Co-QR3Ks.js                       1,063.73 kB │ gzip:   294.94 kB │ map: 3,708.23 kB
+
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.71s

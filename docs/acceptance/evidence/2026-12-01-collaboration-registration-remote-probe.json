@@ -1,0 +1,33 @@
+{
+  "scope": "Read-only anonymous probes, no credentials or business data; no cloud writes",
+  "sameProjectAsUserEmail": true,
+  "checks": [
+    {
+      "name": "cloud_account_status",
+      "status": 404,
+      "code": "PGRST202",
+      "missingFromSchemaCache": true,
+      "permissionDenied": false
+    },
+    {
+      "name": "cloud_load_scopes",
+      "status": 404,
+      "code": "PGRST202",
+      "missingFromSchemaCache": true,
+      "permissionDenied": false
+    },
+    {
+      "name": "cloud_check_account_access",
+      "status": 404,
+      "code": "PGRST202",
+      "missingFromSchemaCache": true,
+      "permissionDenied": false
+    }
+  ],
+  "auth": {
+    "status": 200,
+    "signupDisabled": false,
+    "emailEnabled": true,
+    "emailAutoconfirm": false
+  }
+}

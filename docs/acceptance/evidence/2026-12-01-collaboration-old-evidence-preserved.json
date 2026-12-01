@@ -1,0 +1,16 @@
+{
+  "basis": "Exact bytes captured at task start, including owner changes; not HEAD.",
+  "checkedCount": 979,
+  "restored": [
+    "docs/acceptance/evidence/2026-11-17-history-time-final.json",
+    "docs/acceptance/evidence/2026-11-17-latest-view.html",
+    "docs/acceptance/evidence/2026-11-17-ordinary-dates.html",
+    "docs/acceptance/evidence/2026-11-18-session-approval-rejected.html",
+    "docs/acceptance/evidence/2026-11-20-history-temporary-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-result.xlsx",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-performance.json"
+  ],
+  "allEqual": true,
+  "manifestSha256": "eee67ce12403bfca3da531713e4c438c4a298c24ec1deef9296cd9d727d2e54c"
+}

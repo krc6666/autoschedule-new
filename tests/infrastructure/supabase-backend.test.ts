@@ -11,6 +11,20 @@ const config = {
   url: "https://example.supabase.co",
   publicKey: "sb_publishable_test_only",
 };
+const administrator = {
+  id: "admin",
+  name: "管理员",
+  status: "approved",
+  groupId: null,
+  requestedGroup: null,
+  canWrite: true,
+  admin: true,
+};
+const packet = (model: ReturnType<typeof cloudModel> | null, version = 1) => ({
+  version,
+  model,
+  versions: { shared: version, A: version, B: version },
+});
 
 describe("official Supabase SDK adapter", () => {
   function adapter(responses: Array<{ data: unknown; status?: number }>) {
@@ -31,6 +45,23 @@ describe("official Supabase SDK adapter", () => {
       global: { fetch: fetcher },
     });
     return { backend: createSupabaseBackend(config, client), fetcher };
+  }
+  async function connectedAdapter(
+    responses: Array<{ data: unknown; status?: number }>,
+    model: ReturnType<typeof cloudModel> | null = cloudModel(),
+    version = 1
+  ) {
+    const result = adapter([
+      { data: administrator },
+      { data: null },
+      { data: packet(model, version) },
+      ...responses,
+    ]);
+    await result.backend.accounts!.status();
+    await result.backend.acquireSession("session-one");
+    await result.backend.load();
+    result.fetcher.mockClear();
+    return result;
   }
 
   it("uses server session leases and exposes an active-session error", async () => {
@@ -56,13 +87,17 @@ describe("official Supabase SDK adapter", () => {
   });
 
   it("passes the lease id to locked workspace writes", async () => {
-    const { backend, fetcher } = adapter([{ data: 2 }]);
-    expect(await backend.save(1, cloudModel(), "session-one")).toBe(2);
+    const model = cloudModel();
+    model.staff[0]!.remark = "changed";
+    const { backend, fetcher } = await connectedAdapter([
+      { data: packet(model, 2) },
+    ]);
+    expect(await backend.save(1, model, "session-one")).toBe(2);
     expect(String(fetcher.mock.calls[0]![0])).toContain(
-      "/rpc/cloud_save_workspace_locked"
+      "/rpc/cloud_save_scopes"
     );
     expect(JSON.parse(String(fetcher.mock.calls[0]![1]!.body))).toMatchObject({
-      p_expected_version: 1,
+      p_shared_revision: 1,
       p_session_id: "session-one",
     });
   });
@@ -130,21 +165,26 @@ describe("official Supabase SDK adapter", () => {
   });
 
   it("sends RPC arguments through the real SDK and preserves explicit empty workspace", async () => {
-    const { backend, fetcher } = adapter([
-      { data: { version: 0, model: null } },
-      { data: 1 },
-    ]);
+    const { backend, fetcher } = await connectedAdapter(
+      [{ data: packet(cloudModel(), 1) }],
+      null,
+      0
+    );
     expect(await backend.currentUser()).toBeNull();
     expect(fetcher).not.toHaveBeenCalled();
-    expect(await backend.load()).toEqual({ version: 0, model: null });
     const model = cloudModel();
-    expect(await backend.save(0, model)).toBe(1);
-    const call = fetcher.mock.calls[1]!;
-    expect(String(call[0])).toContain("/rest/v1/rpc/cloud_save_workspace");
+    expect(await backend.save(0, model, "session-one")).toBe(1);
+    const call = fetcher.mock.calls[0]!;
+    expect(String(call[0])).toContain("/rest/v1/rpc/cloud_save_scopes");
     const init = call[1]!;
     expect(JSON.parse(String(init.body))).toEqual({
-      p_expected_version: 0,
-      p_model: model,
+      p_session_id: "session-one",
+      p_shared_revision: 0,
+      p_changes: {
+        shared: { revision: 0, document: model.shared },
+        A: { revision: 0, document: model.groups.A },
+        B: { revision: 0, document: model.groups.B },
+      },
     });
     expect(new Headers(init.headers).get("apikey")).toBe(config.publicKey);
   });
@@ -200,13 +240,16 @@ describe("official Supabase SDK adapter", () => {
       actor: "original@example.invalid",
     };
     const model = cloudModel();
-    const { backend, fetcher } = adapter([
-      { data: [entry] },
-      { data: model },
-      { data: 3 },
-    ]);
+    const { backend, fetcher } = await connectedAdapter(
+      [{ data: [entry] }, { data: model }, { data: packet(model, 3) }],
+      model,
+      2
+    );
     expect(await backend.listVersions()).toEqual([entry]);
-    expect(await backend.restoreVersion(2, "1")).toEqual({ version: 3, model });
+    expect(await backend.restoreVersion(2, "1", "session-one")).toEqual({
+      version: 3,
+      model,
+    });
     expect(String(fetcher.mock.calls[1]![0])).toContain(
       "/rpc/cloud_read_workspace_version"
     );
@@ -214,16 +257,16 @@ describe("official Supabase SDK adapter", () => {
       p_version_id: "1",
     });
     expect(String(fetcher.mock.calls[2]![0])).toContain(
-      "/rpc/cloud_restore_workspace_version"
+      "/rpc/cloud_save_scopes"
     );
-    expect(JSON.parse(String(fetcher.mock.calls[2]![1]!.body))).toEqual({
-      p_expected_version: 2,
-      p_version_id: "1",
+    expect(JSON.parse(String(fetcher.mock.calls[2]![1]!.body))).toMatchObject({
+      p_shared_revision: 2,
+      p_session_id: "session-one",
     });
   });
 
   it("rejects malformed history and corrupt content before any restore write", async () => {
-    const { backend, fetcher } = adapter([
+    const { backend, fetcher } = await connectedAdapter([
       { data: [{ id: "1", version: 1, createdAt: "bad", actor: "x" }] },
       { data: {} },
     ]);
@@ -242,36 +285,75 @@ describe("official Supabase SDK adapter", () => {
 
   it("reports expired versions, stale restore CAS and invalid receipts as failures", async () => {
     const model = cloudModel();
-    const { backend } = adapter([
-      { data: { code: "P0001", message: "VERSION_NOT_FOUND" }, status: 400 },
-      { data: model },
-      { data: { code: "P0001", message: "WORKSPACE_CONFLICT" }, status: 400 },
-      { data: model },
-      { data: 2 },
-    ]);
-    await expect(backend.restoreVersion(2, "1")).rejects.toThrow("自动清理");
-    await expect(backend.restoreVersion(2, "1")).rejects.toMatchObject({
+    const { backend } = await connectedAdapter(
+      [
+        { data: { code: "P0001", message: "VERSION_NOT_FOUND" }, status: 400 },
+        { data: model },
+        { data: { code: "P0001", message: "WORKSPACE_CONFLICT" }, status: 400 },
+        { data: model },
+        { data: 2 },
+      ],
+      model,
+      2
+    );
+    await expect(backend.restoreVersion(2, "1", "session-one")).rejects.toThrow(
+      "自动清理"
+    );
+    await expect(
+      backend.restoreVersion(2, "1", "session-one")
+    ).rejects.toMatchObject({
       kind: "conflict",
     });
-    await expect(backend.restoreVersion(2, "1")).rejects.toMatchObject({
+    await expect(
+      backend.restoreVersion(2, "1", "session-one")
+    ).rejects.toMatchObject({
       kind: "invalid",
     });
   });
 
   it("maps permission and version failures and does not invent a successful save", async () => {
-    const { backend } = adapter([
+    const { backend } = await connectedAdapter([
       { data: { code: "P0001", message: "WORKSPACE_CONFLICT" }, status: 400 },
       { data: { code: "42501", message: "ADMIN_REQUIRED" }, status: 403 },
       { data: { version: 2 }, status: 200 },
     ]);
-    await expect(backend.save(1, cloudModel())).rejects.toMatchObject({
-      kind: "conflict",
-    });
+    const changed = cloudModel();
+    changed.staff[0]!.remark = "changed";
+    await expect(backend.save(1, changed, "session-one")).rejects.toMatchObject(
+      {
+        kind: "conflict",
+      }
+    );
     await expect(backend.load()).rejects.toMatchObject({
       kind: "unauthorized",
     });
     await expect(backend.load()).rejects.toMatchObject({ kind: "invalid" });
   });
+
+  it.each([
+    ["ACCOUNT_ACCESS_CHANGED", "账号权限已变更"],
+    ["ACCOUNT_FORBIDDEN", "账号尚未批准或已停用"],
+    ["GROUP_FORBIDDEN", "没有此班组权限"],
+    ["WRITE_FORBIDDEN", "只有查看权限"],
+    ["EMAIL_VERIFICATION_REQUIRED", "先完成邮箱验证"],
+  ])("explains the actual permission failure: %s", async (code, message) => {
+    const { backend } = await connectedAdapter([
+      { data: { code: "42501", message: code }, status: 403 },
+    ]);
+    await expect(backend.load()).rejects.toThrow(message);
+  });
+
+  it.each([null, {}, { token: "link", snapshot: {} }])(
+    "rejects a malformed scoped publication receipt: %j",
+    async (data) => {
+      const { backend } = await connectedAdapter([{ data }]);
+      await expect(
+        backend.publish(1, "A", "session-one")
+      ).rejects.toMatchObject({
+        kind: "invalid",
+      });
+    }
+  );
 
   it("rejects corrupted workspace without silently falling back to default people or dropping records", () => {
     expect(() => restoreCloudModel({ version: 12 })).toThrow();

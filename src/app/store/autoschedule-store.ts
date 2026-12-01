@@ -54,6 +54,7 @@ export interface AutoscheduleStatePersistence {
 export interface CreateAutoscheduleStoreOptions {
   persistence: AutoscheduleStatePersistence;
   initialState?: AppState;
+  validateMutation?: (before: AppState, after: AppState) => void;
 }
 
 function syncSharedProjection(model: AppState): void {
@@ -174,6 +175,7 @@ export function createAutoscheduleStore(
         set((store) => {
           result = operation(store.model);
           syncActiveGroupProjection(store.model);
+          options.validateMutation?.(get().model, store.model);
         });
         dirty = true;
         return result;
@@ -187,6 +189,7 @@ export function createAutoscheduleStore(
         replaceModel: (state) => {
           const next = structuredClone(state);
           syncActiveGroupProjection(next);
+          options.validateMutation?.(get().model, next);
           dirty = false;
           set({ model: next });
         },
@@ -196,6 +199,7 @@ export function createAutoscheduleStore(
           set((store) => {
             syncActiveGroupProjection(store.model);
             activateGroupProjection(store.model, groupId);
+            options.validateMutation?.(get().model, store.model);
             switched = true;
           });
           dirty = true;
@@ -224,6 +228,7 @@ export function createAutoscheduleStore(
             if (!change.ok) throw new Error(change.message);
             syncActiveGroupProjection(model);
           });
+          options.validateMutation?.(get().model, candidate);
           const result = options.persistence.save(candidate);
           set({ model: result.state });
           dirty = false;
@@ -236,14 +241,17 @@ export function createAutoscheduleStore(
             syncActiveGroupProjection(model);
           });
           // Persist first: a storage failure must leave formal state untouched.
+          options.validateMutation?.(get().model, candidate);
           const result = options.persistence.save(candidate);
           set({ model: result.state });
           dirty = false;
           return result;
         },
         reset: () => {
+          const next = createDefaultState();
+          options.validateMutation?.(get().model, next);
           options.persistence.clear();
-          set({ model: createDefaultState() });
+          set({ model: next });
           dirty = false;
         },
       };

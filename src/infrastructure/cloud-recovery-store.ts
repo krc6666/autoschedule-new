@@ -29,6 +29,26 @@ export interface BrowserCloudPersistence {
   loadLocalModel(): AppState | null;
 }
 
+/** Pages on the same device share a lease; the database owns its authority. */
+export function editorSessionId(
+  scope: string,
+  storage?: Pick<Storage, "getItem" | "setItem">
+): string {
+  const key = `autoschedule.editor-session:${scope}`;
+  try {
+    const target = storage ?? localStorage;
+    const existing = target.getItem(key);
+    if (existing) return existing;
+    const value =
+      globalThis.crypto?.randomUUID?.() ??
+      `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    target.setItem(key, value);
+    return value;
+  } catch {
+    return `session-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
 export async function readCloudRecoveryFile(
   file: Pick<File, "text">
 ): Promise<AppState> {

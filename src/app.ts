@@ -10,6 +10,7 @@ import { createBrowserScheduleRunController } from "./app/schedule-run-controlle
 import { installBrowserExitWarning } from "./app/browser-exit-warning";
 import type { AutoscheduleStore } from "./app/store/autoschedule-store";
 import type { ApplicationPreferences } from "./app/application-preferences";
+import type { AccountAccess } from "./app/account-access";
 
 export interface MountedAutoscheduleApp {
   dispose(): void;
@@ -26,6 +27,8 @@ export function mountAutoscheduleApp(
     preferences?: ApplicationPreferences;
     shouldWarnOnExit?: () => boolean;
     onRulesChange?: () => void;
+    access?: AccountAccess;
+    authorizeRead?: () => Promise<void>;
   } = {}
 ): MountedAutoscheduleApp {
   const errorBoundary = installGlobalErrorBoundary(root);
@@ -44,6 +47,8 @@ export function mountAutoscheduleApp(
     store,
     {
       preferences: options.preferences ?? createBrowserPreferences(),
+      access: options.access,
+      authorizeRead: options.authorizeRead,
       restoredScheduleNotice,
       onViewChange: (view) => {
         element.view = view;
@@ -62,6 +67,7 @@ export function mountAutoscheduleApp(
       (options.shouldWarnOnExit?.() ?? store.getState().hasUnexportedChanges())
   );
   element.cloud = options.cloud ?? false;
+  element.access = options.access;
   element.model = store.getState().model;
   const unsubscribe = store.subscribe((state) => {
     element.model = state.model;

@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-01-group-collaboration",
+  "title": "值机账号审批、A/B权限与多人协作升级",
+  "startedFrom": "0f8dfa97806f687a0031c5f04915c2e0bc9d99f3",
+  "expectation": {
+    "example": "管理员、A组操作员和B组操作员同时使用；A组甲乙读取同一版本后先后保存，乙必须收到冲突且保留输入。新注册者审批前不能读取资料，A组只读者只能查看及导出A组。",
+    "expected": "服务器维护审批、单组归属及独立写权限，逐次校验全部云端读写；分组保存互不覆盖，公共配置原子校验两组；在线名单去重、超时移除；同账号交接先处理未保存资料，失败不交接。",
+    "unchanged": "值机算法、规则、原管理员、人员、配置、班表、历史及审计保留，登机口只读。owner后续明确授权修复对应真实云端及本地commit；不push或发布公网网页。",
+    "fallback": "保存失败或版本冲突保留输入，可下载副本后明确确认读取最新，不静默覆盖、自动重试或合并；断网暂停服务器操作并保留输入；迁移事务失败回滚，真实上线前必须完整备份并演练恢复。"
+  },
+  "testedVersion": "850d7bccea1d1e83b02d3af718bfd60d16c64db4a6352d9bde1322b67f914a5d",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "新增数据库迁移缺失首先失败；权限文案、发布回执、只读历史导出及应用层存储分层查漏各有先失败后通过证据。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-initial-red.txt",
+          "summary": "初始缺少新数据库迁移时失败。",
+          "sha256": "17a23375dfc1ebf74376845b05caf4d1365035d6cf088da2f72dec4937330cfc"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-permission-red.txt",
+          "summary": "不同权限拒绝被误报为管理员权限，4项失败。",
+          "sha256": "edf7afd822b14f4bfd7b2dbcdc6d1e81cc3fe1d0464036603b6b42b0c4e04bac"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-publication-red.txt",
+          "summary": "无效发布回执未被拒绝，3项失败。",
+          "sha256": "276229df13ed2cd26394d9fe438c9c2c533151ef77ea24a4806f9797ab8c9cb8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-readonly-export-red.txt",
+          "summary": "显示的历史日期未传入导出，先失败。",
+          "sha256": "43a2b9f65e3e3e53a9e129255d80211a8d559b874aa52db83384d0b7df675732"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-history-workbook-red.txt",
+          "summary": "缺少原历史导出能力，先失败。",
+          "sha256": "d3284f467e5d7f247666a98d0216b6d3905a45a22764f2d086d0ee108db2c655"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-architecture-red.txt",
+          "summary": "应用层直接访问浏览器存储，架构门禁先失败。",
+          "sha256": "c547881fff12675a9bbb39a9a9485868448dfc619dd062d76554a9236b612b00"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-targeted.txt",
+          "summary": "最终10文件98项通过，含旧范围重新取得租约后拒绝恢复/导出、架构门禁、设备标识恢复、范围投影、权限提示、发布回执、只读日期及历史XLSX回归。",
+          "sha256": "fad33646f537e0a71df42cb8492185c58dddcc28fa96eb97d25d1caa58f702d7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-publication-green.txt",
+          "summary": "发布回执负例修复后适配器26项通过，失败回执不冒充发布成功。",
+          "sha256": "15383d9462998aa4f88769c71b5d7a43e6a3749c8d65928974f8155fbb790275"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "隔离浏览器的管理员/A/B同时登录、审批、各组保存和重载、只读查看导出与服务器权限通过；实际历史XLSX与所选日期及原记录一致。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-browser.json",
+          "summary": "真实Chrome独立会话走本地应用及官方SDK、隔离PostgreSQL；Auth及邮件传输为合成拦截，未连接生产。",
+          "sha256": "ad3f526356b4321b4743f6093b16658549b8af6c82a0b0cd15e526ca1f6bb4b3"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-readonly-history.xlsx",
+          "summary": "浏览器只读入口实际下载的合成历史工作簿；独立解包核对原日期、航班、岗位与人员。",
+          "sha256": "a84115bd2a4ee252f48a11eef3073faaa22d77032b067007f5baa510f45ad671"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-commit-verify.txt",
+          "summary": "只包含本次改动的独立提交副本完整verify退出0；Windows单worker，原时限/断言不变。",
+          "sha256": "55bb71f36cd7e1e450eb492e6f490520682f630970204aca7c07d1b9cebc101e"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "同账号拒绝/同意交接、保存失败不交接、同设备多页关闭、冲突保留及下载、过期恢复、降权停用后旧页拒绝均已验证。旧页面重新取得租约后仍不得恢复/导出原权限范围。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-browser.json",
+          "summary": "真实Chrome独立会话走本地应用及官方SDK、隔离PostgreSQL；Auth及邮件传输为合成拦截，未连接生产。",
+          "sha256": "ad3f526356b4321b4743f6093b16658549b8af6c82a0b0cd15e526ca1f6bb4b3"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-old-scope-resume-red.txt",
+          "summary": "改组后旧页面的恢复会话未核对范围，先失败。",
+          "sha256": "c1d7de7de707db824e658423837eec509935f1401abc8547af469f56bc7c1201"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "合法本组模型经Store替换/切组/正式设置/恢复等后置写入试图改坏权限时被拒绝；共享旧版本失败整笔回滚。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-targeted.txt",
+          "summary": "最终10文件98项通过，含旧范围重新取得租约后拒绝恢复/导出、架构门禁、设备标识恢复、范围投影、权限提示、发布回执、只读日期及历史XLSX回归。",
+          "sha256": "fad33646f537e0a71df42cb8492185c58dddcc28fa96eb97d25d1caa58f702d7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "真实SQL角色独立拒绝只读写入、跨组、直接表、旧RPC、匿名token、注入和管理员旧版本；客户端不自动强行保存。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-browser.json",
+          "summary": "真实Chrome独立会话走本地应用及官方SDK、隔离PostgreSQL；Auth及邮件传输为合成拦截，未连接生产。",
+          "sha256": "ad3f526356b4321b4743f6093b16658549b8af6c82a0b0cd15e526ca1f6bb4b3"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "隔离升级前后原管理员、完整业务模型、审计及版本逐项一致，完整备份在另一数据库还原一致；算法未修改，全量回归通过。测试改写的旧证据按接手基线恢复，未用HEAD覆盖owner已有改动。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-verify.txt",
+          "summary": "最终完整verify通过，原时限及断言未放宽；Windows单worker，独占本任务重负载验证。",
+          "sha256": "143cabbb5cc96d663e0479ba7dfd7d9ed796981033e3caff7407f8010bdb68e1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-old-evidence-preserved.json",
+          "summary": "逐字节核对任务开始时的全部旧证据，保留owner原字节；仅恢复测试改写的旧产物。",
+          "sha256": "2ab7551c7a77e3773597802ff36c664c2e57054857849b7d193c9059d334e502"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "本地与真实云数据库/API验证完成，原资料与备份一致；尚缺owner真实浏览器申请/审批与完整生产多账号/设备证据，保持unverified。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-browser.json",
+          "summary": "真实Chrome独立会话走本地应用及官方SDK、隔离PostgreSQL；Auth及邮件传输为合成拦截，未连接生产。",
+          "sha256": "ad3f526356b4321b4743f6093b16658549b8af6c82a0b0cd15e526ca1f6bb4b3"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-postgres.json",
+          "summary": "隔离原生PostgreSQL，真实角色和独立连接；迁移前后资料及备份恢复一致，权限、并发和公共事务检查通过。",
+          "sha256": "501ed199f892e5f87b2a91106f18dd470fcef6ec02da866a31f4a32b2212faf9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-mobile.png",
+          "summary": "390像素管理员账号管理页面，本地Chrome截图。",
+          "sha256": "fb70175145a61de9e4ae4c35713a371e453f8eea278042f248bf575233a160e6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-readonly.png",
+          "summary": "独立只读业务页面，本地Chrome截图。",
+          "sha256": "a7278a039e5df76eb83bb4be5a2fb026a093e4987550d04697213dcb3cddbe0b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-01-collaboration-real-cloud-upgrade.json",
+          "sha256": "380a0158f05c8722a6fe3d573c419b53fe7ac3ada9536ed3300157fc4bb77927",
+          "summary": "完整备份、业务/Auth独立还原35表、精确事务演练、真实安装、原资料一致及真服务端权限/REST负例；用户浏览器审批与物理设备仍待验。"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "初始数据库缺迁移失败见initial-red；后续权限文案、发布回执、只读日期/原历史导出及存储分层缺口各有对应red证据；targeted、浏览器实际下载及最终verify证明修复。 真实注册故障由remote-probe的404/PGRST202与管理元数据确认，升级后实际REST已提供接口且匿名拒绝，真数据库pending读写拒绝。",
+    "laterChanges": "导入、恢复、Store直接替换、规则正式保存、云端旧版本、公开token和权限变更均可能破坏隔离；account-access反向测试与真实PostgreSQL角色/CAS、浏览器撤权导出及交接失败验证这些后置入口。",
+    "finalArtifact": "collaboration-browser.json和postgres.json对应本次本地入口产物，冲突副本及桌面/手机截图可复核；它们明确标注合成Auth和隔离资料，不证明生产注册、迁移或真实设备验收。"
+  },
+  "review": {
+    "missedScope": "逐项追踪云端全部RPC、直接表、token、命令/Store、恢复/导出、共享版本及会话；查漏补上根投影可选字段、账号表单重排、默认null显示、权限提示、发布回执、所选历史导出和设备标识存储分层；特别追加调组/降权后旧页重新取得租约仍不能导出旧范围。真实邮箱投递/站点回跳与生产资料仍未验证。",
+    "rootCause": "既有系统以单管理员及整包工作区为权限和版本边界，不能直接扩展为单组/只读多人协作。客户端权限隐藏、整包CAS或原公开token均不足以保证本任务合同。 注册现场的直接原因是新版网页先可用而真实库仍停在旧接口，缺少安装ready检查。",
+    "earlyDetection": "以后在新增角色或范围前先列全部读写/恢复/导出/共享依赖和原接口权限；用真实数据库角色、独立连接竞争、合法后置改坏及旧页面撤权后重新取得租约的负例先暴露缺口，再做界面。会话有效不能代替页面权限范围有效。 注册操作交给用户之前，先核对对应实际项目的迁移、ready和REST接口，不以本地模拟成功推断云端可用。"
+  },
+  "decisions": [
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "只读人员查看与导出范围",
+      "choice": "可查看和导出本组，不能读取另一组。",
+      "reason": "满足正常查班需求，导出前再次验证当前服务器权限。",
+      "rollback": "集中修改读取/导出合同及对应服务器和页面检查。"
+    },
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "整包版本与审计范围",
+      "choice": "云端整包版本、恢复及操作审计仅管理员；普通人员仍可查看本组业务历史。",
+      "reason": "原整包资料含两组，不能向普通人员开放。",
+      "rollback": "若需普通人员查看操作审计，先新增服务器按组投影，不能开放原整包接口。"
+    },
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "原公开链接与权限隔离",
+      "choice": "发布链接也须登录并具有目标组读取权限。",
+      "reason": "避免链接绕过跨组限制或账号停用。",
+      "rollback": "若新增外部公开发布，需另立明确公开范围和撤回合同。"
+    },
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "公共配置并发保存",
+      "choice": "仅管理员修改，并原子校验shared、A、B三个版本。",
+      "reason": "公共配置影响两组，不以降低冲突为由忽略依赖。",
+      "rollback": "仅在明确依赖合同改变后调整服务器事务及回归。"
+    }
+  ],
+  "lessons": [
+    "保留原90秒租约与60秒申请，超时不等于获得活跃设备使用权。",
+    "旧整包读取、版本、公开token、恢复副本和导出都可能旁路权限，必须检查真实数据库角色。",
+    "合法结果必须经Store后置改坏及服务器旧版本覆盖负例，不能只测按钮隐藏。",
+    "账号列表更新会重排，表单必须绑定账号id；业务可选根字段必须从授权组重建，不能沿用旧组投影。",
+    "本地完整验证避免与多浏览器和原生数据库重负载同时运行；耗时失败保留记录，独立复验，不放宽原时限。"
+  ],
+  "recordNote": "初版任务记录已建立，但中文说明发生编码损坏；交付收口时依据会话已确认需求、离席代选与实际证据重写中文，不将本次文字修正伪称为新的改前确认或生产验收。",
+  "delivery": {
+    "localDevelopment": "implemented_and_locally_verified",
+    "realEnvironmentAcceptance": "unverified",
+    "externalOperations": "已按owner授权安装当前值机云端缺失迁移；本次按后续commit请求准备开发提交，未push或发布公网网页，登机口未修改。",
+    "requiredRollout": "真实数据库更新及ready完成，本地网页已配套新版。剩余owner真实登录、申请/审批及10项生产验收；公网发布仍须另行明确授权与发布门禁。"
+  },
+  "registrationFollowup": {
+    "observed": "User email verification link returned to local login; after password login, generic cloud failure before application page.",
+    "readOnlyProbe": "docs/acceptance/evidence/2026-12-01-collaboration-registration-remote-probe.json",
+    "result": "真实元数据确认新账号/范围表与RPC均未安装。已取得本机加密连接，完整备份、独立恢复及精确事务演练通过后安装两项缺失迁移；ready=true，REST从404/PGRST202变为正常401/42501匿名拒绝。原管理员和资料保持，1个新账号待批准。",
+    "next": "Owner刷新并登录真实网页，核对申请表、提交班组申请，再由原管理员网页批准。继续收集生产多账号/物理设备验收；不擅自选组或授予权限。",
+    "realCloudWrites": true,
+    "authorization": {
+      "userRequest": "那你修复啊，搞到我能正常使用为止；随后继续。",
+      "scope": "Repair the connected real check-in backend needed for signup, application and approval, with backup and preservation checks first; retain original administrator and business data.",
+      "sourceControl": "Owner后续明确要求commit；未授权push或公网发布。",
+      "dependency": "No management connector or locally saved encrypted database connection is available. Opened a local secure setup dialog; user must supply database connection in that dialog, never in chat.",
+      "status": "根据owner本次明确修复授权，已完成对应真实数据库增量修复；未commit/push或发布公网网页。"
+    },
+    "connectionPreflight": {
+      "path": "docs/acceptance/evidence/2026-12-01-collaboration-connection-preflight.json",
+      "sha256": "c08b19b41f5c3d765d832079d3d598b675d44c55ede3d40f493771742bc122e8",
+      "summary": "真实数据库连接到达密码认证；修复本机占位识别与安全证书，保持证书验证，等待本机安全输入。"
+    },
+    "realCloudEvidence": {
+      "path": "docs/acceptance/evidence/2026-12-01-collaboration-real-cloud-upgrade.json",
+      "sha256": "380a0158f05c8722a6fe3d573c419b53fe7ac3ada9536ed3300157fc4bb77927",
+      "summary": "完整备份、业务/Auth独立还原35表、精确事务演练、真实安装、原资料一致及真服务端权限/REST负例；用户浏览器审批与物理设备仍待验。"
+    }
+  },
+  "commitPreparation": {
+    "authorization": "Owner明确要求commit；未授权push或公网发布。",
+    "scope": "从任务开始基线分离本次改动，排除原有样式/历史页面等改动及旧证据。",
+    "fullVerification": {
+      "code": 0,
+      "startedAt": "2026-12-01T07:24:31.323Z",
+      "finishedAt": "2026-12-01T07:42:38.765Z",
+      "workers": 1,
+      "environment": "Windows, isolated commit checkout, unchanged timeouts/assertions",
+      "evidence": {
+        "path": "docs/acceptance/evidence/2026-12-01-collaboration-commit-verify.txt",
+        "summary": "只包含本次改动的独立提交副本完整verify退出0；Windows单worker，原时限/断言不变。",
+        "sha256": "55bb71f36cd7e1e450eb492e6f490520682f630970204aca7c07d1b9cebc101e"
+      }
+    },
+    "acceptance": "真实浏览器申请/审批、物理多设备仍未验收；开发提交不等于发布验收通过。"
+  }
+}
