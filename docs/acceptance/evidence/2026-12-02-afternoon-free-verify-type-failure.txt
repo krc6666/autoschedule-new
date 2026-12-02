@@ -1,0 +1,10 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+tests/domain/afternoon-free.test.ts(218,3): error TS2322: Type '"病休"' is not assignable to type 'StaffStatus'.
+tests/domain/afternoon-free.test.ts(223,3): error TS2322: Type '"行政"' is not assignable to type 'StaffType'.

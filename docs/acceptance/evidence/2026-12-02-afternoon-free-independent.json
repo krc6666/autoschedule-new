@@ -1,0 +1,20 @@
+{
+  "source": "independent Node calculation from raw synthetic intervals and rendered DOM output",
+  "findings": [
+    {
+      "scenario": "morning",
+      "rows": 5,
+      "freeTotal": 2,
+      "offTotal": 2,
+      "result": "passed"
+    },
+    {
+      "scenario": "evening",
+      "rows": 5,
+      "freeTotal": 2,
+      "offTotal": 0,
+      "result": "passed"
+    }
+  ],
+  "realOwnerBrowserAcceptance": "unverified"
+}

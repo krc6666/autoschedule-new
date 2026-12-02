@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it } from "vitest";
+import { mkdirSync, writeFileSync } from "node:fs";
 import "../../src/ui/components/statistics-page";
 import {
   relaxedMatrixFixture,
@@ -14,6 +15,103 @@ import {
   UI_COMMAND_EVENT,
   type UiCommandEvent,
 } from "../../src/ui/events/ui-command";
+
+it.each([false, true])(
+  "shows the all-team empty afternoon with evening work=%s and updates after attendance is added",
+  async (evening) => {
+    const state = relaxedMatrixFixture();
+    const tasks = evening
+      ? state.assignments.slice(0, 2)
+      : state.assignments.slice(0, 1);
+    state.assignments = state.staff.slice(0, 2).flatMap((person) =>
+      tasks.map((task) => ({
+        ...task,
+        id: `${person.id}-${task.id}`,
+        staffId: person.id,
+        staffName: person.name,
+      }))
+    );
+    state.flights = state.flights.filter((f) =>
+      state.assignments.some((a) => a.flightId === f.id)
+    );
+    const page = await mountElement<LitTestElement>(
+      "autoschedule-statistics-page",
+      { model: state, date: "2026-11-18" }
+    );
+    const cell = (label: string) =>
+      page.querySelector(
+        `.relaxed-shift-table tbody tr:first-child td[data-label="${label}"]`
+      )!;
+    expect(cell("下午空").querySelector("summary")!.textContent?.trim()).toBe(
+      "1"
+    );
+    expect(cell("下午休").querySelector("summary")!.textContent?.trim()).toBe(
+      evening ? "0" : "1"
+    );
+    expect(cell("下午空").textContent).toContain("11-18");
+    if (!evening) expect(cell("下午休").textContent).toContain("11-18");
+    expect(page.textContent).toContain("可与下午休同时计次");
+    const base = `docs/acceptance/evidence/2026-12-02-afternoon-free-${evening ? "evening" : "morning"}`;
+    mkdirSync("docs/acceptance/evidence", { recursive: true });
+    writeFileSync(
+      `${base}.html`,
+      page.querySelector(".relaxed-shift-table")!.outerHTML
+    );
+    const rows = [...page.querySelectorAll(".relaxed-shift-table tbody tr")];
+    writeFileSync(
+      `${base}.json`,
+      JSON.stringify(
+        {
+          source:
+            "Automated happy-dom component; synthetic facts, not owner browser acceptance",
+          window: [
+            state.settings.afternoonRestStartTime,
+            state.settings.afternoonRestEndTime,
+          ],
+          date: "2026-11-18",
+          staff: state.staff.map(({ id, staffType }) => ({ id, staffType })),
+          assignments: state.assignments.map(
+            ({ staffId, startTime, endTime, status }) => ({
+              staffId,
+              startTime,
+              endTime,
+              status,
+            })
+          ),
+          observed: rows.map((row, i) => ({
+            staffId: state.staff[i]!.id,
+            columns: ["下午空", "下午休"].map((label) => {
+              const td = row.querySelector(`td[data-label="${label}"]`)!;
+              return {
+                count: Number(td.querySelector("summary")!.textContent?.trim()),
+                dates: td
+                  .querySelector(".late-priority-detail-list")!
+                  .textContent?.trim(),
+              };
+            }),
+          })),
+        },
+        null,
+        2
+      )
+    );
+    const changed = structuredClone(state);
+    changed.assignments.push({
+      ...changed.assignments[0]!,
+      id: "extra",
+      startTime: "14:00",
+      endTime: "15:00",
+    });
+    Object.assign(page, { model: changed });
+    await settleLit();
+    expect(cell("下午空").querySelector("summary")!.textContent?.trim()).toBe(
+      "0"
+    );
+    expect(cell("下午休").querySelector("summary")!.textContent?.trim()).toBe(
+      "0"
+    );
+  }
+);
 
 it("renders personnel × selectable flights and opens date-only details using the existing late table style", async () => {
   const state = relaxedMatrixFixture();

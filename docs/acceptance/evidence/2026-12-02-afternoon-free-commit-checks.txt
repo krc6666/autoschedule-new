@@ -1,0 +1,57 @@
+git : ⋯ Backing up original state…
+所在位置 行:2 字符: 30
++ ... ORKERS='1'; git -c core.quotepath=false commit -m 'fix(stats): count  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (⋯ Backing up original state…:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+✔ Done backing up original state (1c7a462)!
+⋯ Hiding unstaged changes to partially staged files…
+✔ Done hiding unstaged changes to partially staged files!
+⋯ Running tasks for staged files…
+    * — 24 files
+      ⋯ prettier --ignore-unknown --write
+
+✔ prettier --ignore-unknown --write
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Restoring unstaged changes…
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  275 passed (275)
+      Tests  2542 passed (2542)
+   Start at  19:50:45
+   Duration  384.44s (transform 9.84s, setup 0ms, import 64.19s, tests 243.65s, environment 20.41s)
+
+[服务器版 60bc866] fix(stats): count morning-only afternoon breaks
+ 24 files changed, 1960 insertions(+), 19 deletions(-)
+ create mode 100644 docs/acceptance/2026-12-02-afternoon-free.json
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-evening.html
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-evening.json
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-independent.json
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-independent.mjs
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-morning.html
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-morning.json
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-red.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-attempt2.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-targeted.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-timeout-recheck.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-verify-timeout.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-verify-type-failure.txt
+ create mode 100644 docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt
+ create mode 100644 tests/domain/afternoon-free.test.ts

@@ -1,0 +1,169 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+npm.cmd : stderr | tests/ui/relaxed-flight-matrix.test.ts
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/domain/afternoon-free.test.ts tests/ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/...-matrix.test.ts:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/relaxed-flight-matrix.test.ts (3 tests | 1 failed) 688ms
+   × shows morning-only work in both afternoon columns and updates after afternoon attendance is added 320ms
+ ❯ tests/domain/afternoon-free.test.ts (13 tests | 7 failed) 217ms
+   × counts everyone's empty afternoon with evening work=false and keeps afternoon-off 23ms
+   × recomputes dates after manual assignment, clearing and duplicate roles 3ms
+   × uses actual positive overlap for window 12:00—18:00 and task 08:00—12:00 3ms
+   × uses actual positive overlap for window 14:00—18:00 and task 12:30—13:30 2ms
+   × uses actual positive overlap for window 22:00—02:00 and task 08:00—10:00 2ms
+   × uses saved extra attendance, excludes partial facts and support, and lets current results replace history 5ms
+   × shares morning-only history with balancing and rejects a later transfer that worsens afternoon-free fairness 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > counts everyone's empty afternoon with evening work=false and keeps aftern
+oon-off
+AssertionError: expected [ [], [], [], [], [] ] to deeply equal [ [ '2026-11-18' ], …(4) ]
+
+- Expected
++ Received
+
+  [
+-   [
+-     "2026-11-18",
+-   ],
+-   [
+-     "2026-11-18",
+-   ],
++   [],
++   [],
+    [],
+    [],
+    [],
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:37:56
+     35|   const state = noAfternoonFixture(evening);
+     36|   const report = statistics(state, date);
+     37|   expect(report.rows.map((r) => r.afternoonFreeDates)).toEqual([[date]…
+       |                                                        ^
+     38|   expect(report.rows.map((r) => r.afternoonOffDates)).toEqual([
+     39|     evening ? [] : [date], evening ? [] : [date], [], [], [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > recomputes dates after manual assignment, clearing and duplicate roles
+AssertionError: expected [] to deeply equal [ '2026-11-18' ]
+
+- Expected
++ Received
+
+- [
+-   "2026-11-18",
+- ]
++ []
+
+ ❯ tests/domain/afternoon-free.test.ts:50:63
+     48|   const morning = state.assignments[0]!;
+     49|   state.assignments.push({ ...morning, id: "duplicate" });
+     50|   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual(…
+       |                                                               ^
+     51|   state.assignments.push({ ...morning, id: "afternoon", startTime: "11…
+     52|   expect(statistics(state, date).rows[0]).toMatchObject({ afternoonFre…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > uses actual positive overlap for window 12:00—18:00 and task 08:00—12:00
+ FAIL  tests/domain/afternoon-free.test.ts > uses actual positive overlap for window 14:00—18:00 and task 12:30—13:30
+ FAIL  tests/domain/afternoon-free.test.ts > uses actual positive overlap for window 22:00—02:00 and task 08:00—10:00
+AssertionError: expected [] to deeply equal [ '2026-11-18' ]
+
+- Expected
++ Received
+
+- [
+-   "2026-11-18",
+- ]
++ []
+
+ ❯ tests/domain/afternoon-free.test.ts:72:63
+     70|   state.settings.afternoonRestEndTime = until;
+     71|   state.assignments = [{ ...state.assignments[0]!, startTime, endTime …
+     72|   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual(…
+       |                                                               ^
+     73| });
+     74|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > uses saved extra attendance, excludes partial facts and support, and lets
+current results replace history
+AssertionError: expected [] to deeply equal [ '2026-11-18' ]
+
+- Expected
++ Received
+
+- [
+-   "2026-11-18",
+- ]
++ []
+
+ ❯ tests/domain/afternoon-free.test.ts:96:63
+     94|   const state = noAfternoonFixture();
+     95|   state.history = [{ ...matrixHistory(state.assignments[0]!, date), at…
+     96|   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual(…
+       |                                                               ^
+     97|   state.assignments = [];
+     98|   state.activeScheduleDate = null;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > shares morning-only history with balancing and rejects a later transfer th
+at worsens afternoon-free fairness
+AssertionError: expected [ +0, +0 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
+-   1,
++   0,
++   0,
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:120:120
+    118|   const before = [...state.assignments, { ...afternoon, staffId: state…
+    119|   const after = before.map((a) => a.id === afternoon.id ? { ...a, staf…
+    120|   expect(statistics({ ...state, assignments: before }, date).rows.slic…
+       |
+         ^
+    121|   expect(preservesRelaxedShiftBalance(state, date, before, after)).toB…
+
+    122|   const balanced = balanceRelaxedShifts({ state, date, assignments: af…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/ui/relaxed-flight-matrix.test.ts > shows morning-only work in both afternoon columns and updates after aft
+ernoon attendance is added
+AssertionError: expected '0' to be '1' // Object.is equality
+
+Expected: "1"
+Received: "0"
+
+ ❯ tests/ui/relaxed-flight-matrix.test.ts:24:69
+     22|   const page = await mountElement<LitTestElement>("autoschedule-statis…
+     23|   const cell = (label: string) => page.querySelector(`.relaxed-shift-t…
+     24|   expect(cell("下午空").querySelector("summary")!.textContent?.trim()).to…
+       |                                                                     ^
+ Test Files  2 failed (2)
+      Tests  8 failed | 8 passed (16)
+   Start at  19:12:11
+   Duration  3.00s (transform 2.62s, setup 0ms, import 3.28s, tests 906ms, environment 976ms)
+
+     25|   expect(cell("下午休").querySelector("summary")!.textContent?.trim()).to…
+     26|   expect(cell("下午空").textContent).toContain("11-18");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯

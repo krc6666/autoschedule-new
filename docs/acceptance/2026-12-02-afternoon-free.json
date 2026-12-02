@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-02-afternoon-free",
+  "title": "下午空包含全员下午无航班及上午下班，保留下午休",
+  "startedFrom": "344f8f5ed966cde8e7c479f491f6d2ae50f7a1d0",
+  "expectation": {
+    "example": "下午窗口12:00—18:00。全员上午08:00—10:00、晚上19:00—21:00有班，下午无班；另一日全员只有08:00—10:00上午班。",
+    "expected": "两种情况当天实际参加排班的常规人员下午空各计1次；仅上午班者下午休仍计1次，允许两列同日同时计数。个人实际岗位或附加出勤与下午有正时长重叠时不计下午空。",
+    "unchanged": "每人每天每栏最多1次；全天无岗和行政支援不补计；当前结果整日替换同日历史；完整归档按保存事实，缺失不猜补。原今日下午无航班及其月度累计、提前下班、值班避排开始时间口径、安全规则与人工权限不变。",
+    "fallback": "继续沿既有安全及保持型重排守卫；无安全改善保留原班表，不清空岗位、不引入新的拒整表硬约束。未取得owner真实页面证据保持现场未验收。"
+  },
+  "testedVersion": "751d283f8da94fabd899a96acd1cd0cd10eb423e26f8280528b24d04123865b0",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "旧实现8项新行为失败；修改后新行为通过，保留红测输出。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-red.txt",
+          "summary": "修改前8项失败、8项通过，上午班下午空漏计及后续公平基线未成立。",
+          "sha256": "83849bccb85222409d326c91960e29a89c583b467b6d48ed226da8d4e477b5b1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "全员早晚班与仅上午班均计下午空；仅上午班仍计下午休；最终生成有安全凭证且覆盖完整。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-independent.json",
+          "summary": "从匿名原始时段独立核对最终DOM数字与日期，两种场景的下午空总数均为2；仅上午者下午休总数2。",
+          "sha256": "b4cdf74e6ab89fd5205f8863d6ddd8a214ac5fc4ae2488945b00756b313e340f"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "200人、完整历史、同日覆盖、病假历史、行政排除、附加出勤、跨午和跨午夜窗口及归档/localStorage/真实XLSX往返均覆盖。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "人工增下午岗位后两栏重算、清空不造无岗事件、重复岗位日去重；真实月度均衡消费上午历史，保持型比较拒绝把已均衡机会转给次数更多者。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "完整排班经原最终安全流程形成凭证；本次无新硬约束，沿用既有资格、锁定、岗位覆盖及公平保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "原下午无航班摘要及累计全队前提、提前下班事件、下午休本身、实际出勤重叠、无岗及行政排除保持；完整功能和性能通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-targeted-final.txt",
+          "summary": "15项领域与4项页面定向测试通过，含真实XLSX、归档、恢复、后置计数、公平保护及完整生成。",
+          "sha256": "9a6e83f9f9e9230458a52473dbc653519a4da3890854fb98f3c49faa8d7fb3ea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-commit-checks.txt",
+          "summary": "原提交钩子在格式整理后执行类型检查及275文件2542项功能，全部通过；未跳过钩子。",
+          "sha256": "4385b1e8f79038deefd2c393ce1a50e5c634846eb43aaff0c3be29dd79e7c9a1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-format-check.json",
+          "summary": "两份测试及独立核对脚本只有格式差异，Prettier规范化源文完全相同；两个产品源码字节不变。",
+          "sha256": "3687319c5f289ab3de93b230002c2f2e37095c5fb0463677718b671e55b5c380"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动最终DOM与独立核对已通过；owner未提供真实页面现场证据，按AGENTS人复现、机器查代码边界不主动打开浏览器。开发可提交推送，业务现场仍未验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-morning.html",
+          "summary": "自动组件最终表格：上午班下午空/下午休均1，非真实owner页面。",
+          "sha256": "c6a511ef1cd2f394d49219a3581bcb208650e97b6665252398f797dd290931fd"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-evening.html",
+          "summary": "自动组件最终表格：早晚班下午空1/下午休0，非真实owner页面。",
+          "sha256": "fd715e6e152e1126a8259b78298f8d463e64ea0fbff23065ff2d72760ee4de61"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-independent.json",
+          "summary": "从匿名原始时段独立核对最终DOM数字与日期，两种场景的下午空总数均为2；仅上午者下午休总数2。",
+          "sha256": "b4cdf74e6ab89fd5205f8863d6ddd8a214ac5fc4ae2488945b00756b313e340f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-verify.txt",
+          "summary": "最终npm.cmd run verify：类型检查、完整功能、性能及生产构建；实际运行输出。",
+          "sha256": "808172e5f37db633d05dcc40cfa44b614fca719c14b83ad0b8451fe57b69454a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-commit-checks.txt",
+          "summary": "原提交钩子在格式整理后执行类型检查及275文件2542项功能，全部通过；未跳过钩子。",
+          "sha256": "4385b1e8f79038deefd2c393ce1a50e5c634846eb43aaff0c3be29dd79e7c9a1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-afternoon-free-format-check.json",
+          "summary": "两份测试及独立核对脚本只有格式差异，Prettier规范化源文完全相同；两个产品源码字节不变。",
+          "sha256": "3687319c5f289ab3de93b230002c2f2e37095c5fb0463677718b671e55b5c380"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red.txt保留原8项失败；targeted-final.txt及verify.txt证明扩展计次、页面和周边回归通过。",
+    "laterChanges": "人工加岗/清空、月度换人和后续保持型重排均可能改变计数；定向回归验证重算及公平退步拒绝，完整功能覆盖其直接消费者。",
+    "finalArtifact": "morning/evening.html及json是本次自动组件输出，independent.json独立核对20个计数与日期；真实owner页面未验收。"
+  },
+  "review": {
+    "missedScope": "已按传播矩阵核对月度评分、机会人数、保持型守卫、页面、归档与边界；无新增持久字段。未做到真实owner页面验收，明确保留未验证，不以自动DOM代替。 提交钩子另整理两处测试换行及证据脚本逗号；对比规范化源文完全相同，类型与2542项功能在该格式版本重新通过，产品源码不变，原性能与构建证据仍适用。",
+    "rootCause": "原设计将下午空和下午休互斥，并要求下午窗口后仍有任务，导致上午下班者虽无下午出勤却无法记下午空；本次owner明确变更此语义。",
+    "earlyDetection": "确定业务口径时先用全员早晚班/仅上午两例，再以跨午/端点、附加出勤、历史恢复和后置公平反向场景先跑失败测试；最终从原始区间独立核对页面数字日期。"
+  },
+  "decisions": [
+    {
+      "basis": "依据本次离席委托代选；owner已明确上午下班也计下午空且下午休保留。",
+      "choice": "统一按个人无下午正时长出勤重叠计下午空，移除必须晚间还有任务及与下午休互斥条件，不增加全队特例。",
+      "reason": "个人统计同一事实源可覆盖两种全队场景，月度均衡和保持型守卫自动消费同一结果，原下午无航班摘要不变。",
+      "rollback": "回退本任务窄范围统计与文案改动；无新增持久化字段或真实资料迁移。",
+      "validation": "实现、定向、完整verify及匿名DOM独立核对通过；真实页面保持未验收。"
+    }
+  ],
+  "historyLessons": [
+    "history.md快速索引：下午出勤统计、轻松班次矩阵、轻松班次早走程度。区分原下午无航班与下午空；核对跨午/端点/附加出勤/人工重算/归档存储XLSX；月度复核和保持检查消费同源，保留先前安全优先级。"
+  ],
+  "verificationEnvironment": {
+    "platform": "win32",
+    "node": "v24.21.0",
+    "concurrency": "VITEST_MAX_WORKERS=1；不改断言或原时间预算",
+    "ownerEvidenceBaselineVerified": 1043,
+    "externalOperations": "本记录生成时commit/push已授权，尚未执行；实际结果以Git为准。未部署或操作真实资料。"
+  },
+  "formatOnlyVerification": {
+    "formatOnly": [
+      "tests/domain/afternoon-free.test.ts",
+      "tests/ui/relaxed-flight-matrix.test.ts",
+      "docs/acceptance/evidence/2026-12-02-afternoon-free-independent.mjs"
+    ],
+    "fingerprint": "751d283f8da94fabd899a96acd1cd0cd10eb423e26f8280528b24d04123865b0",
+    "proof": "Prettier canonical TypeScript source identical; original commit hook typecheck and all 2542 functional tests passed after formatting.",
+    "source": "Actual comparison of the first commit hook output against pre-commit snapshots; only formatting, no product logic or test assertion changes",
+    "productSourceUnchanged": [
+      {
+        "file": "src/domain/statistics/relaxed-shift-statistics.ts",
+        "sha256": "897929a2b38c9f75ed8358dfd6abf8f2f258bdd37ddbf6e0c70d99e6d63ee270"
+      },
+      {
+        "file": "src/ui/components/statistics-page.ts",
+        "sha256": "04073083b50acff5fc79ad898a159d34af51940b1ca25997d4d50caf8b24ad61"
+      }
+    ]
+  }
+}

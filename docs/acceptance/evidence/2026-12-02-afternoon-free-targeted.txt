@@ -1,0 +1,42 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/afternoon-free.test.ts (13 tests | 1 failed) 508ms
+   × shares morning-only history with balancing and rejects a later transfer that worsens afternoon-free fairness 149ms
+npm.cmd :
+所在位置 行:2 字符: 240
++ ... ix.test.ts; npm.cmd exec vitest -- run tests/domain/afternoon-free.te ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > shares morning-only history with balancing and rejects a later transfer th
+at worsens afternoon-free fairness
+AssertionError: expected [ +0, 1 ] to deeply equal [ 1, 1 ]
+
+- Expected
++ Received
+
+  [
+-   1,
++   0,
+    1,
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:226:5
+    224|       .rows.slice(0, 2)
+    225|       .map((r) => r.afternoonFreeDates.length)
+    226|   ).toEqual([1, 1]);
+       |     ^
+    227|   expect(balanced.filter((a) => a.status === "assigned")).toHaveLength(
+    228|     before.length
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 96 passed (97)
+   Start at  19:13:08
+   Duration  17.39s (transform 20.86s, setup 0ms, import 25.40s, tests 20.08s, environment 3.22s)

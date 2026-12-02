@@ -1,0 +1,38 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/afternoon-free.test.ts (15 tests | 1 failed) 1138ms
+   × counts final generated schedules with evening work=true 417ms
+npm.cmd :
+所在位置 行:2 字符: 167
++ ... ORKERS='1'; npm.cmd exec vitest -- run tests/domain/afternoon-free.te ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > counts final generated schedules with evening work=true
+AssertionError: expected 24 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 24
+
+ ❯ tests/domain/afternoon-free.test.ts:90:34
+     88|     });
+     89|     const result = await generateSchedule(state, date);
+     90|     expect(result.unfilledCount).toBe(0);
+       |                                  ^
+     91|     expect(result.safetyCredential).toBeDefined();
+     92|     expect(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 99 passed (100)
+   Start at  19:16:30
+   Duration  27.00s (transform 5.41s, setup 0ms, import 8.11s, tests 14.82s, environment 1.37s)

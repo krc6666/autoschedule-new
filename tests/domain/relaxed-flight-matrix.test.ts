@@ -6,7 +6,7 @@ import {
 } from "../helpers/relaxed-flight-matrix";
 import { relaxedShiftFlightScope } from "../../src/domain/statistics/relaxed-shift-flight-scope";
 
-it("adds mutually exclusive afternoon free/off dates without changing the original rest statistic", () => {
+it("allows afternoon free/off dates together without changing the original rest statistic", () => {
   const state = relaxedMatrixFixture();
   const report = buildMonthlyRelaxedShiftStatistics(state, "2026-11-18");
   expect(report.rows.map((r) => r.afternoonRestDates)).toEqual([
@@ -17,7 +17,7 @@ it("adds mutually exclusive afternoon free/off dates without changing the origin
     [],
   ]);
   expect(report.rows[0]).toMatchObject({
-    afternoonFreeDates: [],
+    afternoonFreeDates: ["2026-11-18"],
     afternoonOffDates: ["2026-11-18"],
     earlyDepartureDatesByFlight: { MF8001: ["2026-11-18"] },
   });
@@ -54,7 +54,7 @@ it("uses complete saved facts, keeps current-over-history replacement and does n
   const report = buildMonthlyRelaxedShiftStatistics(state, "2026-11-18");
   expect(report.rows[0]).toMatchObject({
     afternoonOffDates: ["2026-11-18"],
-    afternoonFreeDates: ["2026-11-12"],
+    afternoonFreeDates: ["2026-11-12", "2026-11-18"],
   });
   expect(report.rows[1]).toMatchObject({
     afternoonFreeDates: ["2026-11-16", "2026-11-18"],
@@ -141,7 +141,7 @@ it("keeps default scope, explicit empty scope and 200 staff facts independent of
   const rows = buildMonthlyRelaxedShiftStatistics(state, "2026-11-18").rows;
   expect(rows).toHaveLength(200);
   expect(rows.reduce((sum, r) => sum + r.afternoonFreeDates.length, 0)).toBe(
-    100
+    200
   );
   expect(rows.reduce((sum, r) => sum + r.afternoonOffDates.length, 0)).toBe(
     100

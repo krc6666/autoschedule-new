@@ -1,0 +1,108 @@
+{
+  "source": "Automated happy-dom component; synthetic facts, not owner browser acceptance",
+  "window": ["12:00", "18:00"],
+  "date": "2026-11-18",
+  "staff": [
+    {
+      "id": "person-0",
+      "staffType": "常规"
+    },
+    {
+      "id": "person-1",
+      "staffType": "常规"
+    },
+    {
+      "id": "person-2",
+      "staffType": "常规"
+    },
+    {
+      "id": "person-3",
+      "staffType": "常规"
+    },
+    {
+      "id": "person-4",
+      "staffType": "常规"
+    }
+  ],
+  "assignments": [
+    {
+      "staffId": "person-0",
+      "startTime": "08:00",
+      "endTime": "10:00",
+      "status": "assigned"
+    },
+    {
+      "staffId": "person-1",
+      "startTime": "08:00",
+      "endTime": "10:00",
+      "status": "assigned"
+    }
+  ],
+  "observed": [
+    {
+      "staffId": "person-0",
+      "columns": [
+        {
+          "count": 1,
+          "dates": "11-18"
+        },
+        {
+          "count": 1,
+          "dates": "11-18"
+        }
+      ]
+    },
+    {
+      "staffId": "person-1",
+      "columns": [
+        {
+          "count": 1,
+          "dates": "11-18"
+        },
+        {
+          "count": 1,
+          "dates": "11-18"
+        }
+      ]
+    },
+    {
+      "staffId": "person-2",
+      "columns": [
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        },
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        }
+      ]
+    },
+    {
+      "staffId": "person-3",
+      "columns": [
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        },
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        }
+      ]
+    },
+    {
+      "staffId": "person-4",
+      "columns": [
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        },
+        {
+          "count": 0,
+          "dates": "暂无日期"
+        }
+      ]
+    }
+  ]
+}

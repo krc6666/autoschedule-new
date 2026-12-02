@@ -148,8 +148,8 @@ export class StatisticsPageElement extends LightDomElement {
       </details>
       <p class="small text-body-secondary px-3 mb-2">
         下午空：${this.model.settings.afternoonRestStartTime}—${this.model.settings.afternoonRestEndTime}
-        无岗位重叠，之后仍有航班；下午休：没有开始时间晚于 12:00
-        的航班。仅统计当天实际参加排班的常规人员。
+        无岗位重叠，上午下班或全员下午无航班也计入，可与下午休同时计次；下午休：没有开始时间晚于
+        12:00 的航班。仅统计当天实际参加排班的常规人员。
       </p>
       ${
         month === this.date.slice(0, 7)

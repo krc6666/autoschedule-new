@@ -1,0 +1,20 @@
+{
+  "formatOnly": [
+    "tests/domain/afternoon-free.test.ts",
+    "tests/ui/relaxed-flight-matrix.test.ts",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-independent.mjs"
+  ],
+  "fingerprint": "751d283f8da94fabd899a96acd1cd0cd10eb423e26f8280528b24d04123865b0",
+  "proof": "Prettier canonical TypeScript source identical; original commit hook typecheck and all 2542 functional tests passed after formatting.",
+  "source": "Actual comparison of the first commit hook output against pre-commit snapshots; only formatting, no product logic or test assertion changes",
+  "productSourceUnchanged": [
+    {
+      "file": "src/domain/statistics/relaxed-shift-statistics.ts",
+      "sha256": "897929a2b38c9f75ed8358dfd6abf8f2f258bdd37ddbf6e0c70d99e6d63ee270"
+    },
+    {
+      "file": "src/ui/components/statistics-page.ts",
+      "sha256": "04073083b50acff5fc79ad898a159d34af51940b1ca25997d4d50caf8b24ad61"
+    }
+  ]
+}
