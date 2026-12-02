@@ -1,0 +1,25 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/duty-standby-overlap.test.ts (6 tests | 1 failed) 264ms
+     × preserves duty morning/late locks through the full pipeline and rejects a later broken lock 239ms
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 9 passed (10)
+   Start at  11:08:35
+   Duration  4.31s (transform 2.19s, setup 0ms, import 2.79s, tests 524ms, environment 367ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/duty-standby-overlap.test.ts > duty and standby overlap > preserves duty morning/late locks through the full pipeline and rejects a later broken lock
+AssertionError: expected [Function] to throw an error
+ ❯ tests/domain/duty-standby-overlap.test.ts:97:56
+     95|     expect(() => safety.assertAssignmentsSafe(result.assignments)).not…
+     96|     const broken = result.assignments.map(row => row.flightId === "lat…
+     97|     expect(() => safety.assertAssignmentsSafe(broken)).toThrow();
+       |                                                        ^
+     98|   });
+     99| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

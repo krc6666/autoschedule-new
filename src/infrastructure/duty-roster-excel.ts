@@ -2,6 +2,7 @@ import * as XLSX from "xlsx-js-style";
 
 import {
   getMonthlyDutyRoster,
+  hasDuplicateStandbyStaff,
   monthlyDutyDates,
 } from "../domain/duty-roster/roster";
 import { addIsoDays } from "../domain/shared/time";
@@ -266,7 +267,7 @@ export function parseDutyRosterWorkbook(
           continue;
         }
         const standby = target.standbyStaffIds.filter(Boolean);
-        if (standby.includes(person.id)) {
+        if (hasDuplicateStandbyStaff([...standby, person.id])) {
           errors.push(`${assignment.date}重复安排 ${person.name} 备勤`);
           continue;
         }
@@ -278,14 +279,6 @@ export function parseDutyRosterWorkbook(
         target.standbyStaffIds[emptyIndex] = person.id;
       }
       recognizedAssignments += 1;
-    }
-  }
-  for (const row of rowsByDate.values()) {
-    if (row.dutyStaffId && row.standbyStaffIds.includes(row.dutyStaffId)) {
-      const person = staff.find((item) => item.id === row.dutyStaffId);
-      errors.push(
-        `${row.date}值班与${row.standbyDate}次日备勤不能由同一人${person ? `（${person.name}）` : ""}承担`
-      );
     }
   }
   if (unknownMarkers.length)

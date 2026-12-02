@@ -3,6 +3,7 @@ import {
   dutyRosterStaff,
   getMonthlyDutyRoster,
   getMonthlyDutyRosterStats,
+  monthlyStandbyCapacity,
   rosterQualifiedStaff,
   standbyRosterStaff,
 } from "../../domain/duty-roster/roster";
@@ -34,18 +35,9 @@ export function buildDutyRosterPageModel(state: AppState, date: string) {
   const standbyMissing = standbyStats.filter(
     (item) => item.standbyDates.length < 2
   );
-  const standbyCapacity = monthly.reduce(
-    (sum, row) =>
-      sum +
-      Math.min(
-        2,
-        Math.max(
-          0,
-          standbyStaff.length -
-            (row.dutyStaffId && standbyIds.has(row.dutyStaffId) ? 1 : 0)
-        )
-      ),
-    0
+  const standbyCapacity = monthlyStandbyCapacity(
+    monthly.length,
+    standbyStaff.length
   );
   return {
     monthly,

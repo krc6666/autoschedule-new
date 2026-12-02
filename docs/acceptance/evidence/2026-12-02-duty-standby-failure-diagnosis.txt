@@ -1,0 +1,29 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/duty-flight-count.test.ts (11 tests | 1 failed) 3321ms
+     × keeps the valid schedule and explains time when non-afternoon catch-up is impossible 1014ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 11 passed (12)
+   Start at  11:22:43
+   Duration  11.30s (transform 3.91s, setup 0ms, import 4.65s, tests 5.90s, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/duty-flight-count.test.ts > duty non-afternoon flight count floor > keeps the valid schedule and explains time when non-afternoon catch-up is impossible
+AssertionError: expected 'CX航前未配置；值班duty（+12 点疲劳）；备勤peer-b（TEST…' to contain '冲突'
+
+Expected: "冲突"
+Received: "CX航前未配置；值班duty（+12 点疲劳）；备勤peer-b（TEST3/G12）、peer-a（TEST3/G13）。轮值未完整配置，或两名备勤重复，需要调整；12点前上午航班规则无法核验。 下午避排优先，按航班开始时间判断12:00—18:00（含起点、不含终点）；最终仍承担TEST2（16:00），保留合法安排，请结合缺员及上午/晚撤等前序要求复核。 值班航班数2，普通参与人员最多4；数量缺额1班，尽量使用非下午航班补差，不为凑数增加下午任务；保留现有合法安排。TEST1/G10：duty 不具备岗位资质：不在“TEST1/G10”资质名单；TEST1/G11：duty 不具备岗位资质：不在“TEST1/G11”资质名单；TEST1/G12：duty 不具备岗位资质：不在“TEST1/G12”资质名单。已核验的非下午岗位未通过直接安排检查。"
+
+ ❯ tests/domain/duty-flight-count.test.ts:158:33
+    156|       expect(feedback.evidence).toContain("数量缺额1班");
+    157|       expect(feedback.evidence).toContain("非下午航班补差");
+    158|       expect(feedback.evidence).toContain(why === "time" ? "冲突" : "资质"…
+       |                                 ^
+    159|     }
+    160|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

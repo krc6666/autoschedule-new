@@ -1,0 +1,9 @@
+{
+  "source": "Independent read of final JSON and actual XLSX bytes; synthetic input, no browser acceptance",
+  "dutyMatchesStandby1": true,
+  "standbySeatsDistinct": true,
+  "xlsxDutyMatchesStandby1": true,
+  "xlsxStandbySeatsDistinct": true,
+  "xlsxAssignmentCount": 3,
+  "jsonAssignmentCount": 3
+}

@@ -1,0 +1,74 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 1 failed) 96249ms
+     × does not copy one flight's configured guide positions into every other flight 17087ms
+ ❯ tests/domain/duty-flight-count.test.ts (11 tests | 1 failed) 2365ms
+     × keeps the valid schedule and explains time when non-afternoon catch-up is impossible 752ms
+ ❯ tests/infrastructure/schedule-worker-late-priority.test.ts (1 test | 1 failed) 2789ms
+   × uses real Worker handler and WASM with late history, supervision and safe checkpoints 2788ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/duty-flight-count.test.ts > duty non-afternoon flight count floor > keeps the valid schedule and explains time when non-afternoon catch-up is impossible
+AssertionError: expected 'CX航前未配置；值班duty（+12 点疲劳）；备勤peer-b（TEST…' to contain '冲突'
+
+Expected: "冲突"
+Received: "CX航前未配置；值班duty（+12 点疲劳）；备勤peer-b（TEST3/G12）、peer-a（TEST3/G13）。轮值未完整配置，或两名备勤重复，需要调整；12点前上午航班规则无法核验。 下午避排优先，按航班开始时间判断12:00—18:00（含起点、不含终点）；最终仍承担TEST2（16:00），保留合法安排，请结合缺员及上午/晚撤等前序要求复核。 值班航班数2，普通参与人员最多4；数量缺额1班，尽量使用非下午航班补差，不为凑数增加下午任务；保留现有合法安排。TEST1/G10：duty 不具备岗位资质：不在“TEST1/G10”资质名单；TEST1/G11：duty 不具备岗位资质：不在“TEST1/G11”资质名单；TEST1/G12：duty 不具备岗位资质：不在“TEST1/G12”资质名单。已核验的非下午岗位未通过直接安排检查。"
+
+ ❯ tests/domain/duty-flight-count.test.ts:158:33
+    158|     }
+    159|   );
+    160|   it("uses distinct flights and excludes exempt peers from the maximum…
+       |                      ^
+    161|     const { state, rows } = dutyFlightCountScenario();
+    162|     state.staff.find((p) => p.id === "peer-c")!.teamLeader = true;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > does not copy one flight's configured guide positions into every other flight
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:5814:3
+    5812|   });
+    5813|
+    5814|   it("does not copy one flight's configured guide positions into every…
+       |   ^
+    5815|     const state = createOrdinarySchedulingState();
+    5816|     const result = await generateSchedule(state, "2026-07-18");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/infrastructure/schedule-worker-late-priority.test.ts > uses real Worker handler and WASM with late history, supervision and safe checkpoints
+AssertionError: expected 0 to be greater than 0
+ ❯ tests/infrastructure/schedule-worker-late-priority.test.ts:59:30
+     57|     (message) => message.type === "safe-result"
+     58|   );
+     59|   expect(checkpoints.length).toBeGreaterThan(0);
+       |                              ^
+     60|   for (const checkpoint of checkpoints)
+     61|     if (checkpoint.type === "safe-result")
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  3 failed | 270 passed (273)
+      Tests  3 failed | 2507 passed (2510)
+   Start at  11:16:48
+   Duration  523.22s (transform 12.47s, setup 0ms, import 77.42s, tests 350.47s, environment 27.73s)
+
+
+VERIFY_EXIT_CODE=1
+ELAPSED_SECONDS=538.39

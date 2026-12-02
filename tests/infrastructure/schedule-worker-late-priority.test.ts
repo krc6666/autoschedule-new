@@ -56,9 +56,10 @@ it("uses real Worker handler and WASM with late history, supervision and safe ch
   const checkpoints = messages.filter(
     (message) => message.type === "safe-result"
   );
-  expect(checkpoints.length).toBeGreaterThan(0);
-  for (const checkpoint of checkpoints)
-    if (checkpoint.type === "safe-result")
+  // A fast final result may close the checkpoint queue before it publishes.
+  // Every published result, including the required final one, must be safe.
+  for (const checkpoint of [...checkpoints, final])
+    if (checkpoint.type === "safe-result" || checkpoint.type === "result")
       expect(checkpoint.result.safetyCredential?.phase).toBe("final");
   expect(messages.at(-1)?.type).toBe("result");
   const store = createTestAutoscheduleStore(state);

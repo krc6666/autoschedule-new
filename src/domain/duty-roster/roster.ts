@@ -21,6 +21,20 @@ export interface DutyRosterPersonStats {
   standbyDates: string[];
 }
 
+export function hasDuplicateStandbyStaff(
+  staffIds: readonly (string | null)[]
+): boolean {
+  const assigned = staffIds.filter(Boolean);
+  return new Set(assigned).size !== assigned.length;
+}
+
+export function monthlyStandbyCapacity(
+  workdayCount: number,
+  qualifiedStaffCount: number
+): number {
+  return workdayCount * Math.min(2, qualifiedStaffCount);
+}
+
 function parseDate(
   value: string
 ): { year: number; month: number; day: number } | null {
@@ -170,7 +184,6 @@ function assignSingleSlotRounds(
 
 function assignStandbyRounds(
   dates: string[],
-  dutyByDate: Array<string | null>,
   standbyPool: Staff[],
   rotationStart: number
 ): Array<[string | null, string | null]> {
@@ -200,7 +213,6 @@ function assignStandbyRounds(
       for (const slotIndex of remainingSlots) {
         const dateIndex = Math.floor(slotIndex / 2);
         if (
-          dutyByDate[dateIndex] === staffId ||
           assignedDates.get(staffId)?.has(dateIndex) ||
           visitedSlots.has(slotIndex)
         )
@@ -260,7 +272,6 @@ function defaultMonthlyDutyRoster(
   );
   const standbyByDate = assignStandbyRounds(
     dates,
-    dutyByDate,
     standbyPool,
     standbyRotationStart
   );
@@ -278,13 +289,11 @@ function defaultMonthlyDutyRoster(
   });
 }
 
-function conflictsWithOtherRosterSlots(
+function conflictsWithCxPreflight(
   row: DutyRosterAssignment,
   staffId: string
 ): boolean {
-  return (
-    row.cxPreflightStaffId === staffId || row.standbyStaffIds.includes(staffId)
-  );
+  return row.cxPreflightStaffId === staffId;
 }
 
 function applyLateShiftRecoveryDutySwaps(
@@ -334,8 +343,8 @@ function applyLateShiftRecoveryDutySwaps(
         return false;
       if (protectedByDate.get(future.date)?.has(currentDuty)) return false;
       return (
-        !conflictsWithOtherRosterSlots(current, future.dutyStaffId) &&
-        !conflictsWithOtherRosterSlots(future, currentDuty)
+        !conflictsWithCxPreflight(current, future.dutyStaffId) &&
+        !conflictsWithCxPreflight(future, currentDuty)
       );
     });
     if (replacementIndex < 0) continue;
@@ -394,7 +403,7 @@ function validOverride(
   const standbyIds = override.standbyStaffIds.filter((id): id is string =>
     Boolean(id)
   );
-  if (new Set(standbyIds).size !== standbyIds.length) return false;
+  if (hasDuplicateStandbyStaff(override.standbyStaffIds)) return false;
   return standbyIds.every((id) => standbyQualifiedIds.has(id));
 }
 
@@ -474,26 +483,21 @@ export function updateDutyRosterSlot(
       return "该人员不具备值班资质或当前不可用";
     if (slot !== "duty" && !standbyIds.has(staffId))
       return "该人员不具备备勤资质或当前不可用";
-    const values: [string | null, string | null, string | null] = [
-      current.dutyStaffId,
-      current.standbyStaffIds[0],
-      current.standbyStaffIds[1],
-    ];
-    const targetIndex = slot === "duty" ? 0 : slot === "standby-0" ? 1 : 2;
-    const sourceIndex = values.indexOf(staffId);
-    if (sourceIndex >= 0 && sourceIndex !== targetIndex) {
-      const targetValue = values[targetIndex] ?? null;
-      values[targetIndex] = values[sourceIndex] ?? null;
-      values[sourceIndex] = targetValue;
-    } else values[targetIndex] = staffId;
-    if (new Set(values.filter(Boolean)).size !== values.filter(Boolean).length)
-      return "值班和两名备勤不能重复";
-    if (values[0] && !dutyIds.has(values[0]))
-      return "调整后值班人员不具备值班资质";
-    if (values.slice(1).some((id) => id && !standbyIds.has(id)))
-      return "调整后备勤人员不具备备勤资质";
-    current.dutyStaffId = values[0];
-    current.standbyStaffIds = [values[1], values[2]];
+    if (slot === "duty") current.dutyStaffId = staffId;
+    else {
+      const values: [string | null, string | null] = [
+        ...current.standbyStaffIds,
+      ];
+      const targetIndex = slot === "standby-0" ? 0 : 1;
+      const sourceIndex = values.indexOf(staffId);
+      if (sourceIndex >= 0 && sourceIndex !== targetIndex)
+        values[sourceIndex] = values[targetIndex];
+      values[targetIndex] = staffId;
+      if (hasDuplicateStandbyStaff(values)) return "两名备勤不能重复";
+      if (values.some((id) => id && !standbyIds.has(id)))
+        return "调整后备勤人员不具备备勤资质";
+      current.standbyStaffIds = values;
+    }
   }
   const override: DutyRosterOverride = {
     date,

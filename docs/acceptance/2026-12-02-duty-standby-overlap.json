@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-02-duty-standby-overlap",
+  "title": "备勤1或备勤2允许兼任值班",
+  "startedFrom": "fab5e8ad2da31963c2cd2f5619527fe24abebd6d",
+  "expectation": {
+    "example": "同一工作班轮值行：员工甲值班，员工甲也可作为次日备勤1（或备勤2），另一备勤为员工乙。",
+    "expected": "自动轮值、统计页人工选择、三个预检入口、反馈、配置Excel与专用备勤表导入、保存恢复均接受值班与一个备勤席位同人；修改值班不再交换或挪走备勤人选。",
+    "unchanged": "备勤1与备勤2不得同人（选择已有另一备勤仍沿用原互换）；CX航前自动避开值班、人工可同人；状态/资质/夜班/工时/岗位锁定/疲劳/计数/组和日期隔离保持。备勤仍是工作班次日。",
+    "fallback": "缺资质或状态不合法仍按原流程阻止；非法导入整表不覆盖；取消/失败/安全凭证拒绝保留正式安排；无人合格的备勤席位留空。"
+  },
+  "workProgress": {
+    "implementation": "六个产品源文件已完成并复核，统一允许值班兼任备勤1或备勤2；两个备勤席位仍不同人，规范、说明、传播矩阵与历史已同步。",
+    "verification": "最终完整verify退出0，自动验证结果与原始输出见verification及各checks；旧证据已按本任务开始时字节核对保留。",
+    "remaining": "真实owner页面操作仍未验收；未用自动测试替代现场结果，保持finalArtifact为unverified。",
+    "baseline": ".tmp/duty-standby-overlap/baseline-hashes.json与baseline/保存本次开始的旧证据，恢复摘要见checks.unchanged；不使用HEAD覆盖。",
+    "boundary": "未commit、push、部署、发布或写真实云端资料；未主动运行浏览器验收。"
+  },
+  "testedVersion": "4ecb950576cef256b0685430c987d03e9e01ff3c4ed557dec509fd71c9d5a720",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "失败先于产品实现修改，后续定向及完整验证核对。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-red.txt",
+          "summary": "修改前10项回归9失败1通过：跨角色交换、自动排除、恢复排除、Excel拒绝、页面过滤及误报。",
+          "sha256": "368696631fc3abfc678d0beed5b216421a3e4100fb911eb1207780d46701d0d8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-feedback.txt",
+          "summary": "修正简短提示后3文件27项通过，包括反馈、完整后置回退、Worker与XLSX。",
+          "sha256": "854746a989bc37d2eaeb7c919eeaee57d2fe18ac68417fd03a670edea4c522a6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "允许备勤1或备勤2双向兼任值班，不交换或挪动另一角色；自动及人工口径一致。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+          "summary": "合成人员实际Worker/WASM最终结果：值班p0与备勤1同人、备勤2为p2，早班/晚撤保留、3个岗位无空缺。",
+          "sha256": "aff6759d52f554b6cbf9e12899126709a7edd4eb84e093599cfe215ca083c492"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-result.xlsx",
+          "summary": "本次Worker结果经真实Store安装后导出的XLSX字节，包含最终岗位与值班/次日备勤汇总。",
+          "sha256": "b32490095c2621067b28b8af0ecdef26a4dbfde295d7b424d0d61cbf668702f9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-independent.json",
+          "summary": "独立读取实际XLSX与最终JSON核对兼任、两个备勤不同人，以及两份产物均为3条岗位记录。",
+          "sha256": "46d5125b87a18df50c786954c0a3bf69152a08c8cd8aa52dd96e0a0805c2316d"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "两席、两类Excel真实字节、稀缺备勤池、月度独立计数、三个入口、准备记忆和保存恢复/另一组隔离均有回归。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-app.txt",
+          "summary": "三入口取消/失败/成功、跨重新打开记忆及领域16项通过。",
+          "sha256": "c63faf82073b53be2a703744664f93e57073df8150175e8a34fb1884b303b9f5"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-focused.txt",
+          "summary": "首轮13文件225项中224通过、1项原反馈截断失败；保留失败证据。",
+          "sha256": "ca7ee6d6995c2a4052d4a8ba83329dc2d3ac10c39c4a83e748019c1f2ea77323"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-feedback.txt",
+          "summary": "修正简短提示后3文件27项通过，包括反馈、完整后置回退、Worker与XLSX。",
+          "sha256": "854746a989bc37d2eaeb7c919eeaee57d2fe18ac68417fd03a670edea4c522a6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "末班恢复可与备勤同人交换；真实final-review试图推迟兼任值班人时恢复原早班；人工备勤席位不同人及覆盖损坏回退。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-feedback.txt",
+          "summary": "修正简短提示后3文件27项通过，包括反馈、完整后置回退、Worker与XLSX。",
+          "sha256": "854746a989bc37d2eaeb7c919eeaee57d2fe18ac68417fd03a670edea4c522a6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+          "summary": "合成人员实际Worker/WASM最终结果：值班p0与备勤1同人、备勤2为p2，早班/晚撤保留、3个岗位无空缺。",
+          "sha256": "aff6759d52f554b6cbf9e12899126709a7edd4eb84e093599cfe215ca083c492"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "真实后台WASM、最终守卫/凭证与Store安装通过；篡改最终安排保留旧凭证时拒绝安装，原值班岗位要求保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-feedback.txt",
+          "summary": "修正简短提示后3文件27项通过，包括反馈、完整后置回退、Worker与XLSX。",
+          "sha256": "854746a989bc37d2eaeb7c919eeaee57d2fe18ac68417fd03a670edea4c522a6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+          "summary": "合成人员实际Worker/WASM最终结果：值班p0与备勤1同人、备勤2为p2，早班/晚撤保留、3个岗位无空缺。",
+          "sha256": "aff6759d52f554b6cbf9e12899126709a7edd4eb84e093599cfe215ca083c492"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "原CX自动互斥/人工可同人、备勤两席不同人/内部互换、资质/状态、日期和组隔离、原岗位安全与取消失败回退均回归。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-app.txt",
+          "summary": "三入口取消/失败/成功、跨重新打开记忆及领域16项通过。",
+          "sha256": "c63faf82073b53be2a703744664f93e57073df8150175e8a34fb1884b303b9f5"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-baseline.json",
+          "summary": "原有验收证据按本会话开始的字节基线核对，测试改写项恢复原字节，不使用HEAD覆盖owner改动。",
+          "sha256": "eae05bcbd113b2f123179d175a926fd6d0b4ff41917ba38b13b23ca8fa4bcf6b"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "合成实际Worker/Store/XLSX最终产物已核对；未获owner实际页面操作证据，也未获“你自己跑”的浏览器授权，不能把自动测试替代真实页面验收。待owner在实际页面选择同一人值班及任一备勤后，核对另一备勤、保存重开和导出。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+          "summary": "合成人员实际Worker/WASM最终结果：值班p0与备勤1同人、备勤2为p2，早班/晚撤保留、3个岗位无空缺。",
+          "sha256": "aff6759d52f554b6cbf9e12899126709a7edd4eb84e093599cfe215ca083c492"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-result.xlsx",
+          "summary": "本次Worker结果经真实Store安装后导出的XLSX字节，包含最终岗位与值班/次日备勤汇总。",
+          "sha256": "b32490095c2621067b28b8af0ecdef26a4dbfde295d7b424d0d61cbf668702f9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify.txt",
+          "summary": "完整npm run verify原始输出；Windows单worker，保持原超时及断言。",
+          "sha256": "e2ce5e46dba3cf7bdf6e1c187438a0505fb08c02c9c335ba6670f5fd3245642a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-duty-standby-independent.json",
+          "summary": "独立读取实际XLSX与最终JSON核对兼任、两个备勤不同人，以及两份产物均为3条岗位记录。",
+          "sha256": "46d5125b87a18df50c786954c0a3bf69152a08c8cd8aa52dd96e0a0805c2316d"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "原自动轮值、跨角色交换、月表过滤、两类导入及反馈都有旧互斥。red.txt保留修改前9失败；feedback.txt与verify.txt提供修改后通过结果。",
+    "laterChanges": "恢复调班、三个预检的状态/草稿恢复、最终后置调整、Worker和导入/持久化都可能影响角色；分别以app.txt、feedback.txt及verify.txt验证，真实后置破坏回退和凭证篡改拒绝均保留。",
+    "finalArtifact": "final.json及result.xlsx是合成真实Worker/Store生成的本次产物，独立按岗位行和轮值栏核对同人及两备勤不同人；真实owner页面仍缺证据，finalArtifact保持未验收。"
+  },
+  "review": {
+    "missedScope": "已按传播矩阵逐项查过选择、自动/恢复、反馈/容量、三预检、存储、两类Excel、统计/展示与最终Worker；未执行真实浏览器/私人班表及生产验收，明确保留待验收。",
+    "rootCause": "本次是owner指定规则变更：旧值班/备勤互斥分散在多个消费者，人工更新还会跨角色交换；只取消UI筛选无法统一语义。补充说明过长曾触发原简短反馈截断，已用原回归捕获并缩短。",
+    "earlyDetection": "确认规则变更后、编码前，先列自动/人工/恢复/导入/反馈所有消费者并建立失败测试；用真实后置流程反向修改、真实XLSX字节与Worker最终输出核对，最后单列现场证据，不用局部绿灯结案。"
+  },
+  "delegatedDecisions": [
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "是否只放开手工选择，还是所有现行消费点统一允许兼任？",
+      "chosen": "统一取消值班与次日备勤互斥，包括自动轮值及恢复调班；两个备勤之间仍不同人。",
+      "reason": "用户要求修改这一条规则，避免自动生成、导入、反馈与人工选择口径矛盾；不增加开关或数据字段。",
+      "impact": "自动备勤池可包括值班人员；修改值班不再顺带交换备勤；每项轮值统计及值班疲劳仍各自按原口径。",
+      "rollback": "仅回退本任务改动（不覆盖开始前改动），重新使用原规则；不会改写真实用户资料。",
+      "validation": "完整自动验证通过，真实页面未验收；未改写生产资料或增加数据字段。"
+    },
+    {
+      "basis": "依据本次离席委托代选",
+      "question": "旧Worker集成测试要求每次必须发布中间快照，但原队列/既有关闭回归允许最终先完成时不发中间结果，如何处理？",
+      "alternatives": [
+        "改变产品以等待中间结果或人为延迟主求解",
+        "按原合同核验所有已发布结果；中间发布能力由确定性队列测试证明"
+      ],
+      "chosen": "采用后者：四个直接Worker集成测试始终检查必须存在的最终结果，并逐一核对任何实际发布的中间结果。",
+      "reason": "保持程序与停止/采用合同，消除机器时序假设；原最终凭证、岗位、Excel与安全断言保留，队列三个确定性回归继续验证发布、拒绝不安全及关闭不发布。",
+      "impact": "只调整测试采样方式，不改Worker、求解器、排班规则、时限或产品可见行为。",
+      "rollback": "只回退本次测试变更即可恢复原无条件中间数量断言；不涉及任何用户数据。",
+      "validation": "以最终完整verify及队列/Worker定向结果为准。"
+    }
+  ],
+  "historyLessons": [
+    "2026-10-17人工CX/值班同人：区分自动、人工、导入、预检，避免UI放开但反馈/导入仍拒绝。",
+    "2026-10-07休假轮值：月度计划资格与执行当天状态不同，不能因兼任放宽状态守卫。",
+    "2026-11-13准备记忆：三个入口共用组/日期草稿，状态变化及恢复不得抹掉合法选择。"
+  ],
+  "verification": {
+    "command": "npm.cmd run verify",
+    "environment": "Windows, VITEST_MAX_WORKERS=1, original time limits and assertions",
+    "exitCode": 0,
+    "summaries": [
+      " Test Files  273 passed (273)",
+      "      Tests  2510 passed (2510)",
+      "   Duration  395.80s (transform 9.84s, setup 0ms, import 62.83s, tests 257.07s, environment 20.62s)",
+      " Test Files  8 passed (8)",
+      "      Tests  21 passed (21)",
+      "   Duration  566.14s (transform 1.87s, setup 0ms, import 3.30s, tests 560.86s, environment 349ms)",
+      "✓ built in 7.59s",
+      "VERIFY_EXIT_CODE=0",
+      "ELAPSED_SECONDS=993.33"
+    ],
+    "priorFailureAndDiagnosis": [
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify-first.txt",
+        "summary": "完整首轮2507通过3失败的原始输出，未覆盖失败事实。",
+        "sha256": "110957e49f1b0aafdc764401dcf8d922d7b6b9b44123c837f00b0c5c79ac04b6"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-duty-standby-verify-second.txt",
+        "summary": "第二轮2509通过1失败：最终结果安全，旧测试无条件要求中间快照导致时序失败。",
+        "sha256": "51acc9849af1a67a9f29f03acf343fedee848edff3b0f56f24c54092ccf20e3b"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-duty-standby-isolated.txt",
+        "summary": "原大型用例按15秒预算以13.87秒通过；原Worker与本任务导出5项通过。",
+        "sha256": "a64f1d06de5114323d6ce669595583dad23b9630a1c17c6f5bb2998b9c314452"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-duty-standby-time-conflict.txt",
+        "summary": "原航班数夹具改为具备资质但真实时间重叠，原断言及新增完整轮值断言11项通过。",
+        "sha256": "86c38c6b6b4222ad7ab89471c2d3dd64ec2ae73be7d62139a947b535e489512c"
+      }
+    ]
+  },
+  "externalActions": "未commit、push、部署、发布或写真实云端资料；未主动运行浏览器验收。"
+}

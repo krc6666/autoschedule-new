@@ -11,7 +11,7 @@ import {
 } from "../../src/domain/duty-roster/roster";
 
 describe("monthly duty roster", () => {
-  it("keeps duty exclusive while allowing CX preflight to overlap standby", () => {
+  it("keeps automatic duty exclusive from CX preflight while allowing standby overlap", () => {
     const state = createOrdinarySchedulingState();
     state.staff.slice(0, 3).forEach((person) => {
       person.cxPreflightQualified = true;
@@ -29,11 +29,7 @@ describe("monthly duty roster", () => {
       )
     ).toBe(true);
     expect(
-      rows.every(
-        (row) =>
-          row.dutyStaffId !== row.cxPreflightStaffId &&
-          !row.standbyStaffIds.includes(row.dutyStaffId)
-      )
+      rows.every((row) => row.dutyStaffId !== row.cxPreflightStaffId)
     ).toBe(true);
     expect(
       rows.every(
@@ -201,7 +197,7 @@ describe("monthly duty roster", () => {
     expect(resolved.standbyStaffIds).not.toContain(standbyId);
   });
 
-  it("rejects a duty-to-standby swap when the displaced duty worker lacks standby qualification", () => {
+  it("selects a standby worker for duty without displacing the former duty worker into standby", () => {
     const state = createOrdinarySchedulingState();
     const current = getDutyRosterForDate(state, "2026-08-01");
     const dutyWorker = state.staff.find(
@@ -216,7 +212,10 @@ describe("monthly duty roster", () => {
 
     expect(
       updateDutyRosterSlot(state, current.date, "duty", standbyWorker.id)
-    ).toContain("调整后备勤人员不具备备勤资质");
+    ).toBeNull();
+    expect(getDutyRosterForDate(state, current.date).standbyStaffIds).toEqual(
+      recalculated.standbyStaffIds
+    );
   });
 
   it("finishes the first duty round before assigning a second duty", () => {
@@ -310,20 +309,19 @@ describe("monthly duty roster", () => {
     ]);
   });
 
-  it("swaps duty and standby people directly in the monthly table", () => {
+  it("keeps the standby worker in place when selected for duty in the monthly table", () => {
     const state = createOrdinarySchedulingState();
     state.staff.slice(0, 3).forEach((person) => {
       person.cxPreflightQualified = true;
     });
     const before = getDutyRosterForDate(state, "2026-07-20");
-    const duty = before.dutyStaffId!;
     const standby = before.standbyStaffIds[0]!;
     expect(
       updateDutyRosterSlot(state, "2026-07-20", "duty", standby)
     ).toBeNull();
     const after = getDutyRosterForDate(state, "2026-07-20");
     expect(after.dutyStaffId).toBe(standby);
-    expect(after.standbyStaffIds[0]).toBe(duty);
+    expect(after.standbyStaffIds).toEqual(before.standbyStaffIds);
     expect(after.adjusted).toBe(true);
   });
 

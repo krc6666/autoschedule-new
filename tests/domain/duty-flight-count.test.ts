@@ -118,6 +118,9 @@ describe("duty non-afternoon flight count floor", () => {
     "keeps the valid schedule and explains %s when non-afternoon catch-up is impossible",
     async (why) => {
       const { state } = dutyFlightCountScenario();
+      state.staff.find(
+        (person) => person.id === "peer-a"
+      )!.cxPreflightQualified = true;
       state.flights.find((f) => f.flightNo === "TEST1")!.startTime = "18:00";
       state.flights.find((f) => f.flightNo === "TEST1")!.endTime = "19:00";
       if (why === "time") {
@@ -132,12 +135,8 @@ describe("duty non-afternoon flight count floor", () => {
           r.earlyReleaseMinutes = 300;
           r.category = "分流";
         }
-        for (const r of state.positionRules.filter(
-          (r) => r.flightNo === "TEST1"
-        ))
-          r.qualifiedStaffIds = r.qualifiedStaffIds.filter(
-            (id) => id !== "duty"
-          );
+        // TEST1 overlaps the duty worker's TEST2 late target. Keep its
+        // qualification valid so this case proves an actual time conflict.
       } else
         for (const rule of state.positionRules.filter((r) =>
           ["TEST1", "TEST2"].includes(r.flightNo)
@@ -153,6 +152,7 @@ describe("duty non-afternoon flight count floor", () => {
         (f) => f.key === "duty-roster"
       )!;
       expect(feedback.level).toBe("attention");
+      expect(feedback.evidence).not.toContain("轮值未完整配置");
       expect(feedback.evidence).toContain("数量缺额1班");
       expect(feedback.evidence).toContain("非下午航班补差");
       expect(feedback.evidence).toContain(why === "time" ? "冲突" : "资质");

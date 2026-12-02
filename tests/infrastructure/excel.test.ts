@@ -122,9 +122,7 @@ describe("workbook boundary", () => {
     expect(imported.warnings).toContain(
       "值班轮值第2行：值班人员编号“missing”不存在"
     );
-    expect(imported.warnings).toContain(
-      "值班轮值第3行：值班和备勤人员不能重复"
-    );
+    expect(imported.warnings).toContain("值班轮值第3行：两名备勤不能重复");
   });
 
   it("keeps older configuration workbooks without a duty roster sheet compatible", () => {

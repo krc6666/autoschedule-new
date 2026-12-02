@@ -1,0 +1,10 @@
+{
+  "currentFingerprintMatches": true,
+  "evidenceReferencesMatched": 24,
+  "gitDiffCheckExitCode": 0,
+  "taskAcceptanceExitCode": 1,
+  "taskAcceptanceOutput": "验收材料检查失败：\n2026-12-02-duty-standby-overlap / finalArtifact：尚未验收通过（unverified）",
+  "automaticVerificationExitCode": 0,
+  "fieldAcceptanceStillPending": true,
+  "externalActions": "未commit、push、部署、发布或写真实云端资料；未主动运行浏览器验收。"
+}

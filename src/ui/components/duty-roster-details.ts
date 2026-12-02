@@ -218,9 +218,7 @@ export class DutyRosterDetailsElement extends LightDomElement {
             </thead>
             <tbody>
               ${view.monthly.map((row) => {
-                const standby = view.standbyStaff.filter(
-                  (person) => person.id !== row.dutyStaffId
-                );
+                const standby = view.standbyStaff;
                 const duty = view.dutyStaff;
                 return html`<tr
                   class=${row.date === this.date ? "is-current" : ""}

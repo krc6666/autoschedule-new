@@ -16,6 +16,7 @@ import type { FlightPlanConfirmation } from "../model";
 import { withConfiguredFlightPositions } from "../domain/flights/configured-flight-positions";
 import { migrateLegacySupervisorFillConfiguration } from "../domain/coverage/supervisor-fill-configuration";
 import * as XLSX from "xlsx-js-style";
+import { hasDuplicateStandbyStaff } from "../domain/duty-roster/roster";
 import { workbookBytes } from "./workbook-bytes";
 import { SCHEDULE_SETTING_DEFINITIONS } from "../domain/rules/schedule-settings";
 import { OPTIONAL_CONFIGURATION_SCALARS } from "./workbook-configuration-contract";
@@ -206,9 +207,8 @@ function parseDutyRosterOverrides(
       warnings.push(`值班轮值第${excelRow}行：备勤人员不具备备勤资质`);
       invalid = true;
     }
-    const dutyAndOther = [ids[1], ids[2], ids[3]].filter(Boolean);
-    if (new Set(dutyAndOther).size !== dutyAndOther.length) {
-      warnings.push(`值班轮值第${excelRow}行：值班和备勤人员不能重复`);
+    if (hasDuplicateStandbyStaff([ids[2] || null, ids[3] || null])) {
+      warnings.push(`值班轮值第${excelRow}行：两名备勤不能重复`);
       invalid = true;
     }
     if (invalid) return;

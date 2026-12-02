@@ -1,0 +1,29 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/schedule-feedback.test.ts (16 tests | 1 failed) 9270ms
+     × returns concise evidence-based items including duty arrangements and a missing history baseline 8655ms
+
+ Test Files  1 failed | 12 passed (13)
+      Tests  1 failed | 224 passed (225)
+   Start at  11:14:11
+   Duration  41.30s (transform 3.20s, setup 0ms, import 6.77s, tests 30.28s, environment 959ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/schedule-feedback.test.ts > schedule feedback > returns concise evidence-based items including duty arrangements and a missing history baseline
+AssertionError: expected 'CX航前未配置；值班秦雁（+12 点疲劳）；备勤叶琳（TR121/H03）…' to contain '12点前上午航班'
+
+Expected: "12点前上午航班"
+Received: "CX航前未配置；值班秦雁（+12 点疲劳）；备勤叶琳（TR121/H03）、郭萌（CX931/G16）。轮值未完整配置，或两名备勤重复，需要调整；值班可与任一次日备勤同人，CX航前与值班、备勤均允许人工同人。12点前上午…"
+
+ ❯ tests/domain/schedule-feedback.test.ts:288:71
+    286|       `+${state.settings.dutyFatiguePoints} 点疲劳`
+    287|     );
+    288|     expect(feedback.find((item) => item.key === "duty-roster")?.text).…
+       |                                                                       ^
+    289|       "12点前上午航班"
+    290|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

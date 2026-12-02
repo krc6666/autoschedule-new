@@ -28,6 +28,8 @@ import {
   getDutyRosterForDate,
   getMonthlyDutyRoster,
   getMonthlyDutyRosterStats,
+  hasDuplicateStandbyStaff,
+  monthlyStandbyCapacity,
 } from "../duty-roster/roster";
 import {
   configuredDutyPositionPriority,
@@ -678,27 +680,15 @@ function dutyRosterFeedback(
   const standbyStats = allMonthlyStats.filter(
     (item) => item.staff.standbyQualified
   );
-  const standbyIdsForMonth = new Set(standbyStats.map((item) => item.staff.id));
   const standbyDifference = monthlyCountDifference(
     standbyStats.map((item) => item.standbyDates.length)
   );
   const standbyMissing = standbyStats.filter(
     (item) => item.standbyDates.length < 2
   );
-  const standbyCapacity = monthlyRoster.reduce(
-    (sum, item) =>
-      sum +
-      Math.min(
-        2,
-        Math.max(
-          0,
-          standbyStats.length -
-            (item.dutyStaffId && standbyIdsForMonth.has(item.dutyStaffId)
-              ? 1
-              : 0)
-        )
-      ),
-    0
+  const standbyCapacity = monthlyStandbyCapacity(
+    monthlyRoster.length,
+    standbyStats.length
   );
   const standbySeatShortage = standbyCapacity < standbyStats.length * 2;
   const monthlyDutyNote =
@@ -722,13 +712,7 @@ function dutyRosterFeedback(
       ? ` 本月工作日不足，${standbyMissing.map((item) => item.staff.name).join("、")}备勤未满 2 次；值班优先，缺额只作说明、不计违约。`
       : "";
   const morningDutyText = "12点前上午航班";
-  const standbyIds = roster.standbyStaffIds.filter((id): id is string =>
-    Boolean(id)
-  );
-  const rosterConflict =
-    Boolean(
-      roster.dutyStaffId && roster.standbyStaffIds.includes(roster.dutyStaffId)
-    ) || new Set(standbyIds).size !== standbyIds.length;
+  const rosterConflict = hasDuplicateStandbyStaff(roster.standbyStaffIds);
   const standbyQualificationShortage = roster.standbyStaffIds.some(
     (staffId) => !staffId
   );
@@ -738,7 +722,7 @@ function dutyRosterFeedback(
       "duty-roster",
       "值班与轮值",
       "attention",
-      `CX航前${cxName}；${dutyDescription}；备勤${standbyDetails}。${standbyQualificationShortage ? "备勤资质人员不足，空缺席位保持未配置；" : ""}轮值未完整配置，或值班与备勤发生冲突，需要调整；CX航前与值班、备勤均允许人工同人。${morningDutyText}规则无法核验。${dutyRecoveryNote}${monthlyDutyNote}${monthlyBalanceNote}${monthlyCapacityNote}`
+      `CX航前${cxName}；${dutyDescription}；备勤${standbyDetails}。${standbyQualificationShortage ? "备勤资质人员不足，空缺席位保持未配置；" : ""}轮值未完整配置，或两名备勤重复，需要调整；${morningDutyText}规则无法核验。${dutyRecoveryNote}${monthlyDutyNote}${monthlyBalanceNote}${monthlyCapacityNote}`
     );
   }
   const dutyAssignments = state.assignments.filter(

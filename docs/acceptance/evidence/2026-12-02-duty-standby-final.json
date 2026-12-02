@@ -1,0 +1,46 @@
+{
+  "source": "synthetic Worker/WASM + real Store and XLSX; not owner browser acceptance",
+  "date": "2026-11-17",
+  "roster": {
+    "date": "2026-11-17",
+    "dutyStaffId": "p0",
+    "cxPreflightStaffId": "p1",
+    "standbyStaffIds": ["p0", "p2"],
+    "adjusted": true,
+    "recoveryAdjusted": false,
+    "originalDutyStaffId": null
+  },
+  "safeCheckpoints": 1,
+  "unfilledCount": 0,
+  "filledRows": 3,
+  "assignments": [
+    {
+      "flightNo": "AA101",
+      "position": "G01",
+      "staffId": "p0",
+      "startTime": "07:00",
+      "endTime": "10:00"
+    },
+    {
+      "flightNo": "BB102",
+      "position": "G01",
+      "staffId": "p2",
+      "startTime": "08:00",
+      "endTime": "11:00"
+    },
+    {
+      "flightNo": "ZZ900",
+      "position": "G01",
+      "staffId": "p0",
+      "startTime": "21:00",
+      "endTime": "22:00"
+    }
+  ],
+  "independentChecks": {
+    "dutyAndStandbySamePerson": true,
+    "standbyDistinct": true,
+    "printedDutyAndStandbySamePerson": true,
+    "printedStandbyDistinct": true,
+    "actualXlsxRows": 3
+  }
+}
