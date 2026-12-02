@@ -1,0 +1,28 @@
+{
+  "auditChanges": 4079,
+  "auditEntries": 32,
+  "functionModes": [
+    {
+      "mode": "v",
+      "name": "cloud_audit_details"
+    },
+    {
+      "mode": "v",
+      "name": "cloud_list_audit"
+    },
+    {
+      "mode": "v",
+      "name": "cloud_list_workspace_versions"
+    },
+    {
+      "mode": "v",
+      "name": "cloud_read_workspace_version"
+    }
+  ],
+  "workspaceVersion": 60,
+  "historicalVersions": 20,
+  "migrationInstalled": true,
+  "tableHashesCompared": 37,
+  "originalPublicAndAuthTableHashesMatchAfterCommit": true,
+  "evidenceBoundary": "Real cloud PostgreSQL; reader checks used authenticated database role with existing admin identity, not a browser login or HTTP access token; actual page remains unverified"
+}

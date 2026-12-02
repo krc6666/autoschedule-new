@@ -1,0 +1,18 @@
+{
+  "source": "Native PostgreSQL, saved cloud function definitions, synthetic fixture data",
+  "functionBackupSha256": "4ef3f170587b4b5c2fcbdeb72b039ad6e2fb0c96cd6407cc88c0fb2c008f56fd",
+  "fullDatabaseRestored": false,
+  "originalDefinitionsRestored": true,
+  "rollbackRestoresOriginalMetadata": true,
+  "rollbackReproduces25006": true,
+  "reapplyAndRetryPass": true,
+  "bodiesAclOwnerSignaturesAndSecurityPreserved": true,
+  "allLocalTableHashesPreserved": true,
+  "readers": {
+    "listCount": 1,
+    "detailCount": 1,
+    "versionCount": 1,
+    "versionContent": "object"
+  },
+  "cloudWrites": false
+}

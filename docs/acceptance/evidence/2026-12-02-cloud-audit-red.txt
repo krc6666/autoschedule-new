@@ -1,0 +1,63 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/admin-reader-transactions.test.ts (9 tests | 9 failed) 1901ms
+   × reads cloud_list_audit using its real PostgREST POST transaction mode 17ms
+   × reads cloud_audit_details using its real PostgREST POST transaction mode 7ms
+   × reads cloud_list_workspace_versions using its real PostgREST POST transaction mode 5ms
+   × reads cloud_read_workspace_version using its real PostgREST POST transaction mode 7ms
+   × keeps cloud_list_audit forbidden for an ordinary account after the fix 10ms
+   × keeps cloud_audit_details forbidden for an ordinary account after the fix 4ms
+   × keeps cloud_list_workspace_versions forbidden for an ordinary account after the fix 3ms
+   × keeps cloud_read_workspace_version forbidden for an ordinary account after the fix 3ms
+   × denies a formerly allowed administrator after permission revocation 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > reads cloud_list_audit using its real PostgREST POST transaction mode
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > reads cloud_audit_details using its real PostgREST POST transaction mode
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > reads cloud_list_workspace_versions using its real PostgREST POST transaction mode
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > reads cloud_read_workspace_version using its real PostgREST POST transaction mode
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > denies a formerly allowed administrator after permission revocation
+error: cannot execute SELECT FOR SHARE in a read-only transaction
+ ❯ pe.Oe node_modules/@electric-sql/pg-protocol/src/parser.ts:433:47
+ ❯ pe.tt node_modules/@electric-sql/pg-protocol/src/parser.ts:218:8
+ ❯ pe.parse node_modules/@electric-sql/pg-protocol/src/parser.ts:99:38
+ ❯ q.Ce node_modules/@electric-sql/pglite/src/pglite.ts:795:25
+ ❯ node_modules/@electric-sql/pglite/src/pglite.ts:746:15
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:5417191
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2185286
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2215102
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2215667
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:5074842
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > keeps cloud_list_audit forbidden for an ordinary account after the fix
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > keeps cloud_audit_details forbidden for an ordinary account after the fix
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > keeps cloud_list_workspace_versions forbidden for an ordinary account after the fix
+ FAIL  tests/infrastructure/admin-reader-transactions.test.ts > keeps cloud_read_workspace_version forbidden for an ordinary account after the fix
+AssertionError: expected [Function] to throw error including 'ADMIN_REQUIRED' but got 'cannot execute SELECT FOR SHARE in a …'
+
+Expected: "ADMIN_REQUIRED"
+Received: "cannot execute SELECT FOR SHARE in a read-only transaction"
+
+ ❯ tests/infrastructure/admin-reader-transactions.test.ts:65:48
+     63| it.each(readers)("keeps %s forbidden for an ordinary account after the…
+     64|   await db.query("update autoschedule_accounts set status='approved',g…
+     65|   await expect(request(name, types, args, peer)).rejects.toThrow("ADMI…
+       |                                                ^
+     66| });
+     67|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed (9)
+   Start at  12:10:59
+   Duration  3.68s (transform 1.19s, setup 0ms, import 1.42s, tests 1.90s, environment 0ms)
+
+
+EXIT_CODE=1
+ELAPSED_SECONDS=4.98

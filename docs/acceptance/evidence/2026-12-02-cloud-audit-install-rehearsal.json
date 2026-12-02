@@ -1,0 +1,38 @@
+{
+  "source": "Prepared installation transaction on isolated native PostgreSQL; synthetic rows and original cloud function definitions; original-metadata precondition bound to local catalog",
+  "isolatedEnvironmentMetadataDifferences": [
+    {
+      "name": "cloud_audit_details",
+      "field": "acl"
+    },
+    {
+      "name": "cloud_list_audit",
+      "field": "acl"
+    },
+    {
+      "name": "cloud_list_workspace_versions",
+      "field": "acl"
+    },
+    {
+      "name": "cloud_read_workspace_version",
+      "field": "acl"
+    }
+  ],
+  "readers": {
+    "listCount": 1,
+    "cursorType": "null",
+    "detailCount": 1,
+    "versionCount": 1,
+    "versionContent": "object",
+    "secondPageCount": 1
+  },
+  "installed": true,
+  "volatility": "v,v,v,v",
+  "backupScope": "Four function metadata and inverse SQL; not a full database archive",
+  "backupSha256": "4ef3f170587b4b5c2fcbdeb72b039ad6e2fb0c96cd6407cc88c0fb2c008f56fd",
+  "nonAdminDenied": true,
+  "anonymousDenied": true,
+  "allPublicAndAuthTableHashesPreserved": true,
+  "functionBodiesAclAndSignaturesPreserved": true,
+  "cloudWrites": false
+}

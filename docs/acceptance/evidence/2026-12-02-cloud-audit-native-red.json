@@ -1,0 +1,29 @@
+{
+  "source": "Native PostgreSQL with actual migrations, PostgREST STABLE POST read-only transaction semantics",
+  "result": [
+    {
+      "rpc": "cloud_list_audit",
+      "volatility": "s",
+      "reproduced": true,
+      "error": "25006: cannot execute SELECT FOR SHARE in a read-only transaction"
+    },
+    {
+      "rpc": "cloud_audit_details",
+      "volatility": "s",
+      "reproduced": true,
+      "error": "25006: cannot execute SELECT FOR SHARE in a read-only transaction"
+    },
+    {
+      "rpc": "cloud_list_workspace_versions",
+      "volatility": "s",
+      "reproduced": true,
+      "error": "25006: cannot execute SELECT FOR SHARE in a read-only transaction"
+    },
+    {
+      "rpc": "cloud_read_workspace_version",
+      "volatility": "s",
+      "reproduced": true,
+      "error": "25006: cannot execute SELECT FOR SHARE in a read-only transaction"
+    }
+  ]
+}

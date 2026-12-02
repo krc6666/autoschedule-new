@@ -1,0 +1,42 @@
+{
+  "functions": [
+    {
+      "args": "bigint, integer",
+      "name": "cloud_audit_details",
+      "volatility": "s",
+      "accountRowLock": false,
+      "permissionCheck": true
+    },
+    {
+      "args": "bigint",
+      "name": "cloud_list_audit",
+      "volatility": "s",
+      "accountRowLock": false,
+      "permissionCheck": true
+    },
+    {
+      "args": "",
+      "name": "cloud_list_workspace_versions",
+      "volatility": "s",
+      "accountRowLock": false,
+      "permissionCheck": true
+    },
+    {
+      "args": "bigint",
+      "name": "cloud_read_workspace_version",
+      "volatility": "s",
+      "accountRowLock": false,
+      "permissionCheck": true
+    },
+    {
+      "args": "",
+      "name": "cloud_require_account",
+      "volatility": "v",
+      "accountRowLock": true,
+      "permissionCheck": false
+    }
+  ],
+  "auditEntries": 32,
+  "latestPageCount": 20,
+  "workspaceVersion": 60
+}

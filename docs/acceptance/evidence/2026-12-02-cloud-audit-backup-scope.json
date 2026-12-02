@@ -1,0 +1,17 @@
+{
+  "FunctionsSha256": "4ef3f170587b4b5c2fcbdeb72b039ad6e2fb0c96cd6407cc88c0fb2c008f56fd",
+  "ManifestSha256": "d620a17f3266f40623c8b951555b59dd74b377e7b127d5f2a0cb0178539895df",
+  "FunctionCount": 4,
+  "Tables": 37,
+  "FullDatabaseBackup": false,
+  "Scope": "Only metadata changes; original functions and inverse SQL; all public/auth table hashes",
+  "CloudWrites": false,
+  "failedFullArchiveAttempts": [
+    "COPY archive",
+    "INSERT archive",
+    "compressed chunked application/auth snapshot"
+  ],
+  "completeNewDatabaseArchiveAvailable": false,
+  "originalMetadataStoredOutsideRepository": true,
+  "tlsVerification": "verify-full"
+}

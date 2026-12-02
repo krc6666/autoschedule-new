@@ -1,0 +1,54 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  274 passed (274)
+      Tests  2525 passed (2525)
+   Start at  12:13:20
+   Duration  411.35s (transform 10.66s, setup 0ms, import 68.03s, tests 261.23s, environment 22.26s)
+
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/performance/scheduling-kernel.performance.test.ts (9 tests | 1 failed) 145177ms
+     × survives repeated ten-flight calculations with 5000 records and administrative mode changes 69718ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/performance/scheduling-kernel.performance.test.ts > scheduler performance safeguards > survives repeated ten-flight calculations with 5000 records and administrative mode changes
+AssertionError: expected 21383.6443 to be less than 20000
+ ❯ tests/performance/scheduling-kernel.performance.test.ts:540:23
+    538|       expect(result.unfilledCount).toBe(0);
+    539|       expect(new Set(result.assignments.map((item) => item.id)).size).…
+    540|       expect(elapsed).toBeLessThan(20_000);
+       |                       ^
+    541|       state.assignments = result.assignments;
+    542|       state.activeScheduleDate = "2026-08-01";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 20 passed (21)
+   Start at  12:20:12
+   Duration  657.63s (transform 2.20s, setup 0ms, import 4.14s, tests 650.45s, environment 531ms)
+
+
+EXIT_CODE=1
+ELAPSED_SECONDS=1083.43

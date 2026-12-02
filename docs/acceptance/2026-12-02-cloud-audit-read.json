@@ -1,0 +1,268 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-02-cloud-audit-read",
+  "title": "修复账号升级后操作记录及历史版本读取失败",
+  "startedFrom": "db9515a2f5d7503c73dc8a8bfd4095a5273430e0",
+  "expectation": {
+    "example": "已批准管理员点击操作记录，应能读取现有32次保存记录、分页及详情；历史版本列表和选定版本读取也应保持可用。",
+    "expected": "四个RPC按PostgREST的POST读写事务调用，继续通过原账号行锁及管理员校验；只读取业务资料，不新增、删除或重写操作记录。",
+    "unchanged": "账号批准/停用/管理员、撤权串行锁、页数20/详情50、顺序/游标、旧账号快照、历史20份、工作区及A/B资料不变；不改前端校验、用户身份或排班规则。",
+    "fallback": "本次仅四个函数元数据变更：先保存真实原函数完整定义/ACL/签名与反向SQL，在独立原生PG还原、回退并重试。整库传输失败未取得完整新归档，不把元数据备份说成整库备份。真实安装以事务核对元数据及全部public/auth表指纹；任一不符则回滚，不提交。未获真实页面结果时保持待验收。"
+  },
+  "testedVersion": "91e2c5fa3aa827116ac9605206f74b27cd1f940f1b250632198326e18f0177f6",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "真实云端旧声明和账号行锁已核对，原生PG四读取路径及9项新增断言先失败；15项新增与相关75项后通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-native-red.json",
+          "summary": "修改前原生PostgreSQL四处复现25006，与PostgREST STABLE POST事务一致。",
+          "sha256": "b52d28eefc108c659dd470d778839d4fe32f42b729e0291eb96d6e3fa8271c2d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-remote-before.json",
+          "summary": "真实云端原四个STABLE与账号FOR SHARE锁；原32审计/工作区60。",
+          "sha256": "e8ef0667a990527f1304ca764fd39b788ae9c18c2d6d7ef34c74d6df0373a3ac"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-red.txt",
+          "summary": "修改前9项失败，保留原故障证据。",
+          "sha256": "31b439215b76169b32e29ce5fb66dc8daf655b88d48a80a51d6e5b90748ec844"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-focused.txt",
+          "summary": "7文件75项相关数据库/SDK/app/UI回归通过，含15项新增事务回归。",
+          "sha256": "5cb56f7a70c1ea4a3dda07bace4afa1c38172648f9896ce6e947e5bf9b52f112"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "云端管理员数据库角色可读全部32次记录，列表、详情、历史列表和内容成功；按实际volatility选择POST事务的长期回归通过。此项不代替实际HTTP与页面。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-focused.txt",
+          "summary": "7文件75项相关数据库/SDK/app/UI回归通过，含15项新增事务回归。",
+          "sha256": "5cb56f7a70c1ea4a3dda07bace4afa1c38172648f9896ce6e947e5bf9b52f112"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-installed.json",
+          "summary": "云端事务安装成功，管理员数据库角色首屏20/次页12、详情50及20份历史读取；普通/匿名拒绝，原元数据与业务/auth资料不变。",
+          "sha256": "f57e9d8d39c8fc35826f81ee28c44a72c911cdeb302f42d20d7224ccdc3218bf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-remote-final.json",
+          "summary": "提交后独立查询：四函数VOLATILE、迁移已登记、工作区60及32审计/4079变化/20历史保持；37张public/auth表指纹等于安装前。",
+          "sha256": "34dfb46bf84929c289cd5cbddeee19e1d90295e1524cf71b4e932df3e9d364f3"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "四个RPC普通/匿名拒绝，停用管理员后拒绝，原SDK严格解析与相关UI回归通过；原生PG重复安装和真实第二页也覆盖。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-focused.txt",
+          "summary": "7文件75项相关数据库/SDK/app/UI回归通过，含15项新增事务回归。",
+          "sha256": "5cb56f7a70c1ea4a3dda07bace4afa1c38172648f9896ce6e947e5bf9b52f112"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-rehearsal.json",
+          "summary": "真实原函数定义在独立原生PostgreSQL还原、前进、回退复现故障及重试，使用合成资料。",
+          "sha256": "d7e4498ac0682c762df922c009cc062c3640fe4fc40bacbd6affaaf1fd2ed63e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-installed.json",
+          "summary": "云端事务安装成功，管理员数据库角色首屏20/次页12、详情50及20份历史读取；普通/匿名拒绝，原元数据与业务/auth资料不变。",
+          "sha256": "f57e9d8d39c8fc35826f81ee28c44a72c911cdeb302f42d20d7224ccdc3218bf"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "先合法读取再停用账号的反向回归拒绝；原生PG回退恢复旧声明并再现25006，重新前进与重复安装成功。未改变保存、恢复写入或排班。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-focused.txt",
+          "summary": "7文件75项相关数据库/SDK/app/UI回归通过，含15项新增事务回归。",
+          "sha256": "5cb56f7a70c1ea4a3dda07bace4afa1c38172648f9896ce6e947e5bf9b52f112"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-rehearsal.json",
+          "summary": "真实原函数定义在独立原生PostgreSQL还原、前进、回退复现故障及重试，使用合成资料。",
+          "sha256": "d7e4498ac0682c762df922c009cc062c3640fe4fc40bacbd6affaaf1fd2ed63e"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "安装事务核对真实原函数完整元数据前提，修复后函数体/ACL/签名/SECURITY/search_path及全部public/auth表哈希不变，否则回滚；安装SQL已隔离演练，提交后另查询核对。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-rehearsal.json",
+          "summary": "真实原函数定义在独立原生PostgreSQL还原、前进、回退复现故障及重试，使用合成资料。",
+          "sha256": "d7e4498ac0682c762df922c009cc062c3640fe4fc40bacbd6affaaf1fd2ed63e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-install-rehearsal.json",
+          "summary": "实际准备安装事务经隔离原生PG执行，前提元数据按本地目录绑定；原云端ACL前提未放宽。",
+          "sha256": "f9f4cfb1c68d58c1d625925e5b1b48e9a5996ced1991a9c8a288e12352d98fe7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-installed.json",
+          "summary": "云端事务安装成功，管理员数据库角色首屏20/次页12、详情50及20份历史读取；普通/匿名拒绝，原元数据与业务/auth资料不变。",
+          "sha256": "f57e9d8d39c8fc35826f81ee28c44a72c911cdeb302f42d20d7224ccdc3218bf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-remote-final.json",
+          "summary": "提交后独立查询：四函数VOLATILE、迁移已登记、工作区60及32审计/4079变化/20历史保持；37张public/auth表指纹等于安装前。",
+          "sha256": "34dfb46bf84929c289cd5cbddeee19e1d90295e1524cf71b4e932df3e9d364f3"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "保留账号锁与管理员校验、原函数体/ACL及严格前端解析；37张public/auth表指纹在安装事务及独立提交后均相等。仅新增一项迁移登记；不改业务数据与前端。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-installed.json",
+          "summary": "云端事务安装成功，管理员数据库角色首屏20/次页12、详情50及20份历史读取；普通/匿名拒绝，原元数据与业务/auth资料不变。",
+          "sha256": "f57e9d8d39c8fc35826f81ee28c44a72c911cdeb302f42d20d7224ccdc3218bf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-remote-final.json",
+          "summary": "提交后独立查询：四函数VOLATILE、迁移已登记、工作区60及32审计/4079变化/20历史保持；37张public/auth表指纹等于安装前。",
+          "sha256": "34dfb46bf84929c289cd5cbddeee19e1d90295e1524cf71b4e932df3e9d364f3"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-backup-scope.json",
+          "summary": "保存原四函数完整元数据与回退SQL；完整新归档未成功，未冒称整库备份。",
+          "sha256": "14230b3aac37c1f8e5d4f6c5a69cb63eb35ed0dce2993066deabf6c36d92a42e"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "真实云端修复及资料保留已验证；按仓库协作边界未自行打开浏览器、未取得管理员HTTP会话或owner实际点击结果，最终页面仍待核对，不用数据库角色模拟冒充。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-installed.json",
+          "summary": "云端事务安装成功，管理员数据库角色首屏20/次页12、详情50及20份历史读取；普通/匿名拒绝，原元数据与业务/auth资料不变。",
+          "sha256": "f57e9d8d39c8fc35826f81ee28c44a72c911cdeb302f42d20d7224ccdc3218bf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-remote-final.json",
+          "summary": "提交后独立查询：四函数VOLATILE、迁移已登记、工作区60及32审计/4079变化/20历史保持；37张public/auth表指纹等于安装前。",
+          "sha256": "34dfb46bf84929c289cd5cbddeee19e1d90295e1524cf71b4e932df3e9d364f3"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "旧四个STABLE与账号FOR SHARE行锁在真实云端已确认；修改前原生PG四处25006及red.txt先红，focused.txt的15项新回归/75项相关回归后绿。",
+    "laterChanges": "共享权限变更可能再次把行锁接到STABLE调用方，必须保留按实际声明模拟PostgREST事务的四路径回归；停用后拒绝读取的反向回归保护撤权，原生PG回退/重试保护安装路径。",
+    "finalArtifact": "installed.json与remote-final.json证明真实云端四声明更新、32条审计分页和20份历史读取以及37表资料保留；管理员HTTP/owner页面没有现场证据，finalArtifact保持unverified。"
+  },
+  "review": {
+    "missedScope": "已枚举操作记录和历史版本四个外层消费者，未删除账号锁或放宽解析；未取得真实浏览器/管理员HTTP路径，明确保留未验收。完整新归档传输失败，采用受影响对象元数据保留证明，未声称整库还原。",
+    "rootCause": "2026-12-01中央权限检查新增账号SELECT FOR SHARE后，四个原STABLE外层查询没有同步事务合同；SQL默认读写回归掩盖PostgREST按STABLE开启只读事务的差异。",
+    "earlyDetection": "中央权限或行锁改动前，从调用者矩阵检查所有既有RPC的HTTP方法和volatility；修改前运行同PostgREST事务模式的真实SQL四路径与撤权反向回归，再核对远端元数据和页面。"
+  },
+  "authorization": "用户明确要求先提交备勤修改，再自行排查并修复操作记录；本次选择最小后台声明修复，不沿用旧任务发布授权，不推送或前端部署。 owner后续明确要求“搞完之后commit”；仅提交本次修复与脱敏证据，不推送或发布网页。",
+  "delegatedDecisions": [
+    {
+      "question": "保留账号行锁，还是删除查询路径上的权限锁？",
+      "chosen": "保留原权限锁，仅将四个外层RPC声明改为VOLATILE。",
+      "basis": "依据本次可自行修复的明确授权，采用最小修复。",
+      "reason": "PostgREST对STABLE函数的POST开启只读事务，现账号校验SELECT FOR SHARE必然失败；改变声明保留撤权保护与数据读取语义。",
+      "rollback": "事务回滚或还原四个函数原STABLE声明，不回滚用户资料。"
+    },
+    {
+      "question": "完整新备份多种方式传输均停滞，是否继续无进展重试？",
+      "chosen": "缩小保留证明至实际会修改的四个函数元数据，独立还原和回退演练；全部public/auth表只计算前后指纹，不下载真实资料。",
+      "basis": "依据离席委托及自行修复授权代选，仍限定最小元数据修复。",
+      "reason": "四条ALTER FUNCTION不改变任何业务数据或表结构；保存原定义与反向SQL足以恢复被修改的对象。整库备份未成功仍明确保留，不降低资料保留断言。",
+      "rollback": "事务失败不提交；已提交后可用受保护的原STABLE声明反向SQL恢复原元数据，会恢复旧读取故障，不回滚用户资料。",
+      "verification": "原生PG从真实函数备份独立还原、改前只读故障、向前修复、回退后再现故障及重复前进通过，见rehearsal证据。"
+    }
+  ],
+  "historyLessons": [
+    "2026-11-17云端历史现场故障：前端或SQL本地调用通过不等于真实API可读，核对已装元数据与事务方式。",
+    "2026-12-01账号协作：共享权限检查变更必须遍历原有消费者，保留账号锁及撤权防护。"
+  ],
+  "validation": {
+    "focused": "75/75通过（其中15项新增）",
+    "completeFirst": "npm.cmd run verify退出1：类型与2525功能通过，性能20/21通过；旧大型重复计算21.38秒超过原20秒，保留verify.txt。",
+    "completeRetry": "npm.cmd run verify退出1：2524/2525功能通过；旧引导岗位用例15.059秒触发原15秒时限，未继续性能/构建，保留verify-retry.txt。",
+    "thresholdsChanged": false,
+    "realPage": "unverified",
+    "cloud": "installed and independently verified",
+    "frontendPublished": false,
+    "pushed": false,
+    "fullRuns": [
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-verify.txt",
+        "summary": "首轮完整verify退出1：2525功能通过，20/21性能通过，原20秒时限失败。",
+        "sha256": "ab220325ad4d9bb4e3a938ffc5381dcbcb787d738414354cc90c11ac90ceabee"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-verify-retry.txt",
+        "summary": "完整复验退出1：2524/2525功能通过，原15秒用例超时；没有运行后续性能和构建。",
+        "sha256": "a4e873f497b9b1c93a60c6f48d5804bfd3be74a55b9b23e6b102a108aafe9f61"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-commit-verify.txt",
+        "summary": "本次提交前完整verify通过：2525功能、21性能、类型及生产构建；单worker，原预算，退出0。",
+        "sha256": "f0841f28405467bd8ff4e51f174a43a53a23fff52735bf883849cbfdb6050f42"
+      }
+    ],
+    "timing-recheck.txt": {
+      "exitCode": "0",
+      "evidence": {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-timing-recheck.txt",
+        "summary": "原预算定向复验两项耗时用例；2项通过，其余142项未选择，不能替代完整verify。",
+        "sha256": "d524c528b8577468e74f9634da013cd26bd9d8c61b1a08ff511750d4a6425718"
+      }
+    },
+    "build.txt": {
+      "exitCode": "0",
+      "evidence": {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-build.txt",
+        "summary": "生产构建验证。",
+        "sha256": "15aacce51d711e0bfefee062948d9d37d640fe80dc0accf09c1005b1ade7365a"
+      }
+    },
+    "worktree": {
+      "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-worktree.json",
+      "summary": "自动测试改写的旧产物按接手基线恢复，5份无关owner源文件字节核对一致；审计修复未暂存/提交。",
+      "sha256": "eed8e384caeb07b8d8d3640a6d0e2d6ca512f5d63fe447c35b18bab722fa4b8b"
+    },
+    "currentCompleteVerify": {
+      "exitCode": 0,
+      "functionalPassed": 2525,
+      "performancePassed": 21,
+      "typecheckPassed": true,
+      "productionBuildPassed": true,
+      "evidence": {
+        "path": "docs/acceptance/evidence/2026-12-02-cloud-audit-commit-verify.txt",
+        "summary": "本次提交前完整verify通过：2525功能、21性能、类型及生产构建；单worker，原预算，退出0。",
+        "sha256": "f0841f28405467bd8ff4e51f174a43a53a23fff52735bf883849cbfdb6050f42"
+      }
+    },
+    "auditFixCommit": "本记录随owner授权的开发提交保存；提交号和最终提交状态以Git记录为准。真实页面仍未验收。"
+  },
+  "transactionReference": {
+    "url": "https://docs.postgrest.org/en/stable/references/transactions.html",
+    "contract": "POST + STABLE => READ ONLY; POST + VOLATILE => READ WRITE; account SELECT FOR SHARE requires the latter"
+  },
+  "developmentDelivery": {
+    "ownerAuthorizedCommit": true,
+    "requiredFullVerify": "passed",
+    "gitHook": "必须由git commit原样执行；未绕过",
+    "scope": "四个读取RPC声明、长期回归、任务说明与脱敏证据；原有无关改动保留",
+    "pageAcceptance": "unverified",
+    "push": false,
+    "frontendPublished": false
+  }
+}

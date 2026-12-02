@@ -1,0 +1,11 @@
+{
+  "restoredPreExistingTestArtifacts": 11,
+  "baselineArtifactCount": 1020,
+  "unrelatedOwnerSourceFilesCompared": 5,
+  "allUnrelatedOwnerSourceFilesMatchBaseline": true,
+  "auditFixStaged": false,
+  "auditFixCommitted": false,
+  "originalDutyStandbyCommit": "db9515a2f5d7503c73dc8a8bfd4095a5273430e0",
+  "pushed": false,
+  "frontendPublished": false
+}

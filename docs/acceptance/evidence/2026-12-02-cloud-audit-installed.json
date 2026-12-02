@@ -1,0 +1,18 @@
+{
+  "readers": {
+    "listCount": 20,
+    "cursorType": "string",
+    "detailCount": 50,
+    "versionCount": 20,
+    "versionContent": "object",
+    "secondPageCount": 12
+  },
+  "installed": true,
+  "volatility": "v,v,v,v",
+  "backupScope": "Four function metadata and inverse SQL; not a full database archive",
+  "backupSha256": "4ef3f170587b4b5c2fcbdeb72b039ad6e2fb0c96cd6407cc88c0fb2c008f56fd",
+  "nonAdminDenied": true,
+  "anonymousDenied": true,
+  "allPublicAndAuthTableHashesPreserved": true,
+  "functionBodiesAclAndSignaturesPreserved": true
+}
