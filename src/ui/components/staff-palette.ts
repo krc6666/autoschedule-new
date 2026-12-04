@@ -61,6 +61,11 @@ export class StaffPaletteElement extends LightDomElement {
       title="#${person.id} ${staffStatusLabel(person, this.model.leaveTypes)}"
       @dragstart=${(event: DragEvent) => this.startDrag(event, person.id)}
       @pointerdown=${() => this.startPointerDrag(person.id)}
+      @pointerenter=${(event: PointerEvent) => {
+        if (event.pointerType !== "touch") this.hoverStaff(person.id);
+      }}
+      @pointerleave=${() => this.hoverStaff("")}
+      @pointercancel=${() => this.hoverStaff("")}
     >
       <i class="bi bi-grip-vertical"></i>
       <span class="staff-palette-number" aria-label=${`序号 ${number}`}
@@ -94,6 +99,16 @@ export class StaffPaletteElement extends LightDomElement {
     event.dataTransfer.setData(
       "application/x-autoschedule",
       JSON.stringify({ staffId })
+    );
+  }
+
+  private hoverStaff(staffId: string): void {
+    this.dispatchEvent(
+      new CustomEvent("autoschedule-staff-hover", {
+        detail: { staffId },
+        bubbles: true,
+        composed: true,
+      })
     );
   }
 

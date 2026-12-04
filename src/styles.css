@@ -3878,3 +3878,8 @@ autoschedule-previous-schedule-comparison {
     max-width: 100%;
   }
 }
+.schedule-grid-table .schedule-cell.is-person-hovered {
+  outline: 3px solid #2874b9;
+  outline-offset: -3px;
+  background-image: linear-gradient(#2874b924, #2874b924);
+}

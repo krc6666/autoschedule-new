@@ -1,4 +1,4 @@
-import { html } from "lit";
+import { html, type PropertyValues } from "lit";
 
 import type { AppState } from "../../model";
 import type { HalfRestMode } from "../../domain/shared/schedule-run-preferences";
@@ -37,6 +37,7 @@ export class SchedulePageElement extends LightDomElement {
     historyEditDate: { attribute: false },
     restoredScheduleNotice: { type: Boolean },
     source: { type: String },
+    hoveredStaffId: { state: true },
   };
   model!: AppState;
   date = "";
@@ -50,6 +51,13 @@ export class SchedulePageElement extends LightDomElement {
   private pointerSourceValue: PointerDragSource | null = null;
   private pointerTargetId = "";
   private previousScheduleVisible = false;
+  private hoveredStaffId = "";
+
+  protected override willUpdate(changed: PropertyValues): void {
+    if (changed.has("model") || changed.has("date") || changed.has("source")) {
+      this.hoveredStaffId = "";
+    }
+  }
 
   protected override render() {
     if (this.source === "history") {
@@ -145,6 +153,11 @@ export class SchedulePageElement extends LightDomElement {
         @autoschedule-pointer-drag-target=${this.setPointerTarget}
         @pointerup=${this.finishPointerDrag}
         @pointercancel=${this.cancelPointerDrag}
+        @autoschedule-staff-hover=${(
+          event: CustomEvent<{ staffId: string }>
+        ) => {
+          this.hoveredStaffId = event.detail.staffId;
+        }}
       >
         <autoschedule-staff-palette
           .model=${this.model}
@@ -152,6 +165,7 @@ export class SchedulePageElement extends LightDomElement {
         <autoschedule-schedule-grid
           .model=${this.model}
           .view=${view}
+          .hoveredStaffId=${this.hoveredStaffId}
         ></autoschedule-schedule-grid>
         <div class="schedule-side-panel">
           <autoschedule-duty-roster-summary

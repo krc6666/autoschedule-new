@@ -1,0 +1,48 @@
+{
+  "passed": true,
+  "entry": "dev.py main; isolated headless arguments; test-only .tmp watcher exclusion",
+  "people": 12,
+  "flights": 6,
+  "errors": [],
+  "failedRequests": [],
+  "restoredAssignments": [
+    {
+      "id": "first",
+      "staffId": "1",
+      "flightId": "flight-cx937"
+    },
+    {
+      "id": "second",
+      "staffId": "1",
+      "flightId": "flight-fd573"
+    },
+    {
+      "id": "same-name",
+      "staffId": "2",
+      "flightId": "flight-cx937"
+    },
+    {
+      "id": "admin",
+      "staffId": "4",
+      "flightId": "flight-fd573"
+    },
+    {
+      "id": "last-flight",
+      "staffId": "1",
+      "flightId": "flight-tr121"
+    }
+  ],
+  "checks": [
+    "cross-flight and last column",
+    "position/person correspondence",
+    "same-name identity",
+    "unassigned",
+    "administrative support",
+    "leave clears",
+    "native mouse drag payload",
+    "storage unchanged",
+    "1440/390 viewport",
+    "reload"
+  ],
+  "responseCount": 867
+}

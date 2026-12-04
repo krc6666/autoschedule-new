@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-04-staff-hover",
+  "title": "左侧人员悬停突出当前班表承担格",
+  "startedFrom": "60e673b3c623587cd4aa3c0f8325b91481438eba",
+  "expectation": {
+    "example": "沿用Owner已确认的登机口效果：甲承担两个航班的岗位，另有一位同名人员承担其他岗位。鼠标停在左侧甲的条目上核查全部承担格。",
+    "expected": "仅甲的岗位与人员格显示蓝框浅蓝底；按人员ID匹配，换人切换，移开恢复，无安排不高亮。行政支援和当前手调后的格同样消费当前assignment。",
+    "unchanged": "不点击选人、不滚动、不发业务写入，不改变排班规则、assignments、拖动、编辑、警告或保存/导出。历史只读页没有左侧人员栏，不新增入口。",
+    "fallback": "悬停结束、触控取消、日期/班组/班表切换时清除临时高亮，原资料完整保留。"
+  },
+  "testedVersion": "5a46d960dcc67c5bc154a6f489d5f4e7f7ec9d57b3b8185a32d83211a79a9ec3",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "修改前缺少悬停功能时3项失败，加入功能后按身份和完整集合核对通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-red.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-red.txt",
+          "sha256": "b8890eb9ff28f36a6d1ac3e6b292158a68a2d0ecfc515c6ec81a832ebdb83b3f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-targeted.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-targeted.txt",
+          "sha256": "257e4182a7710626a436ec1741a298ccbf193c0c8c6bc4d36909844880e07b6c"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "跨航班及最后时间列的全部承担格突出，换人切换，移开恢复。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-targeted.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-targeted.txt",
+          "sha256": "257e4182a7710626a436ec1741a298ccbf193c0c8c6bc4d36909844880e07b6c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-browser.json",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-browser.json",
+          "sha256": "ad43db3c49bf25e1e162b0e2698b45a543cda026eb3f70515fd01aa01f6e5a86"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-1440.png",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-1440.png",
+          "sha256": "9809c99cb9e2d3cdd5ebee8b8461f11cf450747840294608bc3fad8281b772ab"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "同名、无安排、行政支援、禁用人员、触控取消、窄屏及重载覆盖。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-targeted.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-targeted.txt",
+          "sha256": "257e4182a7710626a436ec1741a298ccbf193c0c8c6bc4d36909844880e07b6c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-browser.json",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-browser.json",
+          "sha256": "ad43db3c49bf25e1e162b0e2698b45a543cda026eb3f70515fd01aa01f6e5a86"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-390.png",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-390.png",
+          "sha256": "e9f1ae51cd79f8660424289597ea45912321dd2b819aecffd7bc80baa356b0ae"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "手调、模型、日期及查看来源变更清除临时状态，重新悬停消费当前assignment。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-targeted.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-targeted.txt",
+          "sha256": "257e4182a7710626a436ec1741a298ccbf193c0c8c6bc4d36909844880e07b6c"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "not_applicable",
+      "reason": "不适用：临时查看不写业务事实、不改变排班规则或最终assignments。",
+      "evidence": []
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "悬停不发业务命令、输入和存储保持，原拖动与页面操作保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-targeted.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-targeted.txt",
+          "sha256": "257e4182a7710626a436ec1741a298ccbf193c0c8c6bc4d36909844880e07b6c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-browser.json",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-browser.json",
+          "sha256": "ad43db3c49bf25e1e162b0e2698b45a543cda026eb3f70515fd01aa01f6e5a86"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "verified",
+      "reason": "隔离提交候选完整verify通过；dev.py真实入口的合成资料浏览器复验与桌面/窄屏截图通过，资源加载无失败。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-build.txt",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-build.txt",
+          "sha256": "239e0be04b9899c76152ce172514f68856396fbd5195ed8125ebbd12edec408d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-browser.json",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-browser.json",
+          "sha256": "ad43db3c49bf25e1e162b0e2698b45a543cda026eb3f70515fd01aa01f6e5a86"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-1440.png",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-1440.png",
+          "sha256": "9809c99cb9e2d3cdd5ebee8b8461f11cf450747840294608bc3fad8281b772ab"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-390.png",
+          "summary": "本次实际运行证据：2026-12-04-staff-hover-390.png",
+          "sha256": "e9f1ae51cd79f8660424289597ea45912321dd2b819aecffd7bc80baa356b0ae"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-04-staff-hover-verify.txt",
+          "summary": "候选版本原始完整verify：类型、全部功能、性能和生产构建，退出0。",
+          "sha256": "b7e6dbe835603ccbb5a289163551180c8874fa0bffa1092830146e3407ff42c4"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "红灯证据记录3项缺少高亮的失败，相关UI回归最终31项通过。",
+    "laterChanges": "model/date/source变更清除临时悬停，手调后使用新人员身份；不跨到历史只读或对照表。",
+    "finalArtifact": "最终提交候选完整verify退出0；真实dev.py入口以12人6航班核对完整集合、拖动、存储不变及1440/390截图，所有请求成功。"
+  },
+  "review": {
+    "missedScope": "当前云资料、Owner现场及另一实体设备未验证；历史只读无人员侧栏，不增加入口。",
+    "rootCause": "原人员列表只有拖动，没有传递临时悬停身份。验收另检出不合法岗位夹具及Vite监听临时浏览器锁文件，已修正合成输入和隔离配置。",
+    "earlyDetection": "先列完整承担集合与同名反例并失败；真实恢复后再核对身份和全部格。验收文本使用UTF-8文件执行，写后检查中文未被管道替换。"
+  }
+}

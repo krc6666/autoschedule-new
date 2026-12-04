@@ -27,9 +27,11 @@ export class ScheduleGridElement extends LightDomElement {
   static override properties = {
     model: { attribute: false },
     view: { attribute: false },
+    hoveredStaffId: { type: String },
   };
   model!: AppState;
   view!: SchedulePageModel;
+  hoveredStaffId = "";
   private readonly temporaryDrafts = new Map<
     string,
     { position: string; staffName: string }
@@ -194,6 +196,9 @@ export class ScheduleGridElement extends LightDomElement {
         Boolean(warning) ||
         Boolean(manualWarning));
     const stateClasses = [
+      this.hoveredStaffId && assignment.staffId === this.hoveredStaffId
+        ? "is-person-hovered"
+        : "",
       assignment.staffName
         ? "is-assigned"
         : visiblyUnfilled
@@ -365,10 +370,10 @@ export class ScheduleGridElement extends LightDomElement {
                           type="button"
                           aria-label="分析这个岗位的调换方案"
                           @click=${() =>
-                          dispatchUiCommand(this, {
-                            type: "open-swap-analysis",
-                            assignmentId: assignment.id,
-                          })}
+                            dispatchUiCommand(this, {
+                              type: "open-swap-analysis",
+                              assignmentId: assignment.id,
+                            })}
                         >
                           查看调换方案
                         </button>`
