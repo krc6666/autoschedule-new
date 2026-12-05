@@ -6,6 +6,11 @@ import type { ArchivedScheduleDayView } from "../projections/archived-schedule-v
 import { dispatchUiCommand } from "../events/ui-command";
 import { LightDomElement } from "./light-dom-element";
 
+function compactHistoryRemark(remark: string): string {
+  const compact = remark.trim();
+  return compact.length > 2 ? compact.slice(0, 2) + "…" : compact;
+}
+
 export class ArchivedScheduleBoardElement extends LightDomElement {
   static override properties = {
     view: { attribute: false },
@@ -30,7 +35,7 @@ export class ArchivedScheduleBoardElement extends LightDomElement {
     };
     return html`<div class="history-schedule-board">
       ${this.view.flightLeaderWarnings === undefined ? html`<p class="small text-muted" data-flight-leader-unrecorded>负责人保障：当时未设置或未记录，不按当前配置推算。</p>` : null}
-      ${(this.view.flightLeaderWarnings ?? []).map((warning) => html`<p class="alert alert-warning py-2" data-flight-leader-warning>${warning}</p>`)}
+      ${(this.view.flightLeaderWarnings ?? []).map((warning) => html`<p class="alert alert-warning py-2 history-leader-warning" title=${warning} data-flight-leader-warning>${warning}</p>`)}
       <table
         class="schedule-grid-table history-schedule-grid"
         style=${styleMap(styles)}
@@ -87,16 +92,14 @@ export class ArchivedScheduleBoardElement extends LightDomElement {
           <div class="schedule-position-content">
             <strong class="schedule-position" title=${record.position}
               >${record.position}</strong
-            >${record.remark ? html`<span class="position-remark">${record.remark}</span>` : null}
+            >${record.remark ? html`<span class="position-remark history-position-remark" title=${record.remark}>${compactHistoryRemark(record.remark)}</span>` : null}
           </div>
         </article>
       </td>`,
       html`<td class="schedule-grid-slot schedule-person-slot">
         <article class="schedule-cell schedule-person-cell is-assigned">
-          <strong class="history-person">${record.staffName}</strong
-          ><span class="history-load"
-            >${record.workHours.toFixed(1)}h · 疲劳
-            ${record.fatiguePoints.toFixed(1)}</span
+          <strong class="history-person" title=${record.staffName}
+            >${record.staffName}</strong
           >
           ${
             this.allowDelete

@@ -48,6 +48,56 @@ async function mount(
 }
 
 describe("same-date history through the mounted application", () => {
+  it("keeps historical cells compact and hides load details", async () => {
+    const state = historySyncState();
+    state.activeScheduleDate = null;
+    state.history[0]!.position = "H06";
+    state.history[0]!.remark = "申报及送资料的历史说明";
+    state.history[0]!.workHours = 2;
+    state.history[0]!.fatiguePoints = 8;
+    const app = await mount(state);
+    const board = app.root.querySelector(
+      "autoschedule-schedule-page autoschedule-archived-schedule-board"
+    )!;
+
+    expect(board.querySelector(".schedule-position")?.textContent).toBe("H06");
+    expect(board.querySelector(".history-position-remark")?.textContent).toBe(
+      "申报…"
+    );
+    expect(
+      board.querySelector(".history-position-remark")?.getAttribute("title")
+    ).toBe("申报及送资料的历史说明");
+    expect(board.querySelector(".history-load")).toBeNull();
+    expect(board.textContent).not.toContain("2.0h");
+    expect(board.textContent).not.toContain("疲劳");
+  });
+
+  it("shortens archived leader warnings without losing their title", async () => {
+    const state = historySyncState();
+    state.activeScheduleDate = null;
+    state.flightLeaderCoverageHistory = [
+      {
+        date: syncDate,
+        flights: [
+          {
+            flightId: state.flights[0]!.id,
+            flightNo: state.flights[0]!.flightNo,
+            required: 1,
+            actual: 0,
+          },
+        ],
+      },
+    ];
+    const app = await mount(state);
+    const warning = app.root.querySelector<HTMLElement>(
+      ".history-leader-warning"
+    )!;
+
+    expect(warning).not.toBeNull();
+    expect(warning.title).toContain("无负责人");
+    expect(warning.classList.contains("history-leader-warning")).toBe(true);
+  });
+
   it("opens the latest archive with original people and time when the active table has a different date or no date", async () => {
     for (const internalDate of ["2026-11-16", null]) {
       const state = historySyncState();

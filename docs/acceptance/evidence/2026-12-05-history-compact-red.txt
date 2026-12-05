@@ -1,0 +1,32 @@
+﻿
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+stderr | tests/ui/history-view.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+System.Management.Automation.RemoteException
+ ❯ tests/ui/history-view.test.ts (5 tests | 1 failed) 123ms
+     × constrains archived cells and long labels to their columns 66ms
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+System.Management.Automation.RemoteException
+ FAIL  tests/ui/history-view.test.ts > history page > constrains archived cells and long labels to their columns
+AssertionError: expected 'normal' to be 'nowrap' // Object.is equality
+System.Management.Automation.RemoteException
+Expected: "nowrap"
+Received: "normal"
+System.Management.Automation.RemoteException
+ ❯ tests/ui/history-view.test.ts:46:34
+     44|       for (const label of [position, remark, person]) {
+     45|         const style = getComputedStyle(label);
+     46|         expect(style.whiteSpace).toBe("nowrap");
+       |                                  ^
+     47|         expect(style.overflow).toBe("hidden");
+     48|         expect(style.textOverflow).toBe("ellipsis");
+System.Management.Automation.RemoteException
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+System.Management.Automation.RemoteException
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  14:22:47
+   Duration  1.61s (transform 344ms, setup 0ms, import 428ms, tests 123ms, environment 826ms)

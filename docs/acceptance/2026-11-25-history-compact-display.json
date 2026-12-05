@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-11-25-history-compact-display",
+  "title": "历史排班紧凑显示",
+  "startedFrom": "af93ca451c533cf32bcb6b1a43f63ee468bdbf93",
+  "expectation": {
+    "example": "历史页H06有多行长报警，同日还有短备注和无备注的岗位，负责人保障提醒也可能较长。",
+    "expected": "沿用岗位、短备注和姓名的紧凑投影，长文字单行省略并保留悬停全文；格内内容对齐，宽表只在自身区域横向滚动。",
+    "unchanged": "日期分组、编辑与删除命令、负责人事实、历史原文、统计及排班规则不变；按日历史查看和上一班对照复用同一组件。",
+    "fallback": "无备注省去备注行，超长文字保留完整title，缩略不写回历史；真实页面待owner核对。"
+  },
+  "testedVersion": "9c623b2152906fca0611a1018f4d9add1dadc507d68effbbf2e2463c1009e644",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "先红后绿：旧紧凑备注已存在，剩余长岗位名仍继承换行，修复后回归通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-red.txt",
+          "summary": "修改前1项失败、4项通过：岗位名仍为normal换行。",
+          "sha256": "fdec386b04c16ac6986d527e117971dd8b6284e0315ad65bc647187e1ab3ac53"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-related.txt",
+          "summary": "6文件70项相关UI/app测试通过。",
+          "sha256": "a8e08adef59bcc5a38667b12c240f35063a63b7266e72236570de8592550674f"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "单行省略、完整title与只读原文由实际Lit组件及样式消费回归覆盖；70项相关测试、类型和构建通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-related.txt",
+          "summary": "6文件70项相关UI/app测试通过。",
+          "sha256": "a8e08adef59bcc5a38667b12c240f35063a63b7266e72236570de8592550674f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-typecheck.txt",
+          "summary": "类型检查退出0。",
+          "sha256": "4b3f7cf1ed06cba39ee3b0608990fffcf42e1ff315949a5353a62ce478a2683c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-build.txt",
+          "summary": "生产构建退出0，保留大块构建提示。",
+          "sha256": "c6c482037ce86636257beb3c44a594d54c4d4c8aa1733c0d6f4a0ca3ce2fb446"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-verify.txt",
+          "summary": "待提交隔离版本完整npm.cmd run verify退出0；具体功能与性能数量见原始输出。",
+          "sha256": "dab8e1830e546415841350ae418ff3dc8fceae1570d0111abc4770c862596fc0"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "短、空、多行长备注、负责人提醒、收起重开、删除、按日历史与上一班对照已覆盖；未改惰性渲染算法。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-related.txt",
+          "summary": "6文件70项相关UI/app测试通过。",
+          "sha256": "a8e08adef59bcc5a38667b12c240f35063a63b7266e72236570de8592550674f"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "not_applicable",
+      "reason": "仅调整只读投影，无排班后置改写；重展开及历史同步有回归。",
+      "evidence": []
+    },
+    "finalGuard": {
+      "status": "not_applicable",
+      "reason": "未修改领域、assignments、守卫或持久化，只消费原记录；完整输入状态不变有断言。",
+      "evidence": []
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "沿用两字短备注和隐藏负荷；历史原文、删除、编辑边界、日期同步与上一班对照不变，不修改可编辑班表样式。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-related.txt",
+          "summary": "6文件70项相关UI/app测试通过。",
+          "sha256": "a8e08adef59bcc5a38667b12c240f35063a63b7266e72236570de8592550674f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-diff-check.txt",
+          "summary": "差异空白检查退出0。",
+          "sha256": "706ec57b692a9a46e03fc20754d91941d4b5095c57078ffcc281cc88a38122e8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-verify.txt",
+          "summary": "待提交隔离版本完整npm.cmd run verify退出0；具体功能与性能数量见原始输出。",
+          "sha256": "dab8e1830e546415841350ae418ff3dc8fceae1570d0111abc4770c862596fc0"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "已有合成Lit组件与样式消费、生产构建证据；owner真实历史数据的宽窄屏行高及悬停效果仍未核对。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-related.txt",
+          "summary": "6文件70项相关UI/app测试通过。",
+          "sha256": "a8e08adef59bcc5a38667b12c240f35063a63b7266e72236570de8592550674f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-history-compact-build.txt",
+          "summary": "生产构建退出0，保留大块构建提示。",
+          "sha256": "c6c482037ce86636257beb3c44a594d54c4d4c8aa1733c0d6f4a0ca3ce2fb446"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "新增回归先因岗位名normal换行失败，历史专用单行及轨道约束修复后70项相关测试通过；原长备注缩略增量保留。",
+    "laterChanges": "同一组件供历史页、按日历史查看和上一班对照消费；相关回归保护重展开后的title、删除命令及原文不变。",
+    "finalArtifact": "合成组件与构建证明实现可运行，真实页面证据尚缺，保持待验收。"
+  },
+  "review": {
+    "missedScope": "三处入口及长、短、空、多行、重展开和删除均查过，仍缺真实宽窄屏几何及悬停观察。",
+    "rootCause": "原完整备注与负荷撑高行；已有缩略改动之后，岗位名仍继承通用换行，格内轨道与容器缺少显式收缩边界。",
+    "earlyDetection": "历史展示改动前先查CSS继承及所有入口，以多行报警和长岗位夹具验证样式与原文不变，再核对真实页面行高。"
+  }
+}

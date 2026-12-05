@@ -3476,8 +3476,16 @@ autoschedule-previous-schedule-comparison {
   transform: rotate(180deg);
 }
 .history-schedule-board {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   border-top: 1px solid var(--as-border);
+}
+.history-leader-warning {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .history-schedule-grid {
   border-collapse: collapse;
@@ -3487,14 +3495,32 @@ autoschedule-previous-schedule-comparison {
   border: 1px solid var(--as-border);
 }
 .history-person {
-  overflow-wrap: anywhere;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #176b48;
   font-size: var(--schedule-small-size);
 }
-.history-load {
-  color: var(--as-muted);
-  font-size: var(--schedule-tiny-size);
-  line-height: 1.2;
+.history-schedule-grid .schedule-cell {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  min-height: var(--schedule-cell-min-height, var(--schedule-cell-height));
+}
+.history-schedule-grid .schedule-position {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.history-schedule-grid .schedule-position-content {
+  padding-right: 0;
+}
+.history-position-remark {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .history-empty-cell {
   background: #fafbfc;
