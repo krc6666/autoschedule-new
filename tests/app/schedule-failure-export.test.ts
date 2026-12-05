@@ -10,6 +10,48 @@ vi.mock("../../src/utils", async (importOriginal) => ({
   downloadBlob: download,
 }));
 
+it("exports multiline solver timing from the presentation while preserving the old schedule", async () => {
+  download.mockClear();
+  const { presentScheduleFailure } =
+    await import("../../src/app/schedule-failure-presentation");
+  const message =
+    '当天排班计算超过允许时间（最长5分钟），请重试\n模型生成耗时：20毫秒\n求解诊断：{"elapsedMs":149980,"stoppedAtObjective":{"index":2,"id":"coverage"}}';
+  const coordinator = createTestApplicationCoordinator(
+    createTestAutoscheduleStore(),
+    {
+      preferences: {
+        loadScheduleDate: () => "2026-12-07",
+        saveScheduleDate: () => undefined,
+        loadScheduleZoom: () => null,
+        saveScheduleZoom: () => undefined,
+      },
+    }
+  );
+  const original = structuredClone(coordinator.model());
+  const failure = presentScheduleFailure(new Error(message));
+  coordinator.updateView({
+    toast: {
+      id: 1,
+      message: failure.summary,
+      tone: "danger",
+      details: { ...failure.details, date: "2026-12-09" },
+    },
+  });
+  await coordinator.handle({ type: "export-schedule-failure-details" });
+  const [blob, name] = download.mock.calls[0]!;
+  expect(name).toBe("排班失败诊断_2026-12-09.txt");
+  expect(await blob.text()).toContain(message);
+  expect(await blob.text()).not.toMatch(/qualifiedStaffIds|positionRules/);
+  expect(coordinator.model()).toEqual(original);
+  const { writeFileSync } = await import("node:fs");
+  writeFileSync(
+    "docs/acceptance/evidence/2026-12-05-schedule-timeout-result.txt",
+    await blob.text(),
+    "utf8"
+  );
+  download.mockClear();
+});
+
 it("exports the failed target date and recorded evidence without exporting configuration", async () => {
   const coordinator = createTestApplicationCoordinator(
     createTestAutoscheduleStore(),

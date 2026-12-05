@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-05-schedule-timeout-diagnostics",
+  "title": "保留当天排班超时的求解步骤、进度与耗时诊断",
+  "startedFrom": "2cf6bf719baf03571e0c13cfa05344f2962590d7",
+  "expectation": {
+    "example": "owner确认同一网页及配置，B组由2026-12-07排到2026-12-09，笔记本成功，i5-13500台式机普通及无痕窗口均提示计算时间太长。尚未在该台式机定位具体计算目标。",
+    "expected": "当天整体求解超时后，保留模型规模、求解预算、已完成目标、停止目标及各已尝试目标耗时，连同模型生成耗时进入现有失败诊断TXT；页面继续显示通俗的超时说明，不显示内部目标或配置全文。",
+    "unchanged": "排班规则、资格、锁定、目标顺序、时限、解的采用条件、安全检查、失败保留原班表、Excel与本机及云存储合同保持；不进行模型精简或硬件归因。",
+    "fallback": "核心目标超时仍拒绝不完整解；软目标有效完整解沿原合同回退；生成模型阶段已耗尽预算时明确该阶段，不能伪称求解器已启动；未取得台式机新诊断前不宣布故障已修复。"
+  },
+  "testedVersion": "9015d57c51cd839bc521533ce42ed44b09cc438a92cd0f71d9efcb36f961be72",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "原错误链确实丢弃求解diagnostic且没有分层计时；修改前6项回归失败。现场仅确认超时，未确认计算性能根因。首轮架构失败及修正另保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-red.txt",
+          "summary": "实现前6项目标诊断回归失败；另1项夹具缺preferences失败已修正，不计为产品缺口。",
+          "sha256": "01a05ff1591f326aac8f91bc23c5c49bc8b3397fbec6ae7554daf6307236282d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-functional-first.txt",
+          "summary": "首轮2585通过、1项职责边界失败，保留原105行上限；诊断格式收回现有错误模块后重新全量。",
+          "sha256": "a28cdadf693e9acbbb4c27ed223734a9618713dd5480e50d83e91c6d21825620"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-focused.txt",
+          "summary": "最终6文件105项通过：职责边界、原生步骤计时、kernel到Worker受控超时、错误编译和页面/导出；既有软目标回退另由完整功能覆盖。",
+          "sha256": "327e963177c5463a73f95256927672f8f666131af806c5c0b867f44f9865b6d6"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "原生目标内超时记录初始化、每步时间、模型规模、停止目标和完成数；原time_limit未改，核心超时仍不返回安排。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-focused.txt",
+          "summary": "最终6文件105项通过：职责边界、原生步骤计时、kernel到Worker受控超时、错误编译和页面/导出；既有软目标回退另由完整功能覆盖。",
+          "sha256": "327e963177c5463a73f95256927672f8f666131af806c5c0b867f44f9865b6d6"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖生成模型耗尽预算、初始化超时、目标间超时、条件跳过、边界完成和重复调用独立；原顺序求解、软目标完整解回退通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-focused.txt",
+          "summary": "最终6文件105项通过：职责边界、原生步骤计时、kernel到Worker受控超时、错误编译和页面/导出；既有软目标回退另由完整功能覆盖。",
+          "sha256": "327e963177c5463a73f95256927672f8f666131af806c5c0b867f44f9865b6d6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-functional.txt",
+          "summary": "完整功能测试，Windows单worker，保留原时限和断言。",
+          "sha256": "1dceedd19e9ca8591c1e2b3ff5eda746734637bec83e2ee05d986af3193b743d"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "实际kernel到Worker错误出口受控测试及接收端多行保留；生成/重排/后天三入口保持同一分类与原模型；技术信息不进入页面常规说明。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-focused.txt",
+          "summary": "最终6文件105项通过：职责边界、原生步骤计时、kernel到Worker受控超时、错误编译和页面/导出；既有软目标回退另由完整功能覆盖。",
+          "sha256": "327e963177c5463a73f95256927672f8f666131af806c5c0b867f44f9865b6d6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-entries.txt",
+          "summary": "4文件37项通过，包含生成/重排/后天三入口保留原数据、TXT及隐藏原始技术信息。",
+          "sha256": "0448f0d813fadcdbb79a17147c9a695bdc63aa7853849c2d6e7b192d1b25b1e6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-functional.txt",
+          "summary": "完整功能测试，Windows单worker，保留原时限和断言。",
+          "sha256": "1dceedd19e9ca8591c1e2b3ff5eda746734637bec83e2ee05d986af3193b743d"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "核心目标超时即拒绝不完整解；软目标有效完整解沿原安全复核和回退，既有最终安全用例全量核对。没有修改硬规则、守卫或凭证。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-focused.txt",
+          "summary": "最终6文件105项通过：职责边界、原生步骤计时、kernel到Worker受控超时、错误编译和页面/导出；既有软目标回退另由完整功能覆盖。",
+          "sha256": "327e963177c5463a73f95256927672f8f666131af806c5c0b867f44f9865b6d6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-functional.txt",
+          "summary": "完整功能测试，Windows单worker，保留原时限和断言。",
+          "sha256": "1dceedd19e9ca8591c1e2b3ff5eda746734637bec83e2ee05d986af3193b743d"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "实际提交候选完整npm run verify退出0：2563项功能、21项性能、类型和生产构建通过；与此前含存储修复的工作区验证区分。排班规则与预算不变，真实设备仍待验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-functional.txt",
+          "summary": "完整功能测试，Windows单worker，保留原时限和断言。",
+          "sha256": "1dceedd19e9ca8591c1e2b3ff5eda746734637bec83e2ee05d986af3193b743d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-performance.txt",
+          "summary": "原性能验证，Windows单worker，未修改原预算；不能据此推断台式机故障已解决。",
+          "sha256": "e3498e5aa7a20a2119bfd122efe6c25ce3ee805ff58ae35c44ec1ee81edf479c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-typecheck.txt",
+          "summary": "最终类型检查退出0。",
+          "sha256": "4b3f7cf1ed06cba39ee3b0608990fffcf42e1ff315949a5353a62ce478a2683c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-build.txt",
+          "summary": "生产构建，含Worker及动态导入/WASM产物；既有构建提示保留。",
+          "sha256": "dcd09ead492deeec7d052be6c5b44f81e0b8bf22d418122008a2b556f3836c2e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-commit-verify.txt",
+          "summary": "实际提交候选完整npm run verify退出0：2563项功能、21项性能、类型与构建；单worker保留原时限。",
+          "sha256": "9ee94322748bed396e628bce07bc2ba2ebbe8834210f811050dee65ced8785d7"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "合成TXT及独立核对已完成；尚未部署新网页，owner台式机实际导出新记录与现场验收未取得，不将本地测试作为现场完成。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-result.txt",
+          "summary": "由现有TransferController实际生成的合成失败TXT，独立核对日期、模型耗时、停止目标及原始内容；不冒充真实台式机文件。",
+          "sha256": "718b8d47a573cc25145293075c685c1ee04f2f8e446ad51d5df6a81a254065a9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-diagnostics-audit.json",
+          "summary": "独立解析TXT数字与目标，明确受控模拟及真实设备限制。",
+          "sha256": "73b86df2db802d0787ec319193ffd29a619b271187b9fd202b67522dd78d4ed4"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red证据6项真实诊断失败，focused通过；owner原超时未在另一设备复现，已确认的是程序诊断缺口。",
+    "laterChanges": "核对Worker发送/接收、三个controller入口、app通俗解释和TXT导出；entries及focused逐段保护，原模型与日期不变。",
+    "finalArtifact": "result.txt由原导出器生成，audit.json独立读取日期、耗时和停止目标；为合成产物，真实台式机最终文件仍未取得。"
+  },
+  "review": {
+    "missedScope": "原顺序局部求解diagnostic会进入attemptedReasons，因此本次只给当天原生路径附计时，避免技术信息泄入业务反馈；原生/顺序、Worker、三个入口、隐藏细节和TXT均已核查。真实部署/浏览器与另一设备仍未验证。 本次commit在隔离候选验证，原工作区存储修复和其他未提交内容不混入；提交不等于网页已部署。",
+    "rootCause": "当天optimizer错误编译只保留termination，丢弃适配器原diagnostic；原生求解缺逐目标计时，导致通用超时无法判断卡点。实际设备为何超时仍待新的现场诊断。",
+    "earlyDetection": "以后新增边界错误时，在实现前用受控阶段内/阶段间/初始化超时穿过kernel、Worker、controller及TXT，独立核对具体目标与时钟；不凭CPU型号、无痕重试或本地测试归因硬件。"
+  }
+}

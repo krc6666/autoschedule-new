@@ -9,6 +9,111 @@ import {
 } from "../helpers/application";
 import { vi } from "vitest";
 
+it.each([
+  {
+    open: "generate-schedule",
+    confirm: "confirm-schedule-preflight",
+    targetDate: "2026-12-07",
+  },
+  {
+    open: "open-reschedule-flight-picker",
+    confirm: "confirm-reschedule-flight-picker",
+    targetDate: "2026-12-07",
+  },
+  {
+    open: "archive-next-duty-day",
+    confirm: "confirm-next-workday-flight-picker",
+    targetDate: "2026-12-09",
+  },
+] as const)(
+  "retains timeout evidence and original data through $open",
+  async (entry) => {
+    const { createDefaultState } = await import("../../src/defaults");
+    const state = createDefaultState();
+    const person = {
+      ...state.staff[0]!,
+      dutyQualified: false,
+      standbyQualified: false,
+      cxPreflightQualified: false,
+      status: "正常" as const,
+    };
+    const flight = {
+      ...state.flights[0]!,
+      flightNo: "TEST001",
+      positions: ["G01"],
+      startTime: "08:00",
+      endTime: "10:00",
+    };
+    state.staff = [person];
+    state.flights = [flight];
+    state.templates = [{ ...flight, id: "timeout-template" }];
+    state.positionRules = [
+      {
+        ...state.positionRules[0]!,
+        id: "timeout-rule",
+        flightNo: "TEST001",
+        name: "G01",
+        category: "常规",
+        manual: false,
+        qualifiedStaffIds: [person.id],
+        minPassengers: 0,
+      },
+    ];
+    state.assignments = [
+      {
+        id: "original",
+        flightId: flight.id,
+        flightNo: flight.flightNo,
+        positionRuleId: "timeout-rule",
+        position: "G01",
+        staffId: person.id,
+        staffName: person.name,
+        startTime: "08:00",
+        endTime: "10:00",
+        workHours: 2,
+        fatiguePoints: 1,
+        remark: "",
+        manualRemark: "",
+        status: "assigned",
+      },
+    ];
+    state.history = [];
+    state.activeScheduleDate = "2026-12-07";
+    const coordinator = createTestApplicationCoordinator(
+      createTestAutoscheduleStore(state),
+      {
+        preferences: {
+          loadScheduleDate: () => "2026-12-07",
+          saveScheduleDate: () => undefined,
+          loadScheduleZoom: () => null,
+          saveScheduleZoom: () => undefined,
+        },
+        confirm: () => true,
+      }
+    );
+    const message =
+      '当天排班计算超过允许时间（最长5分钟），请重试\n模型生成耗时：20毫秒\n求解诊断：{"elapsedMs":149980}';
+    const calculate = vi.fn().mockRejectedValue(new Error(message));
+    setTestScheduleRunner(coordinator, { calculate, isRunning: () => false });
+    await coordinator.handle({ type: entry.open });
+    const dialog = coordinator.view().dialog;
+    if (!dialog || !("candidates" in dialog))
+      throw new Error("missing preparation dialog");
+    const original = structuredClone(coordinator.model());
+    await coordinator.handle({
+      type: entry.confirm,
+      selectedIds: dialog.candidates.map((candidate) => candidate.id),
+    });
+    expect(calculate).toHaveBeenCalledOnce();
+    expect(coordinator.view().toast?.details).toMatchObject({
+      code: "calculation-timeout",
+      date: entry.targetDate,
+      diagnosticMessages: [message],
+    });
+    expect(coordinator.model()).toEqual(original);
+  }
+);
+
 function visible(error: unknown): string {
   const result = presentScheduleFailure(error);
   return [
@@ -176,7 +281,9 @@ it("also explains errors from the direct main-thread generate path without chang
     calculate: vi
       .fn()
       .mockRejectedValue(
-        new Error("当天排班计算超过允许时间（最长5分钟），请重试")
+        new Error(
+          '当天排班计算超过允许时间（最长5分钟），请重试\n模型生成耗时：20毫秒\n求解诊断：{"elapsedMs":149980}'
+        )
       ),
     isRunning: () => false,
   });
@@ -186,4 +293,7 @@ it("also explains errors from the direct main-thread generate path without chang
     code: "calculation-timeout",
     date: "2026-10-14",
   });
+  expect(
+    coordinator.view().toast?.details?.diagnosticMessages?.join("\n")
+  ).toContain('求解诊断：{"elapsedMs":149980}');
 });

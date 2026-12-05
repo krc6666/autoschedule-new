@@ -112,7 +112,11 @@ describe("application toast", () => {
     expect(element.textContent).toContain("本次原因已更新");
     expect(element.textContent).not.toContain(reasons[0]);
   });
-  it.each(["ke166-distinct-staff-capacity", "program-error"])(
+  it.each([
+    "ke166-distinct-staff-capacity",
+    "program-error",
+    "calculation-timeout",
+  ])(
     "shows %s failure help collapsed and emits a diagnostic export command",
     async (code) => {
       const element = await mountElement<
@@ -128,7 +132,10 @@ describe("application toast", () => {
             reason: "柜台仍有其他人员可承担",
             facts: ["人员甲目前没有安排岗位"],
             steps: ["保留原班表，导出诊断记录交给开发人员检查。"],
-            diagnosticMessages: ["RuntimeError: unreachable"],
+            diagnosticMessages: [
+              "RuntimeError: unreachable",
+              '求解诊断：{"elapsedMs":150000,"stoppedAtObjective":{"id":"internal-target"}}',
+            ],
           },
         },
       });
@@ -141,6 +148,9 @@ describe("application toast", () => {
       details.open = true;
       expect(details.textContent).toContain("人员甲目前没有安排岗位");
       expect(element.textContent).not.toContain("RuntimeError");
+      expect(element.textContent).not.toMatch(
+        /求解诊断|elapsedMs|internal-target/
+      );
       const listener = vi.fn();
       element.addEventListener(UI_COMMAND_EVENT, listener);
       const button = Array.from(details.querySelectorAll("button")).find(

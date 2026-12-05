@@ -13,6 +13,7 @@ import type {
   SolverProblem,
   SolverResult,
 } from "../../domain/solver/solver-port";
+import { createSolverTimingDiagnostics } from "./solver-timing-diagnostics";
 
 interface LockedObjective {
   objective: LexicographicObjective;
@@ -497,6 +498,7 @@ export class HighsSolver implements SolverPort {
     options?: Parameters<SolverPort["solve"]>[1]
   ): Promise<SolverResult> {
     const deadline = Date.now() + problem.timeoutMs;
+    const timing = createSolverTimingDiagnostics(problem);
     const locks: LockedObjective[] = [];
     const objectiveValues = new Map<string, number>();
     const completedObjectiveIds: string[] = [];
@@ -517,6 +519,7 @@ export class HighsSolver implements SolverPort {
     };
 
     const highs = await NativeHiGHS.create();
+    timing.initialized();
     let modelPassed = false;
     let loadedLockCount = 0;
     let requiredSolutionReported = false;
@@ -549,7 +552,10 @@ export class HighsSolver implements SolverPort {
           termination: "timed-out",
           selectedVariableIds: new Set(),
           objectiveValues,
-          diagnostic: `求解目标 ${objective.id} 前已达到时间上限`,
+          diagnostic: timing.report(
+            `求解目标 ${objective.id} 前已达到时间上限`,
+            objectiveValues
+          ),
         };
       completeObjectiveValues(finalValues);
       return {
@@ -564,7 +570,7 @@ export class HighsSolver implements SolverPort {
       };
     };
     try {
-      for (const objective of problem.objectives) {
+      for (const [objectiveIndex, objective] of problem.objectives.entries()) {
         if (
           !requiredSolutionReported &&
           objective.optimality === "best-effort" &&
@@ -577,7 +583,11 @@ export class HighsSolver implements SolverPort {
             objectiveValues: new Map(objectiveValues),
           });
         }
-        if (!shouldSolveObjective(objective, objectiveValues)) continue;
+        timing.startObjective(objective, objectiveIndex);
+        if (!shouldSolveObjective(objective, objectiveValues)) {
+          timing.finishObjective("condition-skipped");
+          continue;
+        }
         const remainingMs = deadline - Date.now();
         if (remainingMs <= 0) {
           if (objective.optimality === "best-effort")
@@ -586,7 +596,10 @@ export class HighsSolver implements SolverPort {
             termination: "timed-out",
             selectedVariableIds: new Set(),
             objectiveValues,
-            diagnostic: `求解目标 ${objective.id} 前已达到时间上限`,
+            diagnostic: timing.report(
+              `求解目标 ${objective.id} 前已达到时间上限`,
+              objectiveValues
+            ),
           };
         }
 
@@ -622,6 +635,7 @@ export class HighsSolver implements SolverPort {
             objectiveValues.set(objective.id, currentValue);
             locks.push({ objective, value: currentValue });
             completedObjectiveIds.push(objective.id);
+            timing.finishObjective("bound-optimal");
             continue;
           }
         }
@@ -663,6 +677,7 @@ export class HighsSolver implements SolverPort {
         } finally {
           highs.clearLinearObjectives();
         }
+        timing.finishObjective(result.status);
         const termination = solverTermination(result.status);
         if (termination === "optimal") {
           if (result.solutionStatus !== "feasible")
@@ -730,7 +745,10 @@ export class HighsSolver implements SolverPort {
           termination,
           selectedVariableIds: new Set(),
           objectiveValues,
-          diagnostic: `求解目标 ${objective.id} 结束状态：${result.status}`,
+          diagnostic: timing.report(
+            `求解目标 ${objective.id} 结束状态：${result.status}`,
+            objectiveValues
+          ),
         };
       }
 

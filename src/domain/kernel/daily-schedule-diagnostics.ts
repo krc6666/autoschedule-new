@@ -5,7 +5,11 @@ import {
   isPreNoonFlight,
   type AssignmentTask,
 } from "../flights/schedule-tasks";
-import type { LinearConstraint } from "../solver/solver-port";
+import type { LinearConstraint, SolverResult } from "../solver/solver-port";
+import {
+  dailyScheduleFailureMessage,
+  type DailyScheduleFailureTiming,
+} from "../solver/solver-user-message";
 import type { DailyScheduleModel } from "./daily-schedule-model";
 import type { SchedulePreparation } from "./schedule-preparation";
 
@@ -13,6 +17,28 @@ export interface DailyScheduleFailureDiagnosticsOptions {
   state: ScheduleGenerationFacts;
   preparation: SchedulePreparation;
   model: DailyScheduleModel;
+}
+
+export function assertDailyScheduleSolverSucceeded(
+  result: SolverResult,
+  options: DailyScheduleFailureDiagnosticsOptions,
+  timing: DailyScheduleFailureTiming
+): void {
+  if (
+    result.termination === "optimal" ||
+    result.termination === "gap-limited-feasible" ||
+    result.termination === "time-limited-feasible"
+  )
+    return;
+  throw new Error(
+    dailyScheduleFailureMessage(
+      result.termination,
+      result.termination === "infeasible"
+        ? diagnoseDailyScheduleFailure(options)
+        : [],
+      { ...timing, diagnostic: result.diagnostic }
+    )
+  );
 }
 
 function taskLabel(task: AssignmentTask): string {

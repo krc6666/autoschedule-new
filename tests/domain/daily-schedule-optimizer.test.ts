@@ -165,6 +165,87 @@ async function captureProblem(
 }
 
 describe("daily schedule module interfaces", () => {
+  it("preserves solver timeout diagnostics and model timing in the actual failure presentation", async () => {
+    const state = modelState([
+      flight("test", "TEST100", "08:00", "10:00", ["A1"]),
+    ]);
+    const date = "2026-12-09";
+    const preparation = prepareSchedule(
+      state,
+      date,
+      evaluateAutomaticHardConstraints
+    );
+    const original = structuredClone(state);
+    const solver: SolverPort = {
+      solve: async () => ({
+        termination: "timed-out",
+        selectedVariableIds: new Set(),
+        objectiveValues: new Map(),
+        diagnostic:
+          '求解诊断：{"stoppedAtObjective":{"index":2,"id":"coverage"},"elapsedMs":149900}',
+      }),
+    };
+    const { presentScheduleFailure } =
+      await import("../../src/app/schedule-failure-presentation");
+    const error = await optimizeDailySchedule({
+      solver,
+      state,
+      date,
+      preparation,
+    }).then(
+      () => {
+        throw new Error("expected timeout");
+      },
+      (error) => error
+    );
+    const presented = presentScheduleFailure(error);
+    expect(presented.summary).toBe("计算时间太长，尚未完成排班");
+    expect(presented.details.code).toBe("calculation-timeout");
+    expect(presented.details.diagnosticMessages?.join("\n")).toContain(
+      "求解诊断："
+    );
+    expect(presented.details.diagnosticMessages?.join("\n")).toContain(
+      '"elapsedMs":149900'
+    );
+    expect(presented.details.diagnosticMessages?.join("\n")).toMatch(
+      /模型生成耗时：\d+毫秒/
+    );
+    expect(
+      JSON.stringify([
+        presented.summary,
+        presented.details.reason,
+        presented.details.facts,
+        presented.details.steps,
+      ])
+    ).not.toContain('"stoppedAtObjective"');
+    expect(state).toEqual(original);
+  });
+
+  it("identifies model construction timeout without claiming the solver ran", async () => {
+    const state = modelState([
+      flight("test", "TEST100", "08:00", "10:00", ["A1"]),
+    ]);
+    const date = "2026-12-09";
+    const preparation = prepareSchedule(
+      state,
+      date,
+      evaluateAutomaticHardConstraints
+    );
+    const solve = vi.fn();
+    const now = vi
+      .spyOn(Date, "now")
+      .mockReturnValueOnce(1_000)
+      .mockReturnValue(151_001);
+    try {
+      await expect(
+        optimizeDailySchedule({ solver: { solve }, state, date, preparation })
+      ).rejects.toThrow("停止阶段：生成计算模型；求解器尚未启动");
+      expect(solve).not.toHaveBeenCalled();
+    } finally {
+      now.mockRestore();
+    }
+  });
+
   it("prefers allowed-period half-rest work without requiring impossible participation", async () => {
     const state = modelState([
       flight("morning", "AM100", "08:00", "10:00", ["A1"]),

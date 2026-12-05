@@ -1,0 +1,35 @@
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/** --maxWorkers=1
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/architecture/daily-schedule-module-seams.test.ts (1 test | 1 failed) 7ms
+     × 把模型建立、求解编排和结果转换放在三个明确模块中 5ms
+npm.cmd :
+所在位置 行:2 字符: 62
++ ... st.test.ts; npm.cmd test -- --maxWorkers=1 > .tmp/timeout-diagnostics ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/architecture/daily-schedule-module-seams.test.ts > 每日整体模型职责边界 > 把模型建立、求解编排和结果转换放在三个明确模块中
+AssertionError: expected 118 to be less than or equal to 105
+ ❯ tests/architecture/daily-schedule-module-seams.test.ts:24:45
+     22|     expect(optimizer).not.toContain("function attachDecisionTraces");
+     23|     expect(optimizer).not.toContain("function decodeAssignments");
+     24|     expect(optimizer.split(/\r?\n/).length).toBeLessThanOrEqual(105);
+       |                                             ^
+     25|   });
+     26| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 278 passed (279)
+      Tests  1 failed | 2585 passed (2586)
+   Start at  19:13:48
+   Duration  388.96s (transform 9.83s, setup 0ms, import 63.75s, tests 247.75s, environment 21.08s)

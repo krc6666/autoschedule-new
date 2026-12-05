@@ -1,0 +1,19 @@
+{
+  "artifact": {
+    "date": "2026-12-09",
+    "modelMs": 20,
+    "trace": {
+      "elapsedMs": 149980,
+      "stoppedAtObjective": {
+        "index": 2,
+        "id": "coverage"
+      }
+    }
+  },
+  "source": "Synthetic controlled timeout; app presentation and original TXT exporter. Native timing and actual kernel/worker host boundary separately exercised by focused tests. No remote device or browser reproduction.",
+  "limitations": [
+    "No deployment or commit",
+    "No new diagnostic from owner's desktop",
+    "No claim of speed improvement or hardware root cause"
+  ]
+}

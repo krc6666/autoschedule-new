@@ -1,0 +1,148 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/daily-schedule-optimizer.test.ts (65 tests | 2 failed) 6808ms
+     × preserves solver timeout diagnostics and model timing in the actual failure presentation 41ms
+     × identifies model construction timeout without claiming the solver ran 9ms
+ ❯ tests/infrastructure/highs-solver-timeout-diagnostics.test.ts (4 tests | 4 failed) 18ms
+   × records the exact required timeout target and per-objective elapsed time without model contents 13ms
+   × reports a target not started after the shared deadline is exhausted 1ms
+   × distinguishes conditional skips and bound-proven completion from actual solves 1ms
+   × isolates timing across repeated runs on the same adapter 1ms
+ ❯ tests/app/schedule-failure-export.test.ts (2 tests | 1 failed) 42ms
+   × exports multiline solver timing from the presentation while preserving the old schedule 11ms
+npm.cmd :
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/infrastructure/highs-solver-timeout- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/app/schedule-failure-export.test.ts > exports multiline solver timing from the presentation while preservi
+ng the old schedule
+TypeError: Cannot read properties of undefined (reading 'preferences')
+ ❯ new ApplicationCoordinator src/app/application-coordinator.ts:177:32
+    175|     dependencies: ApplicationCoordinatorDependencies
+    176|   ) {
+    177|     this.preferences = options.preferences;
+       |                                ^
+    178|     this.preflightDrafts = this.preferences.loadPreflightDrafts?.() ??…
+    179|     this.currentView = initialView(
+ ❯ Module.createTestApplicationCoordinator tests/helpers/application.ts:104:23
+ ❯ tests/app/schedule-failure-export.test.ts:17:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/domain/daily-schedule-optimizer.test.ts > daily schedule module interfaces > preserves solver timeout diag
+nostics and model timing in the actual failure presentation
+AssertionError: expected '当天排班计算超过允许时间（最长5分钟），请重试' to contain '求解诊断：'
+
+Expected: "求解诊断："
+Received: "当天排班计算超过允许时间（最长5分钟），请重试"
+
+ ❯ tests/domain/daily-schedule-optimizer.test.ts:182:62
+    180|     expect(presented.summary).toBe("计算时间太长，尚未完成排班");
+    181|     expect(presented.details.code).toBe("calculation-timeout");
+    182|     expect(presented.details.diagnosticMessages?.join("\n")).toContain…
+       |                                                              ^
+    183|     expect(presented.details.diagnosticMessages?.join("\n")).toContain…
+    184|     expect(presented.details.diagnosticMessages?.join("\n")).toMatch(/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/domain/daily-schedule-optimizer.test.ts > daily schedule module interfaces > identifies model construction
+ timeout without claiming the solver ran
+AssertionError: expected [Function] to throw error including '停止阶段：生成计算模型；求解器尚未启动' but got '当天整体排班计算超过允许时间（最长5分钟），请重试'
+
+Expected: "停止阶段：生成计算模型；求解器尚未启动"
+Received: "当天整体排班计算超过允许时间（最长5分钟），请重试"
+
+ ❯ tests/domain/daily-schedule-optimizer.test.ts:196:90
+    194|     const now = vi.spyOn(Date, "now").mockReturnValueOnce(1_000).mockR…
+    195|     try {
+    196|       await expect(optimizeDailySchedule({ solver: { solve }, state, d…
+       |                                                                                          ^
+    197|       expect(solve).not.toHaveBeenCalled();
+    198|     } finally { now.mockRestore(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/infrastructure/highs-solver-timeout-diagnostics.test.ts > records the exact required timeout target and pe
+r-objective elapsed time without model contents
+AssertionError: expected '求解目标 fairness 结束状态：timelimit' to contain '求解诊断：'
+
+Expected: "求解诊断："
+Received: "求解目标 fairness 结束状态：timelimit"
+
+ ❯ trace tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:58:22
+     56|
+     57| function trace(diagnostic: string | undefined) {
+     58|   expect(diagnostic).toContain("求解诊断：");
+       |                      ^
+     59|   return JSON.parse(diagnostic!.split("求解诊断：")[1]!) as {
+     60|     budgetMs: number; elapsedMs: number; initializationMs: number;
+ ❯ tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:73:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/infrastructure/highs-solver-timeout-diagnostics.test.ts > reports a target not started after the shared de
+adline is exhausted
+AssertionError: expected '求解目标 fairness 前已达到时间上限' to contain '求解诊断：'
+
+Expected: "求解诊断："
+Received: "求解目标 fairness 前已达到时间上限"
+
+ ❯ trace tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:58:22
+     56|
+     57| function trace(diagnostic: string | undefined) {
+     58|   expect(diagnostic).toContain("求解诊断：");
+       |                      ^
+     59|   return JSON.parse(diagnostic!.split("求解诊断：")[1]!) as {
+     60|     budgetMs: number; elapsedMs: number; initializationMs: number;
+ ❯ tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:92:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/infrastructure/highs-solver-timeout-diagnostics.test.ts > distinguishes conditional skips and bound-proven
+ completion from actual solves
+AssertionError: expected '求解目标 fairness 结束状态：timelimit' to contain '求解诊断：'
+
+Expected: "求解诊断："
+Received: "求解目标 fairness 结束状态：timelimit"
+
+ ❯ trace tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:58:22
+     56|
+     57| function trace(diagnostic: string | undefined) {
+     58|   expect(diagnostic).toContain("求解诊断：");
+       |                      ^
+     59|   return JSON.parse(diagnostic!.split("求解诊断：")[1]!) as {
+     60|     budgetMs: number; elapsedMs: number; initializationMs: number;
+ ❯ tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:111:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/infrastructure/highs-solver-timeout-diagnostics.test.ts > isolates timing across repeated runs on the same
+ adapter
+AssertionError: expected '求解目标 coverage 结束状态：timelimit' to contain '求解诊断：'
+
+Expected: "求解诊断："
+Received: "求解目标 coverage 结束状态：timelimit"
+
+ ❯ trace tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:58:22
+     56|
+     57| function trace(diagnostic: string | undefined) {
+     58|   expect(diagnostic).toContain("求解诊断：");
+       |                      ^
+     59|   return JSON.parse(diagnostic!.split("求解诊断：")[1]!) as {
+     60|     budgetMs: number; elapsedMs: number; initializationMs: number;
+ ❯ tests/infrastructure/highs-solver-timeout-diagnostics.test.ts:129:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  3 failed | 1 passed (4)
+      Tests  7 failed | 67 passed (74)
+   Start at  19:06:47
+   Duration  12.22s (transform 3.35s, setup 0ms, import 3.88s, tests 7.05s, environment 403ms)

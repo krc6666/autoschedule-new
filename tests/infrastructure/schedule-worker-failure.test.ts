@@ -13,6 +13,31 @@ afterEach(() => {
   vi.resetModules();
 });
 
+it("preserves multiline timeout diagnostics through the actual worker boundary", async () => {
+  const message =
+    '当天排班计算超过允许时间（最长5分钟），请重试\n模型生成耗时：20毫秒\n求解诊断：{"elapsedMs":149980,"stoppedAtObjective":{"index":2,"id":"coverage"}}';
+  calculate.mockRejectedValueOnce(new Error(message));
+  const worker = {
+    onmessage: null as
+      ((event: MessageEvent<ScheduleWorkerRequest>) => Promise<void>) | null,
+    postMessage: vi.fn(),
+  };
+  vi.stubGlobal("self", worker);
+  await import("../../src/schedule.worker");
+  await worker.onmessage!(
+    new MessageEvent("message", {
+      data: {
+        state: createDefaultState(),
+        date: "2026-12-09",
+        preferences: { halfRestStaffIds: [] },
+      },
+    })
+  );
+  expect(
+    JSON.parse(JSON.stringify(worker.postMessage.mock.calls[0]![0]))
+  ).toEqual({ type: "error", message });
+});
+
 it.each([true, false])(
   "serializes guard evidence with details=%s from the actual worker error boundary",
   async (withDetails) => {

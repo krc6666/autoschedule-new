@@ -41,6 +41,16 @@ function createRun(halfRestStaffIds: string[] = []) {
 }
 
 describe("background schedule runner", () => {
+  it("preserves multiline timeout diagnostics when rejecting a worker error", async () => {
+    const { run, worker } = createRun();
+    const message =
+      '当天排班计算超过允许时间（最长5分钟），请重试\n模型生成耗时：20毫秒\n求解诊断：{"elapsedMs":149980}';
+    worker.emit({ type: "error", message });
+    await expect(run.result).rejects.toThrow(`Worker 运行失败：${message}`);
+    expect(run.hasLatestSafeResult()).toBe(false);
+    expect(worker.terminate).toHaveBeenCalledOnce();
+  });
+
   it("ends at ten minutes without extending the deadline for progress", async () => {
     vi.useFakeTimers();
     const { run, worker } = createRun();
