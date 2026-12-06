@@ -87,12 +87,13 @@ export class CloudWorkspace {
       persistence: {
         load: () => initial,
         save: (model) => {
-          this.writeCache(model);
-          return {
+          const finish = () => ({
             state: model,
             sizeBytes: new Blob([JSON.stringify(model)]).size,
             nearCapacity: false,
-          };
+          });
+          const result = this.writeCache(model);
+          return result instanceof Promise ? result.then(finish) : finish();
         },
         clear: () => {
           /* Reset affects editor only; explicit cloud save is still required. */
@@ -121,19 +122,22 @@ export class CloudWorkspace {
     );
   }
 
-  private writeCache(model: AppState): void {
+  private writeCache(model: AppState): void | Promise<void> {
     if (this.conflict)
       throw new CloudError("conflict", "本机旧恢复副本尚未处理，未覆盖它。");
-    this.cache.write({
+    const result = this.cache.write({
       baseVersion: this.version,
       unsaved: workspaceFingerprint(model) !== this.baseline,
       model,
     });
-    this.cacheWarning = "";
+    const finish = () => {
+      this.cacheWarning = "";
+    };
+    return result instanceof Promise ? result.then(finish) : finish();
   }
 
-  stash(): void {
-    this.writeCache(this.store.getState().model);
+  stash(): void | Promise<void> {
+    return this.writeCache(this.store.getState().model);
   }
 
   recoveryJson(): string {
@@ -145,31 +149,33 @@ export class CloudWorkspace {
     );
   }
 
-  discardRecovery(): void {
+  async discardRecovery(): Promise<void> {
     // Called only after explicit user confirmation; remote model stays untouched.
-    this.cache.remove();
+    await this.cache.remove();
     this.conflict = false;
     this.recovery = null;
     this.cacheWarning = "";
     this.onChange();
   }
 
-  importLocal(model: AppState): void {
+  async importLocal(model: AppState): Promise<void> {
     if (this.version !== 0 || this.pending || this.conflict)
       throw new CloudError("invalid", "只有空云端工作区可以接收首次本机迁移。");
-    this.store.getState().replaceModel(model);
-    this.stash();
+    await this.run(async () => {
+      await this.store.getState().replaceModelAndPersist(model);
+    });
   }
 
-  restoreRecovery(model: AppState): void {
+  async restoreRecovery(model: AppState): Promise<void> {
     if (this.pending || this.conflict)
       throw new CloudError(
         "conflict",
         "请先处理本机旧副本或等待当前操作完成。"
       );
     // The current remote version stays authoritative; old file versions never replace it.
-    this.store.getState().replaceModel(model);
-    this.stash();
+    await this.run(async () => {
+      await this.store.getState().replaceModelAndPersist(model);
+    });
   }
 
   private async run<T>(operation: () => Promise<T>): Promise<T> {
@@ -189,7 +195,7 @@ export class CloudWorkspace {
     return this.run(async () => {
       const snapshot = structuredClone(this.store.getState().model);
       try {
-        this.stash();
+        await this.stash();
       } catch {
         this.cacheWarning = "本机恢复副本保存失败，请下载副本备份。";
       }
@@ -201,7 +207,7 @@ export class CloudWorkspace {
       this.version = nextVersion;
       this.baseline = workspaceFingerprint(snapshot);
       try {
-        this.stash();
+        await this.stash();
       } catch {
         this.cacheWarning = "云端已保存，但本机恢复副本未更新，请下载备份。";
       }
@@ -244,7 +250,7 @@ export class CloudWorkspace {
       this.baseline = workspaceFingerprint(restored.model);
       this.store.getState().replaceModel(restored.model);
       try {
-        this.stash();
+        await this.stash();
       } catch {
         this.cacheWarning = "云端已恢复，但本机恢复副本未更新，请下载备份。";
       }

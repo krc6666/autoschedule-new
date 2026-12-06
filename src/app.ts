@@ -64,6 +64,7 @@ export function mountAutoscheduleApp(
     window,
     () =>
       coordinator.hasUnsavedRules() ||
+      coordinator.isPersisting() ||
       (options.shouldWarnOnExit?.() ?? store.getState().hasUnexportedChanges())
   );
   element.cloud = options.cloud ?? false;

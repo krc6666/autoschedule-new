@@ -1,0 +1,17 @@
+Sanitized actual failure output: model diffs and personnel fields omitted; private original retained locally.
+
+Command: npm.cmd test -- --maxWorkers=1
+Started: 2026-12-05T07:51:28.990Z
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/** --maxWorkers=1
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+ ❯ tests/app/async-persistence.test.ts (6 tests | 1 failed) 151ms
+     × preserves later business warnings when async persistence succeeds 95ms
+ Test Files  1 failed | 277 passed (278)
+      Tests  1 failed | 2570 passed (2571)
+   Start at  15:51:30
+   Duration  397.09s (transform 10.00s, setup 0ms, import 65.80s, tests 252.26s, environment 21.29s)
+ FAIL  tests/app/async-persistence.test.ts > async persistence adoption > preserves later business warnings when async persistence succeeds
+AssertionError: expected { id: 2, message: '保存成功', …(1) } to match object { message: '岗位仍待补位，请核对', …(1) }
+ ❯ tests/app/async-persistence.test.ts:36:30
+Exit code: 1

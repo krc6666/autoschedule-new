@@ -401,7 +401,7 @@ describe("cloud modification audit through actual workspace RPC", () => {
           type: "application/json",
         })
       );
-      workspace.restoreRecovery(restored);
+      await workspace.restoreRecovery(restored);
       await workspace.save();
       expect((await list()).entries.map((entry) => entry.id)).toEqual([
         expect.any(String),

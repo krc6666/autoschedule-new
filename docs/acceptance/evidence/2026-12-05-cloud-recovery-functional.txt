@@ -1,0 +1,18 @@
+Command: npm.cmd test -- --maxWorkers=1
+Started: 2026-12-05T07:59:11.002Z
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/** --maxWorkers=1
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  278 passed (278)
+      Tests  2571 passed (2571)
+   Start at  15:59:12
+   Duration  382.53s (transform 9.68s, setup 0ms, import 63.54s, tests 242.55s, environment 20.61s)
+
+
+
+Exit code: 0

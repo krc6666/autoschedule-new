@@ -14,6 +14,7 @@ import { createDefaultState } from "../../src/defaults";
 import { cloudFixture, MemoryCloudStorage } from "../helpers/cloud";
 import { createBrowserCloudPersistence } from "../../src/infrastructure/cloud-recovery-store";
 import { settleLit } from "./lit-test-helpers";
+import type { StateSaveResult } from "../../src/infrastructure/storage";
 
 let dispose: (() => void) | undefined;
 afterEach(() => {
@@ -51,6 +52,57 @@ async function mountLocal(model: AppState = createDefaultState()) {
 }
 
 describe("rules editing through the mounted entry", () => {
+  it("keeps the B draft and exit warning until async saving succeeds, including retry after rejection", async () => {
+    let finish!: () => void;
+    let fail!: (error: unknown) => void;
+    const initial = createDefaultState();
+    const store = createTestAutoscheduleStore(initial, {
+      load: () => initial,
+      clear() {},
+      save: (state) =>
+        new Promise<StateSaveResult>((resolve, reject) => {
+          finish = () => resolve({ state, sizeBytes: 1, nearCapacity: false });
+          fail = reject;
+        }),
+    });
+    store.getState().switchGroup("B");
+    const original = structuredClone(store.getState().model);
+    const root = document.createElement("div");
+    document.body.append(root);
+    const mounted = mountAutoscheduleApp(root, {
+      store,
+      shouldWarnOnExit: () => false,
+    });
+    dispose = mounted.dispose;
+    await settleLit();
+    const element =
+      root.querySelector<AutoscheduleAppElement>("autoschedule-app")!;
+    await element.commandHandler.handle({
+      type: "navigate",
+      section: "policy",
+    });
+    await element.commandHandler.handle({
+      type: "edit-policy-input",
+      input: { maxDailyHours: 15 },
+    });
+    const saving = element.commandHandler.handle({ type: "save-policy" });
+    expect(store.getState().model).toEqual(original);
+    expect(mounted.canTransferWorkspace()).toBe(false);
+    expect(warnsOnClose()).toBe(true);
+    fail(new Error("aborted"));
+    await saving;
+    await settleLit();
+    expect(mounted.hasUnsavedRules()).toBe(true);
+    expect(root.textContent).toContain("草稿均保留");
+    const retry = element.commandHandler.handle({ type: "save-policy" });
+    finish();
+    await retry;
+    await settleLit();
+    expect(store.getState().model.groups.B.settings.maxDailyHours).toBe(15);
+    expect(store.getState().model.groups.A).toEqual(original.groups.A);
+    expect(mounted.hasUnsavedRules()).toBe(false);
+    expect(warnsOnClose()).toBe(false);
+  });
   it("keeps one draft across priority and general subpages for save and discard", async () => {
     vi.stubGlobal(
       "confirm",

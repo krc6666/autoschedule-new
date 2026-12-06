@@ -9,6 +9,7 @@ import {
   restorePersistedState,
 } from "./state-restoration";
 import { restoreCloudModel } from "./supabase-backend";
+import { indexedDbRecovery } from "./indexeddb-recovery";
 
 export interface RecoveryCopy {
   baseVersion: number;
@@ -17,10 +18,26 @@ export interface RecoveryCopy {
 }
 
 export interface CloudRecoveryStore {
+  initialize?(): Promise<void>;
   read(): RecoveryCopy | null;
-  write(copy: RecoveryCopy): void;
+  write(copy: RecoveryCopy): void | Promise<void>;
   raw(): string | null;
-  remove(): void;
+  remove(): void | Promise<void>;
+}
+
+function parseRecovery(raw: string): RecoveryCopy {
+  const value = JSON.parse(raw);
+  if (
+    !Number.isSafeInteger(value.baseVersion) ||
+    value.baseVersion < 0 ||
+    typeof value.unsaved !== "boolean"
+  )
+    throw new Error("恢复副本版本无效");
+  return {
+    baseVersion: value.baseVersion,
+    unsaved: value.unsaved,
+    model: restoreCloudModel(value.model),
+  };
 }
 
 export interface BrowserCloudPersistence {
@@ -62,38 +79,39 @@ export async function readCloudRecoveryFile(
 export function createBrowserCloudPersistence(
   scope: string,
   userId: string,
-  storage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = localStorage
+  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">,
+  database: IDBFactory | undefined = storage ? undefined : globalThis.indexedDB
 ): BrowserCloudPersistence {
+  const target = storage ?? localStorage;
   const prefix = `autoschedule.cloud.v1:${scope}:${userId}`;
   const key = `${prefix}:recovery`;
+  // Explicit storage injection supplies the synchronous adapter used by local tests.
+  // Production always uses IndexedDB and never falls back after a database failure.
+  const durable =
+    database || !storage
+      ? indexedDbRecovery(key, target, database, parseRecovery)
+      : null;
   return {
     recovery: {
+      ...(durable ? { initialize: durable.initialize } : {}),
       read() {
-        const raw = storage.getItem(key);
+        const raw = durable ? durable.raw() : target.getItem(key);
         if (!raw) return null;
-        const value = JSON.parse(raw);
-        if (
-          !Number.isSafeInteger(value.baseVersion) ||
-          value.baseVersion < 0 ||
-          typeof value.unsaved !== "boolean"
-        )
-          throw new Error("恢复副本版本无效");
-        return {
-          baseVersion: value.baseVersion,
-          unsaved: value.unsaved,
-          model: restoreCloudModel(value.model),
-        };
+        return parseRecovery(raw);
       },
-      write: (copy) => storage.setItem(key, JSON.stringify(copy)),
-      raw: () => storage.getItem(key),
-      remove: () => storage.removeItem(key),
+      write: (copy) =>
+        durable
+          ? durable.write(JSON.stringify(copy))
+          : target.setItem(key, JSON.stringify(copy)),
+      raw: () => (durable ? durable.raw() : target.getItem(key)),
+      remove: () => (durable ? durable.write(null) : target.removeItem(key)),
     },
     preferences: createBrowserPreferences({
-      getItem: (name) => storage.getItem(`${prefix}:${name}`),
-      setItem: (name, value) => storage.setItem(`${prefix}:${name}`, value),
+      getItem: (name) => target.getItem(`${prefix}:${name}`),
+      setItem: (name, value) => target.setItem(`${prefix}:${name}`, value),
     }),
     loadLocalModel() {
-      const raw = storage.getItem(STORAGE_KEY);
+      const raw = target.getItem(STORAGE_KEY);
       if (!raw) return null;
       clearLastRestorationReport();
       const model = restorePersistedState(

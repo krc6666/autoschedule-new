@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { AccountAccess } from "../../src/app/account-access";
 import { CloudWorkspace } from "../../src/app/cloud-workspace";
 import { createBrowserCloudPersistence } from "../../src/infrastructure/cloud-recovery-store";
 import {
@@ -9,6 +10,80 @@ import {
 } from "../helpers/cloud";
 
 describe("cloud workspace lifecycle", () => {
+  it("validates restored permissions before any recovery write", async () => {
+    const { backend } = cloudFixture();
+    const access: AccountAccess = {
+      id: "operator",
+      name: "synthetic",
+      status: "approved",
+      groupId: "B",
+      requestedGroup: "B",
+      canWrite: true,
+      admin: false,
+    };
+    const cache = persistence().recovery;
+    const write = vi.spyOn(cache, "write");
+    const workspace = new CloudWorkspace(
+      backend,
+      await backend.load(),
+      cache,
+      "test",
+      access
+    );
+    const original = structuredClone(workspace.store.getState().model);
+    const forbidden = structuredClone(original);
+    forbidden.groups.A.staff.push({ ...original.staff[0]!, id: "forbidden" });
+    await expect(workspace.restoreRecovery(forbidden)).rejects.toThrow();
+    expect(write).not.toHaveBeenCalled();
+    expect(workspace.store.getState().model).toEqual(original);
+    workspace.dispose();
+  });
+
+  it("normalizes the active group before caching restored data and retains the old model after failure", async () => {
+    const { backend } = cloudFixture();
+    const cache = persistence().recovery;
+    const write = vi.spyOn(cache, "write");
+    const workspace = new CloudWorkspace(backend, await backend.load(), cache);
+    const original = structuredClone(workspace.store.getState().model);
+    const replacement = structuredClone(original);
+    replacement.settings.maxDailyHours = 15;
+    replacement.groups.A.settings = { ...original.settings };
+    let complete!: () => void;
+    write.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          complete = resolve;
+        })
+    );
+    const restoring = workspace.restoreRecovery(replacement);
+    expect(workspace.busy).toBe(true);
+    expect(workspace.store.getState().model).toEqual(original);
+    const saved = write.mock.calls[0]![0];
+    expect(saved.model.groups.A.settings.maxDailyHours).toBe(15);
+    complete();
+    await restoring;
+    expect(workspace.store.getState().model).toEqual(saved.model);
+    const beforeFailure = structuredClone(workspace.store.getState().model);
+    write.mockRejectedValueOnce(new Error("aborted"));
+    await expect(workspace.restoreRecovery(original)).rejects.toThrow(
+      "aborted"
+    );
+    expect(workspace.store.getState().model).toEqual(beforeFailure);
+    workspace.dispose();
+  });
+
+  it("distinguishes cloud success from rejected async recovery writes", async () => {
+    const { backend } = cloudFixture();
+    const cache = persistence().recovery;
+    vi.spyOn(cache, "write").mockRejectedValue(new Error("quota"));
+    const workspace = new CloudWorkspace(backend, await backend.load(), cache);
+    workspace.store.getState().configuration.addStaff();
+    await workspace.save();
+    expect(workspace.cloudVersion).toBe(2);
+    expect(workspace.hasUnsavedChanges).toBe(false);
+    expect(workspace.cacheWarning).toContain("云端已保存");
+    workspace.dispose();
+  });
   const persistence = (
     storage = new MemoryCloudStorage(),
     user = "admin",
@@ -80,7 +155,7 @@ describe("cloud workspace lifecycle", () => {
     await expect(reload.save()).rejects.toThrow();
     expect(reload.recoveryJson()).toBe(raw);
     expect(persistence(storage).recovery.raw()).toBe(raw);
-    reload.discardRecovery();
+    await reload.discardRecovery();
     expect(reload.recoveryConflict).toBe(false);
     expect(reload.store.getState().model.staff.length).toBe(
       first.store.getState().model.staff.length
@@ -168,7 +243,7 @@ describe("cloud workspace lifecycle", () => {
     );
   });
 
-  it("requires explicit first migration and never replaces an existing remote workspace", () => {
+  it("requires explicit first migration and never replaces an existing remote workspace", async () => {
     const { backend } = cloudFixture();
     const empty = new CloudWorkspace(
       backend,
@@ -178,7 +253,7 @@ describe("cloud workspace lifecycle", () => {
     expect(backend.save).not.toHaveBeenCalled();
     const local = cloudModel();
     local.staff[0]!.name = "migration example";
-    empty.importLocal(local);
+    await empty.importLocal(local);
     expect(empty.store.getState().model.staff[0]!.name).toBe(
       "migration example"
     );
@@ -188,7 +263,7 @@ describe("cloud workspace lifecycle", () => {
       { version: 1, model: cloudModel() },
       persistence().recovery
     );
-    expect(() => existing.importLocal(local)).toThrow("空云端");
+    await expect(existing.importLocal(local)).rejects.toThrow("空云端");
     empty.dispose();
     existing.dispose();
   });
@@ -263,7 +338,7 @@ describe("cloud workspace lifecycle", () => {
     expect(workspace.hasUnsavedChanges).toBe(false);
     const copy = cloudModel();
     copy.staff[0]!.name = "恢复示例";
-    workspace.restoreRecovery(copy);
+    await workspace.restoreRecovery(copy);
     expect(workspace.cloudVersion).toBe(1);
     expect(workspace.hasUnsavedChanges).toBe(true);
     expect(workspace.store.getState().model.staff[0]!.name).toBe("恢复示例");

@@ -31,6 +31,7 @@ import { isStorageQuotaExceeded } from "../infrastructure/storage";
 import { halfRestSelectionForDate } from "../domain/records/half-rest-selections";
 import { PolicyEditingSession } from "./policy-editing-session";
 import { FlightIdentityEditingSession } from "./flight-identity-editing-session";
+import type { StateSaveResult } from "../infrastructure/storage";
 import {
   capturePreflightDraft,
   isPreflightDialog,
@@ -154,9 +155,19 @@ export class ApplicationCoordinator implements ApplicationContext {
   private currentView: ApplicationViewState;
   private readonly controllers: UiCommandController[];
   private toastId = 0;
+  private persistenceWaitToastId = -1;
   private progressHideTimer: ReturnType<typeof setTimeout> | undefined;
   private scheduleCommandPending = false;
   private preflightDrafts: PreflightDraft[];
+  private pendingPersistence = new Set<Promise<unknown>>();
+
+  private trackPersistence<T>(result: Promise<T>): Promise<T> {
+    this.pendingPersistence.add(result);
+    void result
+      .finally(() => this.pendingPersistence.delete(result))
+      .catch(() => {});
+    return result;
+  }
 
   constructor(
     readonly store: AutoscheduleStore,
@@ -247,10 +258,15 @@ export class ApplicationCoordinator implements ApplicationContext {
 
   canTransferWorkspace(): boolean {
     return (
+      this.pendingPersistence.size === 0 &&
       !this.scheduleCommandPending &&
       !this.scheduleRunner.isRunning() &&
       !this.currentView.historyEditDate
     );
+  }
+
+  isPersisting(): boolean {
+    return this.pendingPersistence.size > 0;
   }
 
   hasUnsavedRules(): boolean {
@@ -321,8 +337,8 @@ export class ApplicationCoordinator implements ApplicationContext {
       if (message) this.toast(message);
       return;
     }
-    try {
-      const result = this.store.getState().persist();
+    const feedbackAtStart = this.toastId;
+    const success = (result: StateSaveResult) => {
       if (result.nearCapacity) {
         this.toast(
           `${message ? `${message}。` : ""}本地数据已接近浏览器存储上限，请尽快导出配置和历史排班备份。系统不会自动删除历史记录。`,
@@ -331,13 +347,32 @@ export class ApplicationCoordinator implements ApplicationContext {
         return;
       }
       if (message) this.toast(message);
-    } catch (error) {
+    };
+    const failure = (error: unknown) => {
       this.toast(
         isStorageQuotaExceeded(error)
-          ? "本次修改暂时只保留在当前页面中，未保存到浏览器：存储空间不足。请尽快导出配置和历史排班备份，再清理不再需要的历史记录。"
+          ? "本次修改只保留在当前页面，本机存储空间不足，尚未保存。请保留页面并下载备份，不要直接清理网站数据。"
           : "本次修改暂时只保留在当前页面中，未能保存到浏览器。请尽快导出配置和历史排班备份后重试。",
         "danger"
       );
+    };
+    try {
+      const result = this.store.getState().persist();
+      if (result instanceof Promise) {
+        void this.trackPersistence(
+          result.then((saved) => {
+            // Controllers can report vacancies/import warnings after commit starts.
+            // A later disk receipt must not hide that more recent feedback.
+            if (
+              this.toastId === feedbackAtStart ||
+              this.toastId === this.persistenceWaitToastId
+            )
+              success(saved);
+          }, failure)
+        );
+      } else success(result);
+    } catch (error) {
+      failure(error);
     }
   }
 
@@ -353,6 +388,11 @@ export class ApplicationCoordinator implements ApplicationContext {
   }
 
   async handle(command: UiCommand): Promise<void> {
+    if (this.pendingPersistence.size && command.type !== "dismiss-toast") {
+      this.toast("本机副本正在保存，请等待完成后继续操作。", "warning");
+      this.persistenceWaitToastId = this.toastId;
+      return;
+    }
     if (command.type.startsWith("export-")) {
       try {
         await this.options.authorizeRead?.();
@@ -422,7 +462,8 @@ export class ApplicationCoordinator implements ApplicationContext {
     const reservesSchedule = mayRunSchedule(command);
     if (reservesSchedule) this.scheduleCommandPending = true;
     try {
-      if (this.handleViewCommand(command)) return;
+      const handled = this.handleViewCommand(command);
+      if (handled instanceof Promise ? await handled : handled) return;
       for (const controller of this.controllers) {
         if (await controller.handle(command)) return;
       }
@@ -434,11 +475,12 @@ export class ApplicationCoordinator implements ApplicationContext {
       }
       throw error;
     } finally {
+      await Promise.allSettled([...this.pendingPersistence]);
       if (reservesSchedule) this.scheduleCommandPending = false;
     }
   }
 
-  private handleViewCommand(command: UiCommand): boolean {
+  private handleViewCommand(command: UiCommand): boolean | Promise<boolean> {
     switch (command.type) {
       case "edit-flight-identities":
         this.flightIdentityEditing.edit(this.model(), command.identities);
@@ -449,43 +491,55 @@ export class ApplicationCoordinator implements ApplicationContext {
         this.updateView({});
         return true;
       case "save-flight-identities":
-        try {
-          const result = this.store
-            .getState()
-            .saveFlightIdentities(command.identities, command.fingerprint);
-          this.flightIdentityEditing.discard();
-          this.toast(
-            result.nearCapacity
-              ? "航班档案已保存，但浏览器存储接近上限，请及时备份。"
-              : "航班档案已保存，两组规则自动共用；已有班表请重新排班。云端版请再点击顶部“保存到云端”。",
-            result.nearCapacity ? "warning" : "success"
-          );
-        } catch (error) {
-          this.toast(
-            `航班档案未保存，原数据和草稿均保留：${error instanceof Error ? error.message : "请重试"}`,
-            "danger"
-          );
-        }
-        return true;
+        return (async () => {
+          try {
+            const saving = this.store
+              .getState()
+              .saveFlightIdentities(command.identities, command.fingerprint);
+            const result =
+              saving instanceof Promise
+                ? await this.trackPersistence(saving)
+                : saving;
+            this.flightIdentityEditing.discard();
+            this.toast(
+              result.nearCapacity
+                ? "航班档案已保存，但浏览器存储接近上限，请及时备份。"
+                : "航班档案已保存，两组规则自动共用；已有班表请重新排班。云端版请再点击顶部“保存到云端”。",
+              result.nearCapacity ? "warning" : "success"
+            );
+          } catch (error) {
+            this.toast(
+              `航班档案未保存，原数据和草稿均保留：${error instanceof Error ? error.message : "请重试"}`,
+              "danger"
+            );
+          }
+          return true;
+        })();
       case "save-policy":
         if (!this.policyEditing.view(this.model()).dirty) return true;
-        try {
-          const settings = this.policyEditing.prepareSave(this.model());
-          const result = this.store.getState().savePolicySettings(settings);
-          this.policyEditing.discard();
-          this.toast(
-            result.nearCapacity
-              ? "规则已保存，但浏览器存储接近上限，请及时备份。"
-              : "全部规则已保存；当前班表需重新排班后执行。云端版请再点击顶部“保存到云端”。",
-            result.nearCapacity ? "warning" : "success"
-          );
-        } catch (error) {
-          this.toast(
-            `规则未保存，原规则和草稿均保留：${error instanceof Error ? error.message : "请重试。"}`,
-            "danger"
-          );
-        }
-        return true;
+        return (async () => {
+          try {
+            const settings = this.policyEditing.prepareSave(this.model());
+            const saving = this.store.getState().savePolicySettings(settings);
+            const result =
+              saving instanceof Promise
+                ? await this.trackPersistence(saving)
+                : saving;
+            this.policyEditing.discard();
+            this.toast(
+              result.nearCapacity
+                ? "规则已保存，但浏览器存储接近上限，请及时备份。"
+                : "全部规则已保存；当前班表需重新排班后执行。云端版请再点击顶部“保存到云端”。",
+              result.nearCapacity ? "warning" : "success"
+            );
+          } catch (error) {
+            this.toast(
+              `规则未保存，原规则和草稿均保留：${error instanceof Error ? error.message : "请重试。"}`,
+              "danger"
+            );
+          }
+          return true;
+        })();
       case "discard-policy":
         this.confirmLeaveRules();
         return true;

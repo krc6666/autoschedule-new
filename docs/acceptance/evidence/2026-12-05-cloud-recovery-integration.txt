@@ -1,0 +1,14 @@
+Command: npm.cmd exec vitest -- run --config .tmp/cloud-recovery-b-probe.config.mts
+Started: 2026-12-05T08:04:00.590Z
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:04:02
+   Duration  2.62s (transform 1.93s, setup 0ms, import 2.33s, tests 70ms, environment 0ms)
+
+
+
+Exit code: 0

@@ -1,0 +1,5 @@
+Command: node scripts/check-acceptance.mjs --record 2026-12-05-cloud-recovery-indexeddb
+验收材料检查失败：
+2026-12-05-cloud-recovery-indexeddb / finalArtifact：尚未验收通过（unverified）
+
+Exit code: 1

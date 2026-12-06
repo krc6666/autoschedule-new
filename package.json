@@ -33,6 +33,7 @@
     "@electric-sql/pglite": "^0.5.16",
     "@types/bootstrap": "^5.2.10",
     "@types/node": "^24.10.1",
+    "fake-indexeddb": "^6.2.9",
     "happy-dom": "^20.11.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.2.0",

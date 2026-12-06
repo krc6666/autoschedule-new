@@ -1,0 +1,72 @@
+{
+  "baselineFiles": 1074,
+  "restored": [
+    {
+      "path": "2026-11-17-history-time-final.json",
+      "originalSha256": "2c29529d1782413968468f3ae8dceacfac7f04a368d9939dedea3997ab5e7346",
+      "generatedSha256": "20a9696dc52e88719506637b0749543c95fd885f7020172f50dd9281fca2aa8c"
+    },
+    {
+      "path": "2026-11-17-latest-view.html",
+      "originalSha256": "ab36311772375abe6cc7633208a0f0c012f07f29a741a16858c5981508d4307d",
+      "generatedSha256": "3b0356393113a1daed9673bca01b7915230d618e1a2dd10f8ee2d4c0234f6acd"
+    },
+    {
+      "path": "2026-11-17-ordinary-dates.html",
+      "originalSha256": "9e145a3f4ad5625cb0f9623206c5277568473b4429c761a5600ddf7088e5f42c",
+      "generatedSha256": "53be90d44a106d4e2fea6d9c119157b83ae9715d2bdb16c7c61dc4e882661ac1"
+    },
+    {
+      "path": "2026-11-18-session-approval-rejected.html",
+      "originalSha256": "1061c78e65ad0177cec69517bdcc6c773a574a6322f2f18fd98b164b4baa6fd4",
+      "generatedSha256": "5f9dfa963035546dcf556c1f6c67cb53bd1bb604e946123f9f322ee3674ed203"
+    },
+    {
+      "path": "2026-11-20-history-temporary-final.json",
+      "originalSha256": "f86aa7d59fa531faa3e5dc3d761f19010ebf09fc74389753507dee786bedd4eb",
+      "generatedSha256": "64849f9e0b295b269026f39980f46df264f396271ab2401e77aa901be145c06c"
+    },
+    {
+      "path": "2026-11-22-flight-leader-by-flight-final.json",
+      "originalSha256": "4713395249bb781e153fb9737d5ec9b9eb9aa9727d2fd4f4ec77c69556e6ccd6",
+      "generatedSha256": "3e678a790845c582c7805060c067e9323fa047d3324677ec94d0a97708f30641"
+    },
+    {
+      "path": "2026-11-22-flight-leader-by-flight-result.xlsx",
+      "originalSha256": "f32e693b840c4663cd07c32c1bf7f46c3fc4641ab3b27979f9b991410fd4249d",
+      "generatedSha256": "07592467e4bdac3e064b67223c4b5d3d75e11e33ba3b3ef36a42f72b7f06ee2c"
+    },
+    {
+      "path": "2026-11-22-flight-leader-performance.json",
+      "originalSha256": "bfbdcf86641ff484deb56f021afd8fe46bf033b575c6ac305721936dcf102ea6",
+      "generatedSha256": "2a811ea8f0e4b432690f276a7d4ad1b2478d849b3f541361cb055b7d48e9b733"
+    },
+    {
+      "path": "2026-12-02-afternoon-free-evening.html",
+      "originalSha256": "fd715e6e152e1126a8259b78298f8d463e64ea0fbff23065ff2d72760ee4de61",
+      "generatedSha256": "3cde75010c654b1855a8346b03d3208a42f16828a893d303dc50a2603e425291"
+    },
+    {
+      "path": "2026-12-02-afternoon-free-evening.json",
+      "originalSha256": "7e962160b90e8f81b9b58546e35db329b0ccfdc497cf54da8e44f14b113de1be",
+      "generatedSha256": "d1c14e955d2010803b967c78888d7980c45277cdd0346f77b92b04991523e5a8"
+    },
+    {
+      "path": "2026-12-02-afternoon-free-morning.html",
+      "originalSha256": "c6a511ef1cd2f394d49219a3581bcb208650e97b6665252398f797dd290931fd",
+      "generatedSha256": "ee5209564ef303b0947c54604b6fea075d1f5b747d12ecf8180f926ca4c4c21e"
+    },
+    {
+      "path": "2026-12-02-afternoon-free-morning.json",
+      "originalSha256": "ce929aeebeb8bed5ef785c892422246b5476e81dbd494b84c9fa048ccf2a6ec4",
+      "generatedSha256": "272fe106c37480ac3111dec79552db03fed335bb128a9b97b3c39a877c8739ba"
+    },
+    {
+      "path": "2026-12-02-duty-standby-final.json",
+      "originalSha256": "d5dee57184aa1c078d6d725dbac39af1f5f46fc711e12975e78fd6855f754d30",
+      "generatedSha256": "aff6759d52f554b6cbf9e12899126709a7edd4eb84e093599cfe215ca083c492"
+    }
+  ],
+  "allPreserved": true,
+  "method": "Restore pre-validation working bytes, never HEAD; newly generated task logs retained."
+}

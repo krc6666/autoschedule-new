@@ -30,16 +30,21 @@ export interface AutoscheduleStoreState {
   schedule: ScheduleCommands;
   records: RecordsCommands;
   replaceModel(state: AppState): void;
+  replaceModelAndPersist(
+    state: AppState
+  ): StateSaveResult | Promise<StateSaveResult>;
   switchGroup(groupId: ScheduleGroupId): boolean;
   isDirty(): boolean;
   hasUnexportedChanges(): boolean;
   markExported(): void;
-  persist(): StateSaveResult;
-  savePolicySettings(settings: ScheduleSettings): StateSaveResult;
+  persist(): StateSaveResult | Promise<StateSaveResult>;
+  savePolicySettings(
+    settings: ScheduleSettings
+  ): StateSaveResult | Promise<StateSaveResult>;
   saveFlightIdentities(
     identities: FlightIdentity[],
     fingerprint: string
-  ): StateSaveResult;
+  ): StateSaveResult | Promise<StateSaveResult>;
   reset(): void;
 }
 
@@ -47,7 +52,7 @@ export type AutoscheduleStore = StoreApi<AutoscheduleStoreState>;
 
 export interface AutoscheduleStatePersistence {
   load(): AppState;
-  save(state: AppState): StateSaveResult;
+  save(state: AppState): StateSaveResult | Promise<StateSaveResult>;
   clear(): void;
 }
 
@@ -170,6 +175,27 @@ export function createAutoscheduleStore(
     immer((set, get) => {
       let dirty = false;
       let exportedFingerprint = exportFingerprint(initialModel);
+      const prepareReplacement = (state: AppState) => {
+        const next = structuredClone(state);
+        syncActiveGroupProjection(next);
+        options.validateMutation?.(get().model, next);
+        return next;
+      };
+      const persistCandidate = (candidate: AppState) => {
+        const before = get().model;
+        const adopt = (result: StateSaveResult) => {
+          // An older completed write must never replace newer in-memory edits.
+          if (get().model !== before)
+            throw new Error(
+              "保存期间页面资料已改变，未覆盖当前修改，请重新保存。"
+            );
+          set({ model: result.state });
+          dirty = false;
+          return result;
+        };
+        const result = options.persistence.save(candidate);
+        return result instanceof Promise ? result.then(adopt) : adopt(result);
+      };
       const command: StateCommand = <T>(operation: (state: AppState) => T) => {
         let result!: T;
         set((store) => {
@@ -187,12 +213,12 @@ export function createAutoscheduleStore(
         schedule: createScheduleCommands(command),
         records: createRecordsCommands(command),
         replaceModel: (state) => {
-          const next = structuredClone(state);
-          syncActiveGroupProjection(next);
-          options.validateMutation?.(get().model, next);
+          const next = prepareReplacement(state);
           dirty = false;
           set({ model: next });
         },
+        replaceModelAndPersist: (state) =>
+          persistCandidate(prepareReplacement(state)),
         switchGroup: (groupId) => {
           if (groupId === get().model.activeGroupId) return true;
           let switched = false;
@@ -213,10 +239,7 @@ export function createAutoscheduleStore(
         },
         persist: () => {
           set((store) => syncActiveGroupProjection(store.model));
-          const result = options.persistence.save(get().model);
-          set({ model: result.state });
-          dirty = false;
-          return result;
+          return persistCandidate(get().model);
         },
         saveFlightIdentities: (identities, fingerprint) => {
           const candidate = produce(get().model, (model) => {
@@ -229,10 +252,7 @@ export function createAutoscheduleStore(
             syncActiveGroupProjection(model);
           });
           options.validateMutation?.(get().model, candidate);
-          const result = options.persistence.save(candidate);
-          set({ model: result.state });
-          dirty = false;
-          return result;
+          return persistCandidate(candidate);
         },
         savePolicySettings: (settings) => {
           const candidate = produce(get().model, (model) => {
@@ -242,10 +262,7 @@ export function createAutoscheduleStore(
           });
           // Persist first: a storage failure must leave formal state untouched.
           options.validateMutation?.(get().model, candidate);
-          const result = options.persistence.save(candidate);
-          set({ model: result.state });
-          dirty = false;
-          return result;
+          return persistCandidate(candidate);
         },
         reset: () => {
           const next = createDefaultState();

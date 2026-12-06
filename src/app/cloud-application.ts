@@ -344,6 +344,18 @@ export function mountCloudApplication(
           ? `${userId}:${access.admin ? "admin" : access.groupId}:${access.canWrite ? "write" : "read"}`
           : userId
       );
+      let recoveryFailure = "";
+      try {
+        await persistence.recovery.initialize?.();
+      } catch (error) {
+        // Keep an existing raw copy available through the original backup/conflict UI.
+        if (persistence.recovery.raw() === null) throw error;
+        recoveryFailure =
+          error instanceof Error
+            ? error.message
+            : "本机副本迁移未完成，原副本保留。";
+      }
+      if (disposed || request !== epoch) return;
       workspace = new CloudWorkspace(
         backend,
         remote,
@@ -351,6 +363,7 @@ export function mountCloudApplication(
         sessionId,
         access ?? undefined
       );
+      if (recoveryFailure) workspace.cacheWarning = recoveryFailure;
       const current = workspace;
       current.onChange = () => render();
       mountEditor(current);
@@ -774,8 +787,10 @@ export function mountCloudApplication(
           )
             return;
           if (backend.accounts) await authorizeRead();
+          if (disposed || workspace !== actionWorkspace) return;
           download(workspace.recoveryJson());
-          workspace.discardRecovery();
+          await workspace.discardRecovery();
+          if (disposed || workspace !== actionWorkspace) return;
           await connect();
           return;
         }
@@ -851,7 +866,8 @@ export function mountCloudApplication(
                   throw new Error(
                     "当前浏览器没有旧本地数据，可通过现有Excel导入入口恢复配置。"
                   );
-                workspace.importLocal(local);
+                await workspace.importLocal(local);
+                if (disposed || workspace !== actionWorkspace) return;
                 render({
                   message: "已导入，尚未保存到云端。",
                   notice: "info",
@@ -866,7 +882,8 @@ export function mountCloudApplication(
                 )
               ) {
                 if (!editor.confirmLeaveRules(confirm)) break;
-                workspace.discardRecovery();
+                await workspace.discardRecovery();
+                if (disposed || workspace !== actionWorkspace) return;
                 render({ saveFeedback: { phase: "idle" } });
               }
               break;
@@ -879,7 +896,8 @@ export function mountCloudApplication(
                 )
               ) {
                 if (!editor.confirmLeaveRules(confirm)) break;
-                workspace.restoreRecovery(restored);
+                await workspace.restoreRecovery(restored);
+                if (disposed || workspace !== actionWorkspace) return;
                 render({
                   message: "已导入，尚未保存到云端。",
                   notice: "info",
@@ -903,8 +921,10 @@ export function mountCloudApplication(
                 break;
               }
               if (!editor.confirmLeaveRules(confirm)) break;
-              if (!workspace.recoveryConflict) workspace.stash();
+              if (!workspace.recoveryConflict) await workspace.stash();
+              if (disposed || workspace !== actionWorkspace) return;
               await backend.releaseSession(sessionId);
+              if (disposed || workspace !== actionWorkspace) return;
               closeEditor();
               await backend.signOut();
               ++epoch;
@@ -979,7 +999,7 @@ export function mountCloudApplication(
           !workspace.recoveryConflict &&
           editor?.canTransferWorkspace()
         )
-          workspace.stash();
+          void Promise.resolve(workspace.stash()).catch(() => {});
       } catch {
         /* Existing committed recovery copy remains. */
       }
@@ -1014,7 +1034,7 @@ export function mountCloudApplication(
           !workspace.recoveryConflict &&
           editor?.canTransferWorkspace()
         )
-          workspace.stash();
+          void Promise.resolve(workspace.stash()).catch(() => {});
       } catch {
         /* Exit warning also protects unsaved editor changes. */
       }

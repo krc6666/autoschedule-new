@@ -32,6 +32,64 @@ async function settle() {
 }
 
 describe("cloud entry controls and public view", () => {
+  it("waits for durable initialization and does not mount default data after database failure", async () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    const { backend } = cloudFixture();
+    const persistence = createBrowserCloudPersistence(
+      "init",
+      "test",
+      new MemoryCloudStorage()
+    );
+    let fail!: (reason: unknown) => void;
+    persistence.recovery.initialize = () =>
+      new Promise<void>((_resolve, reject) => {
+        fail = reject;
+      });
+    const mountEditor = vi.fn();
+    dispose = mountCloudApplication(root, backend, "init", {
+      persistence: () => persistence,
+      mountEditor,
+    }).dispose;
+    await settle();
+    expect(mountEditor).not.toHaveBeenCalled();
+    fail(new Error("本机数据库不可用"));
+    await settle();
+    expect(mountEditor).not.toHaveBeenCalled();
+    expect(root.textContent).toContain("本机数据库不可用");
+  });
+
+  it("mounts only after migration succeeds and ignores a late completion after auth ends", async () => {
+    const root = document.createElement("div");
+    document.body.append(root);
+    const fixture = cloudFixture();
+    const persistence = createBrowserCloudPersistence(
+      "late",
+      "test",
+      new MemoryCloudStorage()
+    );
+    let finish!: () => void;
+    persistence.recovery.initialize = () =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+    const mountEditor = vi.fn();
+    dispose = mountCloudApplication(root, fixture.backend, "late", {
+      persistence: () => persistence,
+      mountEditor,
+    }).dispose;
+    await settle();
+    expect(mountEditor).not.toHaveBeenCalled();
+    fixture.expire();
+    await settle();
+    finish();
+    await settle();
+    expect(mountEditor).not.toHaveBeenCalled();
+    expect(
+      root.querySelector<CloudPanelElement>("autoschedule-cloud-panel")!.state
+        .phase
+    ).toBe("login");
+  });
   function mount(
     fixture = cloudFixture(),
     hash = "",

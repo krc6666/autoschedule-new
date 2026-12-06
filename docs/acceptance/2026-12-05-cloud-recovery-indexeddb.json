@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-05-cloud-recovery-indexeddb",
+  "title": "云端本机恢复副本容量修复",
+  "startedFrom": "2cf6bf719baf03571e0c13cfa05344f2962590d7",
+  "expectation": {
+    "example": "B组截图显示本机recovery写入超过localStorage额度，规则未保存或普通修改只留当前页面。",
+    "expected": "完整恢复副本保存至IndexedDB，localStorage超额不再阻止大副本保存；旧副本校验、事务写入并读回核对后采用，规则写入完成才提示成功。",
+    "unchanged": "历史、人员、排班规则、云端资料和CAS、权限隔离、Excel及恢复JSON格式不变；不删除历史，不修改排班超时算法。",
+    "fallback": "旧副本保留；数据库不可用、事务失败或并发冲突不报成功，规则正式状态和草稿保留，普通修改仍在页面并明确未持久化。"
+  },
+  "testedVersion": "8844e8d777cd1f4d64ca8e959595ae1856baa03e1d3bddac4ee31a283d566885",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "owner截图确认B组recovery超额；合成额度探针通过，修改前6项失败回归证实存储与异步采用缺口。未复制私人状态。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-quota-probe.txt",
+          "summary": "B组额度失败保留旧规则/旧副本，未上传；恢复可写后成功。",
+          "sha256": "8b85537b5989cf133dbf16e4606524f044f069d24fbd6193ccdceec61888bca0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-red.txt",
+          "summary": "实现前6项回归失败。",
+          "sha256": "e00d97c65d157828a1736edb927b9f3430ea998b71f942799b5dbe8ec8d6c0e7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-functional-first.txt",
+          "summary": "首轮全量另发现准备窗口时序回归及3项超时，保留原始失败。",
+          "sha256": "402b91fe25b86f1032416f0b5c40338d066e95127ea07cb8fd4470679974be5f"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "localStorage拒写仍可保存/重开数据库副本；2200条有效合成历史超过5MiB完整往返，A/B资料不删除；规则持久化成功后才采用。另用合成B组组合探针贯通协调器、Workspace和真实数据库适配器，重开后规则保持、A不变且未调用云保存。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-focused.txt",
+          "summary": "最终相关回归：较大完整历史、原文字节、数据库故障、并发、B草稿/普通保存、恢复权限、后续警告与准备窗口。",
+          "sha256": "f4fb1c09feec92af980f045506f71ec1987d16eb9a492dcef535eaab83b224a0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-integration.txt",
+          "summary": "B组组合探针通过；fake-indexeddb实现浏览器接口，不冒充真实设备。",
+          "sha256": "a81236434f486bdd6d7eae30eac9f09735ad7006828cd7e8f5330ae6c5b1e21b"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "损坏旧副本/数据库副本可下载及明确放弃；事务中止、读回不一致、不可用和重试均覆盖。不同项目/账号/班组/权限隔离及同设备/旧页面改写拒绝覆盖。真实浏览器blocked事件未实测。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-focused.txt",
+          "summary": "最终相关回归：较大完整历史、原文字节、数据库故障、并发、B草稿/普通保存、恢复权限、后续警告与准备窗口。",
+          "sha256": "f4fb1c09feec92af980f045506f71ec1987d16eb9a492dcef535eaab83b224a0"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "恢复/首次导入先用Store唯一投影及权限检查，写完才采用；迟到完成不覆盖新内存；异步成功不盖住后置岗位/导入警告；保存中阻止交接。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-focused.txt",
+          "summary": "最终相关回归：较大完整历史、原文字节、数据库故障、并发、B草稿/普通保存、恢复权限、后续警告与准备窗口。",
+          "sha256": "f4fb1c09feec92af980f045506f71ec1987d16eb9a492dcef535eaab83b224a0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-functional.txt",
+          "summary": "完整功能测试，单worker、原时限与断言；覆盖存储、Excel、Worker、权限及页面消费者。",
+          "sha256": "183a134edefe21e363e6c6254ed2f9807a87536e418308c8f81dec31920bc32a"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "迁移/保存使用事务读回与完成事件，CAS及legacy比较阻止覆盖；B失败保留正式规则和草稿，可重试；mounted entry验证保存中关闭提醒及Auth结束后的迟到初始化。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-focused.txt",
+          "summary": "最终相关回归：较大完整历史、原文字节、数据库故障、并发、B草稿/普通保存、恢复权限、后续警告与准备窗口。",
+          "sha256": "f4fb1c09feec92af980f045506f71ec1987d16eb9a492dcef535eaab83b224a0"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "完整功能、类型、构建及性能验证通过；排班规则/时限、Excel/恢复JSON、云端SQL及CAS未改。旧证据按本次运行前字节恢复，不使用HEAD。 2026-12-06隔离提交候选再次完整verify退出0；本次最终功能及性能数量见commit-verify证据。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-functional.txt",
+          "summary": "完整功能测试，单worker、原时限与断言；覆盖存储、Excel、Worker、权限及页面消费者。",
+          "sha256": "183a134edefe21e363e6c6254ed2f9807a87536e418308c8f81dec31920bc32a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-typecheck.txt",
+          "summary": "最终类型检查退出0。",
+          "sha256": "06c3d8b20d72945ed403c4c86698acbc50433e5c09d104cb13f9fc21a9487c0e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-performance.txt",
+          "summary": "原性能测试与预算，单worker运行；不据此宣称实际设备性能改善。",
+          "sha256": "56ee6211ddb7cdc946333b745aa62f440ada8c0def075a9650b89e2edf2a1491"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-build.txt",
+          "summary": "生产构建通过，含动态入口及Worker/WASM产物。",
+          "sha256": "ba014f6131141b9e2bec039e20f584eebfa01c1bcd368ccb871f54a0e263bdc9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-preservation.json",
+          "summary": "旧证据逐字节回到本次验证前基线，新日志保留。",
+          "sha256": "04acea660aca020aa0ef8609dfe9137e81ea75ea33b36b24d4e09cc5a67e34a1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-cloud-recovery-commit-verify.txt",
+          "summary": "本次独立提交候选完整verify退出0，保留原预算；不包含owner其他工作。",
+          "sha256": "c1caeb552ac5bea710b14d00cee903ae3afacd05bb9561fe098e94d1260861ec"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "源码及自动验证完成；未发布网页，未获owner真实页面迁移、规则保存/刷新证据；实际磁盘额度、浏览器阻塞及物理多页面尚未验收。按人复现边界不自行打开浏览器。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-05-cloud-recovery-build.txt",
+          "summary": "本次生产构建可用，但不代替页面迁移验收。",
+          "sha256": "ba014f6131141b9e2bec039e20f584eebfa01c1bcd368ccb871f54a0e263bdc9"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "两张现场截图及quota-probe确认localStorage额度故障；red保留先失败，focused/functional保留通过。排班计算超时仍是独立未查明问题。",
+    "laterChanges": "恢复/导入、普通commit、切组/交接、Auth离开、同设备和旧页面都可能干扰写入或反馈；focused逐项覆盖权限先检、投影、事务回退、CAS、草稿及后置警告，full检查其余消费者。",
+    "finalArtifact": "build生成当前产物；focused与full证明自动边界。尚无owner真实页面最终产物，finalArtifact明确未验收，不将测试库/DOM当真实浏览器证据。"
+  },
+  "review": {
+    "missedScope": "已逐项审查传播矩阵、所有persist/stash/导入/放弃/退出调用及新异步路径；补上准备窗口同步时序与后置警告。现场页面、实际容量与blocked事件仍未覆盖；小偏好和设备标识仍沿原localStorage合同。 此前存储修复没有包含在推送中，另一台电脑继续运行旧逻辑；本轮单独提交推送，仍不把推送等同于网页部署或现场验收。",
+    "rootCause": "完整云端恢复副本被写到小容量localStorage；旧保存API同步，迁移异步若未贯通Store/协调器/云端入口会提前采用或清草稿；统一async分派及迟到成功反馈又可能改变周边顺序。",
+    "earlyDetection": "在迁移存储前先核实现场键与额度错误，使用超过旧额度的完整业务副本失败测试；枚举所有保存完成消费者，并在改接口时先验同步命令顺序、后置警告、事务失败和并发写入，发布前取得真实页面重开证据。"
+  }
+}

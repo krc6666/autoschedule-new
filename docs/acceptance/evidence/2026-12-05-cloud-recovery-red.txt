@@ -1,0 +1,32 @@
+Sanitized actual failure output: model diffs and personnel fields omitted; private original retained locally.
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+ ❯ tests/infrastructure/indexeddb-recovery.test.ts (4 tests | 4 failed) 42ms
+     × saves and reloads a full B copy even when localStorage rejects writes 10ms
+     × migrates exact old bytes once, retains the old copy, and never resurrects it after discard 25ms
+     × preserves damaged legacy bytes and rejects initialization instead of replacing them 0ms
+     × isolates project/account/group/permission and refuses stale same-device writes 4ms
+ ❯ tests/app/async-persistence.test.ts (2 tests | 2 failed) 43ms
+     × keeps B formal rules until persistence completes, and adopts only after success 25ms
+     × leaves formal rules and original assignments unchanged after async failure 16ms
+ FAIL  tests/app/async-persistence.test.ts > async persistence adoption > keeps B formal rules until persistence completes, and adopts only after success
+AssertionError: expected undefined to deeply equal { Object (version, shared, ...) }
+ ❯ tests/app/async-persistence.test.ts:19:36
+ FAIL  tests/app/async-persistence.test.ts > async persistence adoption > leaves formal rules and original assignments unchanged after async failure
+AssertionError: expected undefined to deeply equal { Object (version, shared, ...) }
+ ❯ tests/app/async-persistence.test.ts:36:36
+ FAIL  tests/infrastructure/indexeddb-recovery.test.ts > durable cloud recovery > saves and reloads a full B copy even when localStorage rejects writes
+ ❯ tests/infrastructure/indexeddb-recovery.test.ts:15:32
+ FAIL  tests/infrastructure/indexeddb-recovery.test.ts > durable cloud recovery > migrates exact old bytes once, retains the old copy, and never resurrects it after discard
+AssertionError: expected null to be '{\n  "baseVersion": 3,\n  "unsaved": …' // Object.is equality
+ ❯ tests/infrastructure/indexeddb-recovery.test.ts:43:34
+ FAIL  tests/infrastructure/indexeddb-recovery.test.ts > durable cloud recovery > preserves damaged legacy bytes and rejects initialization instead of replacing them
+TypeError: recovery.initialize is not a function
+ ❯ tests/infrastructure/indexeddb-recovery.test.ts:52:27
+ FAIL  tests/infrastructure/indexeddb-recovery.test.ts > durable cloud recovery > isolates project/account/group/permission and refuses stale same-device writes
+TypeError: You must provide a Promise to expect() when using .rejects, not 'undefined'.
+ ❯ tests/infrastructure/indexeddb-recovery.test.ts:66:59
+ Test Files  2 failed (2)
+      Tests  6 failed (6)
+   Start at  15:34:45
+   Duration  2.08s (transform 2.77s, setup 0ms, import 3.48s, tests 85ms, environment 0ms)

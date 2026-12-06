@@ -1,0 +1,9 @@
+Command: npm.cmd run typecheck
+Started: 2026-12-05T07:58:51.696Z
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+
+Exit code: 0

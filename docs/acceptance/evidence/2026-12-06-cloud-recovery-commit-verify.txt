@@ -1,0 +1,16 @@
+Command: npm.cmd run verify
+Candidate parent: 75a9d40fa1a4df2ea1866d7643257052b4f0baa5
+Scope: IndexedDB cloud recovery and asynchronous persistence consumers only.
+Environment: Windows, VITEST_MAX_WORKERS=1; existing budgets/assertions retained.
+Test Files  279 passed (279)
+Tests  2586 passed (2586)
+Duration  404.03s (transform 10.67s, setup 0ms, import 66.96s, tests 257.83s, environment 21.84s)
+Test Files  8 passed (8)
+Tests  21 passed (21)
+Duration  578.97s (transform 1.96s, setup 0ms, import 3.57s, tests 573.26s, environment 362ms)
+Typecheck exit code: 0 (required before test in verify)
+Production build: passed; original bundle/node:module warnings retained.
+Verify exit code: 0
+Raw local log SHA256: 9569060b59e68217bc3f4d417b04f43e73b1bac1c73677273e775c79daf90452
+Unrelated generated candidate evidence restored: 19
+Physical device/page acceptance: unverified; no deployment performed.

@@ -1,0 +1,14 @@
+Command: npm.cmd exec vitest -- run tests/infrastructure/indexeddb-recovery.test.ts tests/infrastructure/cloud-recovery.test.ts tests/app/async-persistence.test.ts tests/app/cloud-workspace.test.ts tests/app/policy-editing-workflow.test.ts tests/ui/cloud-application.test.ts tests/ui/policy-editing-lifecycle.test.ts tests/app/account-access.test.ts tests/app/preflight-admin-mode.test.ts --maxWorkers=1
+Started: 2026-12-05T07:58:30.681Z
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  9 passed (9)
+      Tests  111 passed (111)
+   Start at  15:58:32
+   Duration  14.89s (transform 4.62s, setup 0ms, import 7.51s, tests 4.76s, environment 781ms)
+
+
+
+Exit code: 0
