@@ -19,6 +19,7 @@ import "./app-toast";
 import "./config-page";
 import "./flights-page";
 import "./history-page";
+import "./help-page";
 import "./overview-page";
 import "./policy-page";
 import "./schedule-page";
@@ -210,6 +211,8 @@ export class AutoscheduleAppElement extends LightDomElement {
   }
 
   private page(section: AppSection) {
+    if (section === "help")
+      return html`<autoschedule-help-page></autoschedule-help-page>`;
     if (section === "overview")
       return html`<autoschedule-overview-page
         .model=${this.model}

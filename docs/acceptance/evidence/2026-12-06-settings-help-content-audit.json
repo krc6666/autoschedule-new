@@ -1,0 +1,23 @@
+{
+  "method": "Independent TypeScript AST read; not the help search or renderer",
+  "articleCount": 39,
+  "categories": {
+    "设置之间怎样配合": 5,
+    "负荷与恢复": 11,
+    "机会与次数均衡": 5,
+    "重点岗位与轮换": 6,
+    "补位与岗位参数": 12
+  },
+  "requiredFields": "all populated",
+  "uniqueIds": true,
+  "reviewedContracts": [
+    "src/domain/rules/schedule-rule-contract.ts",
+    "src/domain/rules/schedule-settings.ts",
+    "src/domain/reviews/schedule-protection.ts",
+    "src/domain/rules/tr121-h02-cooldown.ts",
+    "src/domain/statistics/fatigue.ts",
+    "src/domain/statistics/relaxed-shift-statistics.ts",
+    "spec.md"
+  ],
+  "limits": "Manual content review; no claim that tests prove all explanations or owner business acceptance"
+}

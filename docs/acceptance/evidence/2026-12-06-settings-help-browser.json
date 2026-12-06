@@ -1,0 +1,37 @@
+{
+  "environment": "isolated Chrome; real mounted application; synthetic state; no cloud",
+  "checks": {
+    "navigationAndCollapsedDetails": {
+      "passed": true,
+      "articleCount": 39
+    },
+    "fairnessRelationshipExample": {
+      "passed": true
+    },
+    "spokenAndFullwidthSearch": {
+      "passed": true
+    },
+    "highlightAndSafeEmptyState": {
+      "passed": true
+    },
+    "categoryAndMobileLayout": {
+      "passed": true,
+      "width": {
+        "content": 390,
+        "viewport": 390
+      }
+    },
+    "noModelOrStorageChanges": {
+      "passed": true
+    },
+    "unsavedRulesLeaveGuard": {
+      "passed": true
+    },
+    "readonlyHelpAndReturn": {
+      "passed": true
+    }
+  },
+  "errors": [],
+  "externalRequests": [],
+  "status": "passed"
+}

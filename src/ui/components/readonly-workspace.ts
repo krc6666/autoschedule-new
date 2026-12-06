@@ -3,6 +3,7 @@ import type { AppState } from "../../model";
 import { LightDomElement } from "./light-dom-element";
 import { SCHEDULE_SETTING_DEFINITIONS } from "../../domain/rules/schedule-settings";
 import { STRUCTURED_POLICY_DEFINITIONS } from "../../domain/rules/structured-policy-settings";
+import "./help-page";
 
 const fieldLabels: Record<string, string> = {
   enabled: "启用",
@@ -35,9 +36,11 @@ export class ReadonlyWorkspaceElement extends LightDomElement {
   static override properties = {
     model: { attribute: false },
     date: { state: true },
+    showHelp: { state: true },
   };
   model!: AppState;
   date = "";
+  private showHelp = false;
   private get selectedDate(): string {
     return (
       this.date ||
@@ -79,6 +82,20 @@ export class ReadonlyWorkspaceElement extends LightDomElement {
   protected override render() {
     const m = this.model;
     if (!m) return null;
+    if (this.showHelp)
+      return html`<section class="container-fluid py-3">
+        <button
+          class="btn btn-outline-secondary mb-3"
+          type="button"
+          data-readonly-back
+          @click=${() => {
+            this.showHelp = false;
+          }}
+        >
+          返回只读资料
+        </button>
+        <autoschedule-help-page></autoschedule-help-page>
+      </section>`;
     const date = this.selectedDate;
     const rows =
       date === m.activeScheduleDate
@@ -87,6 +104,16 @@ export class ReadonlyWorkspaceElement extends LightDomElement {
     return html`<section class="container-fluid py-3" aria-label="班组只读资料">
       <h1 class="h4">${m.activeGroupId}组 · 只读资料</h1>
       <div class="d-flex flex-wrap gap-2">
+        <button
+          class="btn btn-outline-secondary btn-sm"
+          type="button"
+          data-readonly-help
+          @click=${() => {
+            this.showHelp = true;
+          }}
+        >
+          帮助
+        </button>
         <label
           >查看日期<input
             type="date"

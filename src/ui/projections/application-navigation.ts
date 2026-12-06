@@ -14,4 +14,5 @@ export const APPLICATION_NAVIGATION: readonly ApplicationNavigationItem[] = [
   { id: "policy", label: "规则", icon: "diagram-3" },
   { id: "statistics", label: "统计", icon: "bar-chart" },
   { id: "history", label: "历史", icon: "clock-history" },
+  { id: "help", label: "帮助", icon: "question-circle" },
 ] as const;

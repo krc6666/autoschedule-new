@@ -1,0 +1,55 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/settings-help.test.ts (6 tests | 2 failed) 566ms
+     × searches names, examples and spoken keywords with full-width and case normalization 51ms
+     × offers the same help to readonly accounts without exposing write commands 57ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 6 passed (8)
+   Start at  12:30:59
+   Duration  3.48s (transform 3.39s, setup 0ms, import 4.28s, tests 838ms, environment 776ms)
+
+stderr | tests/ui/settings-help.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > searches names, examples and spoken keywords with full-width and case normalization
+AssertionError: expected [ <details …(3)>…(2)</details>, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/ui/settings-help.test.ts:73:28
+     71|     expect(articles(root).map((a) => a.textContent).join(" ")).toConta…
+     72|     await search(root, "ｔｒ１２１／ｈ０２　冷却");
+     73|     expect(articles(root)).toHaveLength(1);
+       |                            ^
+     74|     expect(root.textContent).toContain("工作班");
+     75|     await search(root, "10:00");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > offers the same help to readonly accounts without exposing write commands
+AssertionError: expected [ <details …(3)>…(2)</details>, …(2) ] to have a length of 1 but got 3
+
+- Expected
++ Received
+
+- 1
++ 3
+
+ ❯ tests/ui/settings-help.test.ts:148:28
+    146|     await settleLit();
+    147|     await search(root, "冷却");
+    148|     expect(articles(root)).toHaveLength(1);
+       |                            ^
+    149|     expect(root.querySelector(".policy-save-bar")).toBeNull();
+    150|     root.querySelector<HTMLButtonElement>("[data-readonly-back]")!.cli…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯

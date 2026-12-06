@@ -27,7 +27,7 @@ const view: ApplicationViewState = {
 };
 
 describe("application shell", () => {
-  it("keeps the seven work modules in their confirmed order and all data entries", async () => {
+  it("keeps the seven work modules in order, followed by help and all data entries", async () => {
     const element = await mountElement<
       HTMLElement & { updateComplete: Promise<unknown> }
     >("autoschedule-app", {
@@ -47,6 +47,7 @@ describe("application shell", () => {
       "policy",
       "statistics",
       "history",
+      "help",
     ]);
     expect(labels).toEqual([
       "总览",
@@ -56,6 +57,7 @@ describe("application shell", () => {
       "规则",
       "统计",
       "历史",
+      "帮助",
       "导入数据",
       "导出配置",
     ]);

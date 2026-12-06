@@ -1,0 +1,12 @@
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/** --maxWorkers=1
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  280 passed (280)
+      Tests  2593 passed (2593)
+   Start at  12:38:44
+   Duration  396.47s (transform 10.13s, setup 0ms, import 66.18s, tests 250.40s, environment 22.16s)

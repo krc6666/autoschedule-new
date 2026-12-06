@@ -1,0 +1,37 @@
+{
+  "baselineEvidenceCount": 1099,
+  "testGeneratedFilesRestoredFromStartBytes": [
+    "docs/acceptance/evidence/2026-11-17-history-time-final.json",
+    "docs/acceptance/evidence/2026-11-17-latest-view.html",
+    "docs/acceptance/evidence/2026-11-17-ordinary-dates.html",
+    "docs/acceptance/evidence/2026-11-18-session-approval-rejected.html",
+    "docs/acceptance/evidence/2026-11-20-history-temporary-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-result.xlsx",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-evening.html",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-evening.json",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-morning.html",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-morning.json",
+    "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+    "docs/acceptance/evidence/2026-12-05-schedule-timeout-result.txt"
+  ],
+  "allOriginalEvidenceByteIdentical": true,
+  "method": "Restored only the thirteen independently located test output paths from this task start baseline, never HEAD",
+  "commitVerificationOriginalEvidencePreserved": true,
+  "commitVerificationGeneratedPaths": [
+    "docs/acceptance/evidence/2026-11-17-history-time-final.json",
+    "docs/acceptance/evidence/2026-11-17-latest-view.html",
+    "docs/acceptance/evidence/2026-11-17-ordinary-dates.html",
+    "docs/acceptance/evidence/2026-11-18-session-approval-rejected.html",
+    "docs/acceptance/evidence/2026-11-20-history-temporary-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-final.json",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-result.xlsx",
+    "docs/acceptance/evidence/2026-11-22-flight-leader-performance.json",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-evening.html",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-evening.json",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-morning.html",
+    "docs/acceptance/evidence/2026-12-02-afternoon-free-morning.json",
+    "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+    "docs/acceptance/evidence/2026-12-05-schedule-timeout-result.txt"
+  ]
+}

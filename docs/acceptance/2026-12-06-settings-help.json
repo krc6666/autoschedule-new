@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-06-settings-help",
+  "title": "帮助页：可搜索的设置选项说明与业务例子",
+  "startedFrom": "89e321289533448f09d724be0dc4c297d74f9c12",
+  "expectation": {
+    "example": "用户点击帮助，搜索休息多久、冷却或早点下班，阅读对应设置的用途、调整影响、例子和注意事项；不提供新增删除导入导出等常规操作教程。",
+    "expected": "左侧新增帮助页，支持设置名称、正文、口语关键词及分类筛选，默认折叠；只读账号复用相同说明。严格区分自然日/工作班、软目标/硬限制、参数影响及适用边界。补充owner后续要求：解释设置相互逻辑、安全与公平先后、多种均衡维度、近期一轻一重互补，以及统计口径区别。",
+    "unchanged": "不修改排班规则、默认值、求解器、任何业务存储、Excel和云端；查询展开不发送写命令。保留原七模块顺序、未保存规则离开确认、A/B组资料与现有班表。",
+    "fallback": "无匹配结果明确提示并提供重置筛选；没有可靠依据不猜写规则。本任务不接AI或付费服务。隔离浏览器仅用合成数据核对帮助界面，owner真实页面未取得证据时保持未验收。"
+  },
+  "testedVersion": "a9521cb903c13c5aeabeb01ae9bc7528abb0d9e89788204e75449254630d8d00",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "改前7项失败定位帮助导航与只读入口缺失；手机按钮边界新增失败证明七列布局遗漏。实现后相同用户路径通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-red.txt",
+          "summary": "帮助功能缺失时7项失败，原进度显示检查通过",
+          "sha256": "ae80bf3dce07132c627009f1db9df024d88e1461a43fdffff97bfc6b022e95c4"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-mobile-nav-red.json",
+          "summary": "手机第八入口被原七列网格挤出可见区域",
+          "sha256": "1b414a61f7dd3485214618ffc1fee610e8696b879fd86fa45f550ce0f652c499"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-targeted.txt",
+          "summary": "9项定向检查通过",
+          "sha256": "2316b3378a19e768274fea9a709bc853a0094a41be5b13e31dc7c1281ee543ed"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-browser.json",
+          "summary": "最终隔离Chrome入口与完整用户路径通过",
+          "sha256": "a07eb94b0ec73fb3ffee37cca0371fa71fb42e81270dadcf3497adf0bc22d17e"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "真实应用挂载后从导航进入帮助，39项说明默认折叠；按名称、正文、口语关键词、全角及多词搜索，分类、高亮和无结果重置通过。独立AST读取核对39项、五分类、字段完整及ID唯一。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-browser.json",
+          "summary": "本地浏览器搜索、展开、分类和空结果通过，无页面异常",
+          "sha256": "a07eb94b0ec73fb3ffee37cca0371fa71fb42e81270dadcf3497adf0bc22d17e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-content-audit.json",
+          "summary": "独立核对39项内容与五分类，记录人工核对的业务合同来源及限制",
+          "sha256": "577ca6bff9f02f896670c18d1012192157a08f06ba5d230d76d95f6c2e4c707a"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "只读工作台复用同一帮助并可返回，未暴露写命令；390px手机无整页溢出且帮助入口完整可见、可点击；恶意文本作为文字查询，不生成HTML。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-browser.json",
+          "summary": "只读、手机、特殊搜索、无匹配分支通过",
+          "sha256": "a07eb94b0ec73fb3ffee37cca0371fa71fb42e81270dadcf3497adf0bc22d17e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-mobile.png",
+          "summary": "手机说明展开与八入口布局截图",
+          "sha256": "b469435a78051ecccab13ac3f508a2348ea91f315516fb4fe28ab2b79a490030"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "not_applicable",
+      "reason": "不产生或修改assignments，无候选、求解、补缺、恢复、轮岗或人工落位路径；因此不存在新排班硬约束的后置反向测试要求。界面切页、过滤、重置及未保存规则守卫由normalPath与unchanged覆盖。",
+      "evidence": []
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "沿原navigate离开确认，取消进入帮助继续保留规则草稿；确认离开才进入。帮助只读，不新增保存、权限扩大、持久化字段或业务守卫。类型、完整功能及构建完成。 owner授权commit后，完整verify退出0，含21项性能检查。首轮既有测试超时及单项、整套复验证据均保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-typecheck.txt",
+          "summary": "类型检查退出0；最终build再次执行tsc",
+          "sha256": "4b3f7cf1ed06cba39ee3b0608990fffcf42e1ff315949a5353a62ce478a2683c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-functional.txt",
+          "summary": "单worker完整功能280文件2593项通过，保持原预算",
+          "sha256": "2917c5a1d29d32cb2fb3e808514c49e54c8fee71937716db946259dd3433ff9e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-build.txt",
+          "summary": "生产构建退出0，保留原node:module外部化和大包提示",
+          "sha256": "207b9395db87c93acf13dc58d118ea6fda38c63435b3016c1f9fc69fc3a8c41e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-commit-verify.txt",
+          "summary": "提交前完整verify退出0：2593项功能、21项性能、类型检查及生产构建通过；单worker，原预算未改",
+          "sha256": "33b1dc25710e4cf77e5b41fc62cd2228169762f5fed246f96fd4fab3c43c66a1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-commit-verify-first.txt",
+          "summary": "首轮完整验证2592项通过、1项原有引导岗位用例15秒超时，未放宽标准",
+          "sha256": "be69bb6538f76569c967fabf60c21bee3093db10599546d80a48536617a8b27b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-commit-timeout-recheck.txt",
+          "summary": "同配置单项复验通过，测试耗时13.33秒",
+          "sha256": "2be7e53e4f79d1a40e59d74d02df89789b369d5a6c79e0bf71afc296210f4f92"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "隔离浏览器对查询前后业务模型、localStorage和保存调用逐项比较相同，未发外部请求；保留原七模块顺序、原规则离开确认。没有领域、基础设施、配置默认值或依赖变化；交叠文档相对开始基线仅追加，1099份旧证据最终逐字节一致。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-browser.json",
+          "summary": "帮助操作不改业务与存储，原草稿守卫保持",
+          "sha256": "a07eb94b0ec73fb3ffee37cca0371fa71fb42e81270dadcf3497adf0bc22d17e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-preservation.json",
+          "summary": "13份由既有测试生成的旧产物按本次开始字节恢复，未用HEAD覆盖owner改动",
+          "sha256": "efea122fc35c6e506ddb8da0a251fbc7cbf5334ed3f188d3ba47cff8134b6366"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-functional.txt",
+          "summary": "原功能及新帮助完整功能测试均通过",
+          "sha256": "2917c5a1d29d32cb2fb3e808514c49e54c8fee71937716db946259dd3433ff9e"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "本地开发产物已由隔离Chrome实际挂载应用、从导航进入并验证，桌面与390px截图和JSON结果均已保存；这是合成数据的本地页面证据。owner正在使用的真实页面尚未查看，未发布新版，不把本地检查冒充现场业务验收，保持本项未验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-desktop.png",
+          "summary": "桌面帮助页、搜索分类及公平关系例子实际截图",
+          "sha256": "4515c46496dabab61f91a9ac9878cd945090a72bef176e8a184d3af4bf1bcbcd"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-mobile.png",
+          "summary": "390px近期互补说明及手机帮助入口实际截图",
+          "sha256": "b469435a78051ecccab13ac3f508a2348ea91f315516fb4fe28ab2b79a490030"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-06-settings-help-browser.json",
+          "summary": "本地实际浏览器验证，不是owner现场验收",
+          "sha256": "a07eb94b0ec73fb3ffee37cca0371fa71fb42e81270dadcf3497adf0bc22d17e"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red.txt定位原帮助缺失；mobile-nav-red.json额外捕获新增入口在手机不可见。targeted、functional及browser证据证明实现后的相同路径通过。",
+    "laterChanges": "没有排班后置写入。过滤、分类、页面往返、未保存草稿和只读入口可能影响查询或原行为；由9项定向及browser中的状态比较/离开守卫覆盖。今后说明改变须重新核对领域合同，静态说明本身不执行规则。",
+    "finalArtifact": "本次桌面和手机PNG、browser.json证明本地开发界面满足已确认的帮助内容及搜索要求；内容AST独立核对39项。真实使用页面未取得owner证据、未发布，因此不报告现场验收完成。"
+  },
+  "review": {
+    "missedScope": "初次仅检查手机无横向溢出，遗漏第八入口落入第二行；截图后追加实际按钮边界失败检查并修复。复查只读入口、草稿离开及相互设置说明，完整功能2593项通过。现场页面未验；提交前完整verify含21项性能检查通过；本次不改排班算法或渲染性能机制。",
+    "rootCause": "原帮助分散且以单项操作为主，不能解释不同均衡维度与优先级；旧手机导航还把七个模块数量写死。全文搜索初稿断言只返回一条，未考虑新增关系说明也合法命中。",
+    "earlyDetection": "确认样稿时先列出关系说明与单项说明的验收例子；新增导航时同时核对桌面及手机每个入口真实可见可点，不只检查横向溢出。文案逐项对照当前生效合同，保留不写模型、草稿守卫、同源只读及安全搜索回归。依据离席委托代选：关系说明置顶、同源只读复用及临时查询状态，理由和撤销范围见history本案。 提交检查的原有测试出现过一次15秒边界超时，单项及整套原配置复验通过；具体环境因素未确认，未改测试预算或排班规则。"
+  }
+}

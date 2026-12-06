@@ -377,4 +377,5 @@ export type AppSection =
   | "schedule"
   | "policy"
   | "statistics"
-  | "history";
+  | "history"
+  | "help";

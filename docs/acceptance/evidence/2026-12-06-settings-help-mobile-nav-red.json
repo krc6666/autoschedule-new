@@ -1,0 +1,21 @@
+{
+  "environment": "isolated Chrome; real mounted application; synthetic state; no cloud",
+  "checks": {
+    "navigationAndCollapsedDetails": {
+      "passed": true,
+      "articleCount": 39
+    },
+    "fairnessRelationshipExample": {
+      "passed": true
+    },
+    "spokenAndFullwidthSearch": {
+      "passed": true
+    },
+    "highlightAndSafeEmptyState": {
+      "passed": true
+    }
+  },
+  "status": "failed",
+  "failure": "AssertionError [ERR_ASSERTION]: 手机底部帮助入口必须完整可见\n    at file:///D:/autoschedule-migrate/autoschedule/docs/acceptance/evidence/2026-12-06-settings-help-browser.mjs:95:10\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)",
+  "errors": []
+}

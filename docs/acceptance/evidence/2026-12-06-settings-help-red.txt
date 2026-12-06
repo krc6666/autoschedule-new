@@ -1,0 +1,128 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/shell.test.ts (2 tests | 1 failed) 310ms
+     × keeps the seven work modules in order, followed by help and all data entries 205ms
+ ❯ tests/ui/settings-help.test.ts (6 tests | 6 failed) 187ms
+     × opens from the real navigation and explains settings without changing business data 86ms
+     × searches names, examples and spoken keywords with full-width and case normalization 15ms
+     × combines category and keywords, then clears both from the empty state 17ms
+     × keeps soft goals and automatic hard limits distinct and renders query text safely 16ms
+     × uses the existing leave confirmation when opening help with unsaved rules 19ms
+     × offers the same help to readonly accounts without exposing write commands 33ms
+
+ Test Files  2 failed (2)
+      Tests  7 failed | 1 passed (8)
+   Start at  12:25:00
+   Duration  3.33s (transform 3.70s, setup 0ms, import 4.64s, tests 497ms, environment 816ms)
+
+stderr | tests/ui/shell.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+stderr | tests/ui/settings-help.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > opens from the real navigation and explains settings without changing business data
+AssertionError: 工作台必须有帮助入口: expected null not to be null
+ ❯ openHelp tests/ui/settings-help.test.ts:28:40
+     26|   const app = root.querySelector<AutoscheduleAppElement>("autoschedule…
+     27|   const helpButton = root.querySelector<HTMLButtonElement>('button[tit…
+     28|   expect(helpButton, "工作台必须有帮助入口").not.toBeNull();
+       |                                        ^
+     29|   helpButton!.click();
+     30|   await settleLit();
+ ❯ tests/ui/settings-help.test.ts:46:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > searches names, examples and spoken keywords with full-width and case normalization
+AssertionError: 工作台必须有帮助入口: expected null not to be null
+ ❯ openHelp tests/ui/settings-help.test.ts:28:40
+     26|   const app = root.querySelector<AutoscheduleAppElement>("autoschedule…
+     27|   const helpButton = root.querySelector<HTMLButtonElement>('button[tit…
+     28|   expect(helpButton, "工作台必须有帮助入口").not.toBeNull();
+       |                                        ^
+     29|   helpButton!.click();
+     30|   await settleLit();
+ ❯ tests/ui/settings-help.test.ts:69:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > combines category and keywords, then clears both from the empty state
+AssertionError: 工作台必须有帮助入口: expected null not to be null
+ ❯ openHelp tests/ui/settings-help.test.ts:28:40
+     26|   const app = root.querySelector<AutoscheduleAppElement>("autoschedule…
+     27|   const helpButton = root.querySelector<HTMLButtonElement>('button[tit…
+     28|   expect(helpButton, "工作台必须有帮助入口").not.toBeNull();
+       |                                        ^
+     29|   helpButton!.click();
+     30|   await settleLit();
+ ❯ tests/ui/settings-help.test.ts:85:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > keeps soft goals and automatic hard limits distinct and renders query text safely
+AssertionError: 工作台必须有帮助入口: expected null not to be null
+ ❯ openHelp tests/ui/settings-help.test.ts:28:40
+     26|   const app = root.querySelector<AutoscheduleAppElement>("autoschedule…
+     27|   const helpButton = root.querySelector<HTMLButtonElement>('button[tit…
+     28|   expect(helpButton, "工作台必须有帮助入口").not.toBeNull();
+       |                                        ^
+     29|   helpButton!.click();
+     30|   await settleLit();
+ ❯ tests/ui/settings-help.test.ts:102:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > uses the existing leave confirmation when opening help with unsaved rules
+AssertionError: 工作台必须有帮助入口: expected null not to be null
+ ❯ openHelp tests/ui/settings-help.test.ts:28:40
+     26|   const app = root.querySelector<AutoscheduleAppElement>("autoschedule…
+     27|   const helpButton = root.querySelector<HTMLButtonElement>('button[tit…
+     28|   expect(helpButton, "工作台必须有帮助入口").not.toBeNull();
+       |                                        ^
+     29|   helpButton!.click();
+     30|   await settleLit();
+ ❯ tests/ui/settings-help.test.ts:118:34
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > offers the same help to readonly accounts without exposing write commands
+TypeError: Cannot read properties of null (reading 'click')
+ ❯ tests/ui/settings-help.test.ts:145:65
+    143|     const writes = vi.fn();
+    144|     root.addEventListener("autoschedule-command", writes);
+    145|     root.querySelector<HTMLButtonElement>("[data-readonly-help]")!.cli…
+       |                                                                 ^
+    146|     await settleLit();
+    147|     await search(root, "冷却");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/ui/shell.test.ts > application shell > keeps the seven work modules in order, followed by help and all data entries
+AssertionError: expected [ 'overview', 'config', …(5) ] to deeply equal [ 'overview', 'config', …(6) ]
+
+- Expected
++ Received
+
+@@ -4,7 +4,6 @@
+    "flights",
+    "schedule",
+    "policy",
+    "statistics",
+    "history",
+-   "help",
+  ]
+
+ ❯ tests/ui/shell.test.ts:42:59
+     40|     ].map((button) => button.textContent?.trim());
+     41|
+     42|     expect(APPLICATION_NAVIGATION.map((item) => item.id)).toEqual([
+       |                                                           ^
+     43|       "overview",
+     44|       "config",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
