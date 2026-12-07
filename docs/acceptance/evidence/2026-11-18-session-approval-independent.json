@@ -1,0 +1,17 @@
+{
+  "scope": "Independent parse of synthetic DOM and real rules-page component evidence; not live browser or remote verification",
+  "checks": {
+    "newDeviceHasRejection": true,
+    "newDeviceHasNoEditor": true,
+    "newDeviceHasNoTakeover": true,
+    "originalDraftValue": true,
+    "originalDraftDirty": true,
+    "originalEditorPreserved": true,
+    "originalExitWarning": true,
+    "noCloudUploadOnRejection": true
+  },
+  "sourceHashes": {
+    "docs/acceptance/evidence/2026-11-18-session-approval-rejected.html": "711f1ca989a720e076333c3a4800f1c47bc7bb11b4b9666f421e7a5f71ac9b21",
+    "docs/acceptance/evidence/2026-11-18-session-approval-original-device.json": "ee5511f32722f5a57e24b30a68aeb856b084b7e886787b3db2108a7616952cca"
+  }
+}

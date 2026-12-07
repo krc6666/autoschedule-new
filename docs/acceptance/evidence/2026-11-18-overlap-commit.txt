@@ -1,0 +1,50 @@
+⋯ Backing up original state…
+✔ Done backing up original state (a64e3a0)!
+⋯ Hiding unstaged changes to partially staged files…
+✔ Done hiding unstaged changes to partially staged files!
+⋯ Running tasks for staged files…
+    * — 22 files
+      ⋯ prettier --ignore-unknown --write
+
+✔ prettier --ignore-unknown --write
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Restoring unstaged changes…
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  234 passed (234)
+      Tests  2260 passed (2260)
+   Start at  09:17:20
+   Duration  316.06s (transform 7.95s, setup 0ms, import 47.12s, tests 206.47s, environment 16.66s)
+
+[服务器版 5c1cad5] feat(schedule): check overlapping flight staffing
+ 22 files changed, 1562 insertions(+)
+ create mode 100644 docs/acceptance/2026-11-18-overlap-staffing-check.json
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-browser.json
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-browser.mjs
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-desktop.png
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-final.html
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-focused.txt
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-mobile.png
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-red.txt
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-typecheck.txt
+ create mode 100644 docs/acceptance/evidence/2026-11-18-overlap-verify.txt
+ create mode 100644 src/domain/feedback/overlap-staffing-check.ts
+ create mode 100644 src/ui/components/overlap-staffing-check.ts
+ create mode 100644 tests/domain/overlap-staffing-check.test.ts
+ create mode 100644 tests/helpers/overlap-staffing-fixture.ts
+ create mode 100644 tests/ui/overlap-staffing-check.test.ts

@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-11-17-cloud-history-enable",
+  "title": "补启用公网操作记录及历史版本数据库功能",
+  "startedFrom": "772d24b0d9480a0494c0b49340638ca0c3f85d2e",
+  "expectation": {
+    "example": "Owner公网截图显示操作记录读取报红；同一公网配置的原读取接口返回42501，操作记录和历史版本查询均返回PGRST202。Owner随后明确要求开始修复。",
+    "expected": "补装已存在的两份增量数据库迁移，使已部署网页能读取记录，后续成功云端保存生成操作记录和旧版本；功能启用前无历史不补造。",
+    "unchanged": "完整A/B及共用资料、原保存版本和时间、管理员、公开发布快照、CAS及原保存函数不变；不重新发布网页，不调整排班规则，不修改原迁移。",
+    "fallback": "先导出数据库资料备份。一次事务安装两份迁移；任一步或保留检查失败全部回滚，已有或部分安装则拒绝重复覆盖，重载接口缓存。当前窗口无数据库管理凭据，交付已验证的后台执行文件，由owner执行；未经真实安装/登录查询和保存不标验收。历史教训：本地测试和前端上线不能冒充真实数据库启用；必须独立核对数据保留及原保存链。"
+  },
+  "testedVersion": "b5db78a10138ae2e2dff36dbff90cb444e3d08877bc8eac41491078f867173d1",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "Owner截图是红色读取失败；实际公网公开配置探测原接口存在、新两接口PGRST202；本地基线库同样缺查询函数。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-remote-before.json",
+          "summary": "Live public page configuration: original RPC exists, both new queries PGRST202; no login or writes.",
+          "sha256": "b5964ca2b4b16cd4cadcc6f8eba32abb2e559cf59b914d8065809835aff8c18d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "安装文件实际在本地PostgreSQL执行后查询成功、安装不造历史、班表和配置2项变化独立核对；真实云端另待finalArtifact。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-regression.txt",
+          "summary": "Seven existing database/SDK/app/UI test files, 55 tests passed.",
+          "sha256": "71c3ebe7565155097ead1e97f05f8406806d20d9993fc3ad0d201ae1021552dc"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "同值保存留旧版而不造操作记录、原恢复及旧设备冲突、匿名权限、重复安装拒绝均由本地实际数据库验证；55项既有回归覆盖版本清理与原SDK/UI。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-regression.txt",
+          "summary": "Seven existing database/SDK/app/UI test files, 55 tests passed.",
+          "sha256": "71c3ebe7565155097ead1e97f05f8406806d20d9993fc3ad0d201ae1021552dc"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "安装中途注入失败及保留检查前篡改版本两项反向探针均导致整事务回滚；原两功能表未残留、原资料完全一致。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-probe.mjs",
+          "summary": "Reproducible PostgreSQL installation and failure-injection probe, checks original SQL bodies and source hashes.",
+          "sha256": "52cc02e8d971d837eb77f30a354a5533ded20dc788fa9ea67f0afc7f08248b06"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "实际安装脚本事务内核对原model/version/updated_at、管理员、公开发布及保存函数定义；源SQL原文和来源哈希一致。无新增排班硬规则。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-install.sql",
+          "summary": "One-transaction artifact containing unchanged original migrations; preservation checks and API cache reload.",
+          "sha256": "cb0f63ac8359ee7d0c106f80e2bf54b733b9a91416eb46bb7780f3a6c73e004b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "本地安装前后快照及7文件55项既有数据库/SDK/app/UI回归通过；产品实现和三份原迁移未改；原PROJECT_MAP改动保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-local-proof.json",
+          "summary": "Ten checks through real local PostgreSQL: original data, audit, restore, permissions and atomic install rollback.",
+          "sha256": "d25deb6d72264ba24538d3c27b8a8ab56773f43d8ebbebfdd5435a6ee44ad505"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-regression.txt",
+          "summary": "Seven existing database/SDK/app/UI test files, 55 tests passed.",
+          "sha256": "71c3ebe7565155097ead1e97f05f8406806d20d9993fc3ad0d201ae1021552dc"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "Owner执行报42P01临时核对表不存在后，再次公网只读探测两新RPC均为42501而非PGRST202；随后本机127.0.0.1云端页面截图显示历史版本可读空列表，未见红错。不能证明整体安装、公网页面、资料保留或成功保存后的留档。安装文件标为事故材料、禁止重跑；只读保留/RLS/触发器检查尚未远端执行。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-install.sql",
+          "summary": "One-transaction artifact containing unchanged original migrations; preservation checks and API cache reload.",
+          "sha256": "cb0f63ac8359ee7d0c106f80e2bf54b733b9a91416eb46bb7780f3a6c73e004b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-backup.sql",
+          "summary": "Read-only database data export query; tested on anonymous local fixture.",
+          "sha256": "91e5b7306eed6ff0d9ba83a3e760b04f47662dabef143a1c504372ef9cde2036"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-17-cloud-history-remote-before.json",
+          "summary": "Live public page configuration: original RPC exists, both new queries PGRST202; no login or writes.",
+          "sha256": "b5964ca2b4b16cd4cadcc6f8eba32abb2e559cf59b914d8065809835aff8c18d"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "remote-before.json保存当时公网RPC证据，原读取42501、新两接口PGRST202；本地probe也先断言缺函数，再执行交付SQL并成功查询。",
+    "laterChanges": "安装中途失败、资料校验失败、重复安装、恢复后旧设备覆盖及同值保存均有真实PostgreSQL反向/不变验证；未改网页与业务保存实现。",
+    "finalArtifact": "install.sql保留原两份迁移原文与事故说明；owner执行报42P01后RPC已存在，本机云端页面能读空列表，但没有自动留档和数据保留现场证据。local-proof.json记录本地10项，regression.txt为55项既有回归；backup-verified.json只含真实下载备份的校验摘要，verify-installed.sql只读核对仍待执行。不得以本地成功覆盖现场未验收状态。"
+  },
+  "review": {
+    "missedScope": "已核对公开部署配置、新旧RPC对照、原数据/版本/时间/账号/公开发布/保存函数保留、原子失败和匿名权限；尚缺真实管理执行、登录查询与正常保存证据。",
+    "rootCause": "前端两个入口已部署，但对应云端RPC在真实项目API缓存不可用；旧交付记录仅本地实现且明确远端待启用，不能靠再点保存补装数据库。",
+    "earlyDetection": "以后发布依赖数据库的新入口前，先确认对应迁移状态与真实新RPC存在性，再核对管理员登录读取及正常保存；缺任一项保持未验收，不把前端部署/本地测试当成整体完成。"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-11-17T09:51:30.548594+00:00",
+  "scope": "Read-only anonymous query-existence checks after owner installation attempt. No login, private data, or writes.",
+  "publicPage": "https://krc6666.github.io/autoschedule-new/",
+  "results": [
+    {
+      "rpc": "cloud_load_workspace",
+      "code": "42501",
+      "message": "permission denied for function cloud_load_workspace"
+    },
+    {
+      "rpc": "cloud_list_audit",
+      "code": "42501",
+      "message": "permission denied for function cloud_list_audit"
+    },
+    {
+      "rpc": "cloud_list_workspace_versions",
+      "code": "42501",
+      "message": "permission denied for function cloud_list_workspace_versions"
+    }
+  ],
+  "limitations": "Existing functions with anonymous access denied do not prove authenticated queries, triggers, data preservation, or version capture."
+}

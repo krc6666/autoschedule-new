@@ -1,0 +1,159 @@
+{
+  "scope": "Actual local production page, official Supabase SDK, isolated Chrome contexts, shared synthetic PGlite database; all remote traffic intercepted",
+  "checks": {
+    "originalDraftKeptOnRejection": true,
+    "applicantRejectedWithoutEditor": true,
+    "rejectionDidNotUpload": true,
+    "dirtyRulesBlockHandoff": true,
+    "failedSaveDoesNotHandoff": true,
+    "saveThenHandoff": true,
+    "applicantReadsNewRules": true,
+    "cancelDoesNotHandoff": true,
+    "expiryDoesNotHandoff": true,
+    "noPageErrors": true
+  },
+  "rpcCalls": [
+    {
+      "device": "A",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_load_workspace"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_request_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_decide_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_request_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_save_workspace_locked"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_save_workspace_locked"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_decide_editor_request"
+    },
+    {
+      "device": "A",
+      "rpc": "cloud_release_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_load_workspace"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_request_editor_session"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_cancel_editor_request"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_release_editor_session"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_acquire_editor_session"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_request_editor_session"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "B",
+      "rpc": "cloud_poll_editor_request"
+    },
+    {
+      "device": "C",
+      "rpc": "cloud_poll_editor_request"
+    }
+  ],
+  "realSupabase": false,
+  "realPhysicalDevices": false
+}

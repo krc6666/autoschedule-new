@@ -1,0 +1,93 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/editor-session-approval-database.test.ts (8 tests | 8 failed) 2047ms
+     × blocks forced takeover even when an older client passes true 27ms
+     × keeps the first editor active after rejection and reports rejection to the applicant 6ms
+     × only lets the current holder approve and rejects old writes after handoff 5ms
+     × does not turn request expiry into permission and rejects a late approval 4ms
+     × cancels an applicant request and makes a late decision harmless 5ms
+     × is idempotent and allows only one pending applicant 3ms
+     × does not silently transfer an unanswered request when the holder lease expires 4ms
+     × protects requests from direct access and anonymous calls 3ms
+npm.cmd : 
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/infrastructure/editor-session-approv ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > blocks for
+ced takeover even when an older client passes true
+AssertionError: promise resolved "{ rows: [ { …(1) } ], …(4) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "affectedRows": 0,
++   "command": "SELECT",
++   "fields": [
++     {
++       "dataTypeID": 3802,
++       "name": "cloud_acquire_editor_session",
++     },
++   ],
++   "rowCount": 1,
++   "rows": [
++     {
++       "cloud_acquire_editor_session": {
++         "expiresAt": "2026-11-18T09:23:27.125+00:00",
++       },
++     },
++   ],
+  }
+
+ ❯ tests/infrastructure/editor-session-approval-database.test.ts:50:39
+     48|
+     49|   it("blocks forced takeover even when an older client passes true", a…
+     50|     await expect(acquire(second, true)).rejects.toThrow("SESSION_ACTIV…
+       |                                       ^
+     51|     await rpc("cloud_touch_editor_session", [first]);
+     52|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > keeps the 
+first editor active after rejection and reports rejection to the applicant
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > only lets 
+the current holder approve and rejects old writes after handoff
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > does not t
+urn request expiry into permission and rejects a late approval
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > cancels an
+ applicant request and makes a late decision harmless
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > is idempot
+ent and allows only one pending applicant
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > does not s
+ilently transfer an unanswered request when the holder lease expires
+ FAIL  tests/infrastructure/editor-session-approval-database.test.ts > server-authoritative editor handoff > protects r
+equests from direct access and anonymous calls
+error: function public.cloud_request_editor_session(unknown, unknown) does not exist
+ ❯ pe.Oe node_modules/@electric-sql/pg-protocol/src/parser.ts:433:47
+ ❯ pe.tt node_modules/@electric-sql/pg-protocol/src/parser.ts:218:8
+ ❯ pe.parse node_modules/@electric-sql/pg-protocol/src/parser.ts:99:38
+ ❯ q.Ce node_modules/@electric-sql/pglite/src/pglite.ts:795:25
+ ❯ node_modules/@electric-sql/pglite/src/pglite.ts:746:15
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:5417191
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2185286
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2215102
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:2215667
+ ❯ null.<anonymous> wasm:/wasm/022a9842:1:5074842
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  17:21:53
+   Duration  3.84s (transform 1.18s, setup 0ms, import 1.40s, tests 2.05s, environment 0ms)
+

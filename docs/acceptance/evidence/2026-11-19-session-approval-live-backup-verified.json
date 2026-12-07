@@ -1,0 +1,9 @@
+{
+  "verified": true,
+  "source": "Owner-exported CSV from the live Supabase project, verified locally",
+  "blocks": 63,
+  "tables": 7,
+  "payloadBytes": 9180985,
+  "payloadSha256": "2eec75201b5c3089840b0db79ca737f9fe1f9c5a13e85b796b7576aa4dc48c16",
+  "csvSha256": "91eba3b022012937399222051e1d598c069abce83ba69206858116455ad42b07"
+}

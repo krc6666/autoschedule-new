@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-11-17T09:08:34.207951+00:00",
+  "scope": "Read-only anonymous RPC existence checks against the current public page configuration; no authentication or data writes",
+  "publicPage": "https://krc6666.github.io/autoschedule-new/",
+  "sqlEditor": "https://supabase.com/dashboard/project/dsadghxfsxdlpkpxmxhq/sql/new",
+  "results": [
+    {
+      "rpc": "cloud_load_workspace",
+      "code": "42501",
+      "message": "permission denied for function cloud_load_workspace"
+    },
+    {
+      "rpc": "cloud_list_audit",
+      "code": "PGRST202",
+      "message": "Could not find the function public.cloud_list_audit without parameters in the schema cache"
+    },
+    {
+      "rpc": "cloud_list_workspace_versions",
+      "code": "PGRST202",
+      "message": "Could not find the function public.cloud_list_workspace_versions without parameters in the schema cache"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "backupFilePresent": true,
+  "backupBytes": 3942937,
+  "backupSha256": "6b210f57f7b3e1b442a0ff93646710ab80fb526b31bb43edfea8d8cd9d75e822",
+  "validDatabaseBackup": true,
+  "postgresDigestRoundTripPassed": true,
+  "personalContentsNotExported": true,
+  "remotePreservationNotYetChecked": true
+}

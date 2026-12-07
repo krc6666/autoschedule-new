@@ -2,8 +2,8 @@
   "date": "2026-11-18",
   "current": [
     {
-      "id": "assignment-mwk8kqfl-r3m9qq",
-      "flightId": "historical-2026-11-18-flight-cx937",
+      "id": "assignment-mxa111kd-qvnxus",
+      "flightId": "historical-2026-11-18-flight-cx937-CX937",
       "flightNo": "CX937",
       "positionRuleId": "position-cx937-%E7%9D%A3%E5%AF%BC",
       "position": "督导",
@@ -23,7 +23,7 @@
     }
   ],
   "history": {
-    "id": "history-mwk8kqg0-jktouf",
+    "id": "history-mxa111kz-hx87qc",
     "date": "2026-11-18",
     "flightNo": "CX937",
     "position": "督导",
@@ -32,6 +32,7 @@
     "startTime": "08:20",
     "endTime": "09:20",
     "flightCutoffTime": "10:20",
+    "flightStartTime": "08:30",
     "workHours": 2,
     "fatiguePoints": 3,
     "remark": "历史保存的新备注",
@@ -45,7 +46,7 @@
     }
   },
   "flight": {
-    "id": "historical-2026-11-18-flight-cx937",
+    "id": "historical-2026-11-18-flight-cx937-CX937",
     "flightNo": "CX937",
     "startTime": "08:20",
     "endTime": "10:20",
@@ -54,7 +55,7 @@
     "remark": "到岗08:05"
   },
   "configHistory": {
-    "id": "history-mwk8kqg0-jktouf",
+    "id": "history-mxa111kz-hx87qc",
     "date": "2026-11-18",
     "flightNo": "CX937",
     "position": "督导",
@@ -63,6 +64,7 @@
     "startTime": "08:20",
     "endTime": "09:20",
     "flightCutoffTime": "10:20",
+    "flightStartTime": "08:30",
     "workHours": 2,
     "fatiguePoints": 3,
     "remark": "历史保存的新备注",

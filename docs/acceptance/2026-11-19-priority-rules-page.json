@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-11-19-priority-rules-page",
+  "title": "规则内新增重点岗位独立子页面",
+  "startedFrom": "0367f0414cf8b9d52af803ba3da9d448e7a5c1a9",
+  "expectation": {
+    "example": "进入规则后点击重点岗位，集中查看普通重点集合、轮岗参数、末班航班范围及跨工作日恢复目标。",
+    "expected": "通用规则与重点岗位分开显示；全局搜索覆盖两个子页，清空后回到选中的子页。",
+    "unchanged": "复用PolicyEditingSession及原命令，统一保存、放弃、未保存提醒、组隔离及存储格式不变。遵循2026-11-16规则整页草稿历史案例。",
+    "fallback": "保存失败保留草稿；仅布局变动，撤回UI即可恢复原入口，现有配置不迁移、不丢失。"
+  },
+  "testedVersion": "edb8d2b5058a80251822f14d1784018509a1f417847e4854b1ba88dddb95a353",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "新增子页隔离与跨页草稿两项在修改前均因入口不存在失败，修改后通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-red.txt",
+          "summary": "修改前2项失败：缺少子页按钮与面板。",
+          "sha256": "4c0dffde63d34fc6d8ff000c2840e8252750851f5668e9c0e331a1b28692d94f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "通用与重点子页互斥显示，重点页含普通集合、末班航班范围及恢复目标，无工时控件混入，控件唯一且仅一个保存栏。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "搜索覆盖两个子页，清空回到所选子页；重点集合新增、过期末班范围取消及恢复强度原命令继续通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "切换子页不会保存或清除草稿，跨页统一保存/放弃通过；原无效保存、未失焦、切组与云端保存保护回归通过。排班后置路径未改动。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-functional.txt",
+          "summary": "完整功能测试实际运行输出；以日志末尾通过计数为准。",
+          "sha256": "ba0337d292f5ef771b32c2c607e9b7b2f0bab6b6edaa1c4d4bed95f81293f2e5"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "类型检查及生产构建通过；领域、持久化、Excel及云端数据合同未改动，完整功能回归提供周边保护。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-build.txt",
+          "summary": "tsc与Vite生产构建成功，保留既有求解器浏览器外部化及chunk体积提示。",
+          "sha256": "96d1cd8527d41b15b7adc3e43531f8ed6748c26e8402b175d90b25174fb09f99"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-functional.txt",
+          "summary": "完整功能测试实际运行输出；以日志末尾通过计数为准。",
+          "sha256": "ba0337d292f5ef771b32c2c607e9b7b2f0bab6b6edaa1c4d4bed95f81293f2e5"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "唯一草稿仍属PolicyEditingSession，设置只移动UI，统一保存与失败保留路径沿原命令，完整功能测试通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-functional.txt",
+          "summary": "完整功能测试实际运行输出；以日志末尾通过计数为准。",
+          "sha256": "ba0337d292f5ef771b32c2c607e9b7b2f0bab6b6edaa1c4d4bed95f81293f2e5"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "本地生产构建及DOM自动交互已验证；尚未得到owner实际浏览器页面核对证据，未自行浏览器操作、推送或部署。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-build.txt",
+          "summary": "tsc与Vite生产构建成功，保留既有求解器浏览器外部化及chunk体积提示。",
+          "sha256": "96d1cd8527d41b15b7adc3e43531f8ed6748c26e8402b175d90b25174fb09f99"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-priority-rules-targeted.txt",
+          "summary": "3个文件33项测试通过，覆盖新子页隔离、跨页搜索、草稿保存/放弃及既有规则页编辑生命周期。",
+          "sha256": "76c9bd594f2afe4451a236654f60ef135f3182480ca583b3a8afe080d456b766"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red日志保留原入口缺失的2项失败；targeted日志显示修改后33项通过。",
+    "laterChanges": "分类切换、搜索重渲染和统一保存可能丢草稿，跨页保存/放弃与原生命周期回归证明保留；没有改动排班后置流程。",
+    "finalArtifact": "本次生产dist已构建，build与targeted日志对应本次代码；真实页面尚未验收，不能据此宣称线上已完成。"
+  },
+  "review": {
+    "missedScope": "已核对普通集合、四个频率参数、末班范围/界线/开关及恢复目标，均在重点子页；移动端观感及owner现场页面效果未验。",
+    "rootCause": "原页面按组件顺序堆放设置，未按普通/末班重点岗位使用目的提供集中入口；此次不涉及排班算法故障。",
+    "earlyDetection": "布局调整前先列所有入口与唯一编辑会话，保留子页隔离、控件唯一及切页后草稿仍可统一保存的失败测试。"
+  },
+  "linkageReview": {
+    "status": "automatic_checks_passed",
+    "scope": "规则输入、保存、岗位识别、统计表、月份、计次、修正、Excel及本地恢复；真实页面未验",
+    "evidence": [
+      {
+        "path": "docs/acceptance/evidence/2026-11-19-priority-linkage-probe.txt",
+        "sha256": "cae06a1e3959b90041d9c3219cfc1fd0a41881c0075ae8b7db4b1bf1dc764d53"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-11-19-priority-linkage-regression.txt",
+        "sha256": "f68e6e4574a0bdf3aedc4b957b8e63af2540d4ea33f61fc4a6f4b9569f48dcd2"
+      },
+      {
+        "path": "docs/acceptance/evidence/2026-11-19-priority-linkage-review.md",
+        "sha256": "24f4cfacb6f605c530eaeec463cf25270b28eff2d744cfae5682f6f73542880c"
+      }
+    ]
+  }
+}

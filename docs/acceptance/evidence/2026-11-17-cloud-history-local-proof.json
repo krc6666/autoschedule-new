@@ -1,0 +1,15 @@
+{
+  "environment": "Local PGlite/PostgreSQL; not remote installation or browser acceptance",
+  "checks": {
+    "missingQueriesReproduced": true,
+    "backupQueryAndOriginalDataPreserved": true,
+    "installedWithoutFabricatingHistory": true,
+    "scheduleAndConfigurationChangesAudited": true,
+    "sameValueSaveArchivesWithoutFakeAudit": true,
+    "restoreAndOldDeviceConflictPreserved": true,
+    "repeatInstallRejectedWithoutDataChange": true,
+    "anonymousAccessStillDenied": true,
+    "installFailureRollsBackBothMigrations": true,
+    "preservationFailureRollsBackBothMigrations": true
+  }
+}

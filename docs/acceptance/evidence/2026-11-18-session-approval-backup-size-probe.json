@@ -1,0 +1,47 @@
+{
+  "scope": "Synthetic local PGlite only; remote execution and actual data size unknown",
+  "querySha256": "0b0e77d7d00d9e77063690ab1a09eaae013a9f641e582f45e9ccee9fa84bff83",
+  "checks": {
+    "runsInReadOnlyTransaction": true,
+    "returnsSevenMetadataRows": true,
+    "noPrivateColumns": true,
+    "existingDataUnchanged": true
+  },
+  "result": [
+    {
+      "table_name": "autoschedule_admin",
+      "storage_size": "16 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "autoschedule_audit_changes",
+      "storage_size": "16 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "autoschedule_audit_entries",
+      "storage_size": "24 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "autoschedule_editor_sessions",
+      "storage_size": "16 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "autoschedule_publications",
+      "storage_size": "24 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "autoschedule_workspace",
+      "storage_size": "16 kB",
+      "estimated_rows": 0
+    },
+    {
+      "table_name": "schedule_versions",
+      "storage_size": "24 kB",
+      "estimated_rows": 0
+    }
+  ]
+}

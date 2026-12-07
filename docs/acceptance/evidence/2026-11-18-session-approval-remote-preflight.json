@@ -1,0 +1,69 @@
+{
+  "scope": "Unauthenticated public checks only; no business data or authenticated state read",
+  "rpc": [
+    {
+      "rpc": "cloud_load_workspace",
+      "status": 401,
+      "code": "42501",
+      "availableToAnonymous": false,
+      "exists": true
+    },
+    {
+      "rpc": "cloud_list_audit",
+      "status": 401,
+      "code": "42501",
+      "availableToAnonymous": false,
+      "exists": true
+    },
+    {
+      "rpc": "cloud_list_workspace_versions",
+      "status": 401,
+      "code": "42501",
+      "availableToAnonymous": false,
+      "exists": true
+    },
+    {
+      "rpc": "cloud_acquire_editor_session",
+      "errorType": "URLError"
+    },
+    {
+      "rpc": "cloud_poll_editor_request",
+      "status": 404,
+      "code": "PGRST202",
+      "availableToAnonymous": false,
+      "exists": false
+    },
+    {
+      "rpc": "cloud_request_editor_session",
+      "status": 404,
+      "code": "PGRST202",
+      "availableToAnonymous": false,
+      "exists": false
+    },
+    {
+      "rpc": "cloud_decide_editor_request",
+      "status": 404,
+      "code": "PGRST202",
+      "availableToAnonymous": false,
+      "exists": false
+    }
+  ],
+  "page": {
+    "url": "https://krc6666.github.io/autoschedule-new/",
+    "status": 200,
+    "scripts": ["./assets/index-DG4NhJ_1.js"],
+    "htmlSha256": "813a957c88177fc5a13ee9b6dbb05518317bf510904120790469bb7e632d22d1",
+    "entrySha256": "fe7fb99d68f9f1e0fb0bc54fb43759fbda21ae0aa55cc5f827d100c90393fc84",
+    "cloudChunks": ["cloud-application-hnQlGhZF.js"],
+    "cloudChunkSha256": "80b5cad8d4d99d3648c4e3642397f544eb52054d7bb038a78cd112eec033d788",
+    "hasOldTakeoverCommand": true,
+    "hasApprovalCommand": false,
+    "hasRequestRpc": false
+  },
+  "authSingleSessionSetting": "not accessible with publishable key",
+  "singleEditorRetry": {
+    "status": 401,
+    "code": "42501",
+    "exists": true
+  }
+}

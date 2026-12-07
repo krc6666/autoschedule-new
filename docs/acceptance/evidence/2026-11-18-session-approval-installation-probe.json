@@ -1,0 +1,71 @@
+{
+  "scope": "Local synthetic PostgreSQL only; this query has not run on the real project",
+  "querySha256": "30ec5111da77c746d7bf66e43d5c4f0be8df2a2d553d0a21905b8ea3fbbb0293",
+  "checks": {
+    "backupIncludesExistingDataAndOldFunction": true,
+    "missingMigrationRejected": true,
+    "correctInstallationAccepted": true,
+    "tableGrantLeakRejected": true,
+    "functionGrantLeakRejected": true
+  },
+  "installed": {
+    "ready": true,
+    "session_tables": [
+      {
+        "name": "public.autoschedule_editor_sessions",
+        "installed": true,
+        "rls_enabled": true,
+        "anonymous_denied": true,
+        "direct_client_access_denied": true
+      },
+      {
+        "name": "public.autoschedule_editor_requests",
+        "installed": true,
+        "rls_enabled": true,
+        "anonymous_denied": true,
+        "direct_client_access_denied": true
+      }
+    ],
+    "approval_functions": [
+      {
+        "installed": true,
+        "signature": "public.cloud_request_editor_session(text,text)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      },
+      {
+        "installed": true,
+        "signature": "public.cloud_poll_editor_request(text,text)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      },
+      {
+        "installed": true,
+        "signature": "public.cloud_decide_editor_request(text,text,boolean)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      },
+      {
+        "installed": true,
+        "signature": "public.cloud_cancel_editor_request(text,text)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      },
+      {
+        "installed": true,
+        "signature": "public.cloud_lock_editor_account(text)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      },
+      {
+        "installed": true,
+        "signature": "public.cloud_editor_request_json(public.autoschedule_editor_requests)",
+        "anonymous_denied": true,
+        "authenticated_scope_correct": true
+      }
+    ],
+    "forced_takeover_blocked": true,
+    "live_two_device_acceptance": "Not checked: run the browser scenario after deployment",
+    "auth_single_session_setting": "Not checked: inspect Auth settings separately"
+  }
+}

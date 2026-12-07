@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: one-row preflight returns size only and cannot pass as a backup
+ok 1 - one-row preflight returns size only and cannot pass as a backup
+  ---
+  duration_ms: 2575.0108
+  type: 'test'
+  ...
+# Subtest: same read-only statement exports the original scope and all 112 audit rows
+ok 2 - same read-only statement exports the original scope and all 112 audit rows
+  ---
+  duration_ms: 1298.1191
+  type: 'test'
+  ...
+# Subtest: truncated, duplicate, reordered and corrupted blocks cannot pass
+ok 3 - truncated, duplicate, reordered and corrupted blocks cannot pass
+  ---
+  duration_ms: 135.7096
+  type: 'test'
+  ...
+# Subtest: invalid UTF-8 fails even with a matching hash
+ok 4 - invalid UTF-8 fails even with a matching hash
+  ---
+  duration_ms: 0.5133
+  type: 'test'
+  ...
+# Subtest: the validator rejects a block transplanted from a different snapshot
+ok 5 - the validator rejects a block transplanted from a different snapshot
+  ---
+  duration_ms: 338.8128
+  type: 'test'
+  ...
+# Subtest: an oversized snapshot exposes no payload even in export mode
+ok 6 - an oversized snapshot exposes no payload even in export mode
+  ---
+  duration_ms: 549.5021
+  type: 'test'
+  ...
+# Subtest: CLI reads a saved CSV and prints only hashes and counts
+ok 7 - CLI reads a saved CSV and prints only hashes and counts
+  ---
+  duration_ms: 384.7163
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5500.3377

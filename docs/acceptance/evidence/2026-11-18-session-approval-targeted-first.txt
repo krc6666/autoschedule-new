@@ -1,0 +1,57 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+npm.cmd : stderr | tests/ui/editor-session-approval.test.ts
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/infrastructure/editor-session-approv ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/...pproval.test.ts:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/editor-session-approval.test.ts (11 tests | 2 failed) 481ms
+     × rejects an applicant without saving, closing, or losing the current input 19ms
+     × cancels waiting on logout and ignores a late approval response 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/editor-session-approval.test.ts > login approval in the cloud application > rejects an applicant withou
+t saving, closing, or losing the current input
+AssertionError: expected undefined to be truthy
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/ui/editor-session-approval.test.ts:170:20
+    168|       (b) => b.textContent === "拒绝登录"
+    169|     )!;
+    170|     expect(reject).toBeTruthy();
+       |                    ^
+    171|     reject.click();
+    172|     await settle();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ui/editor-session-approval.test.ts > login approval in the cloud application > cancels waiting on logout a
+nd ignores a late approval response
+AssertionError: expected "vi.fn()" to be called once, but got 2 times
+ ❯ tests/ui/editor-session-approval.test.ts:328:55
+    326|     await vi.advanceTimersByTimeAsync(3000);
+    327|     await b.command({ type: "logout" });
+    328|     expect(peer.fixture.backend.cancelSessionRequest).toHaveBeenCalled…
+       |                                                       ^
+    329|     finish({ ...incoming, status: "approved" });
+    330|     await settle();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  2 failed | 103 passed (105)
+   Start at  17:38:53
+   Duration  18.80s (transform 4.02s, setup 0ms, import 6.93s, tests 7.54s, environment 1.96s)
+

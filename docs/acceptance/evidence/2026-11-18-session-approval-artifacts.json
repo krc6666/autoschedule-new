@@ -1,0 +1,9 @@
+{
+  "scope": "Local production build and SQL only; not installed or deployed",
+  "sha256": {
+    "supabase/migrations/202611180001_editor_session_approval.sql": "31e55fb104034fe8d06944f32e414ba4c38ee69712425634696b694dc16a6558",
+    "dist/index.html": "d208b5fa629c1a40ea8bfb7ee050da967b989bd1b51dd4ea52fd35a4ef5b2ddc",
+    "dist/assets/cloud-application-CcCcNEo3.js": "be4eb36076bb1525a34e08fe9d5fac4e54a0ac0f0f3d98df7d9644dc61b10584",
+    "dist/assets/supabase-backend-CMIJLyGG.js": "d8cc43b4df9e31ca706191e33f42f0093de9ed028b87f43a3869870deaf9e57b"
+  }
+}

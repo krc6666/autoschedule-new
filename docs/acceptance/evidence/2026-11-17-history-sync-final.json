@@ -53,7 +53,8 @@
       "人员编号": "2",
       "人工调整证据": "{\"assignmentRemarks\":{\"remark\":\"\",\"manualRemark\":\"历史保存的新备注\"},\"countBaseline\":{\"staffId\":\"1\",\"staffName\":\"同步测试人员1\"}}",
       "出勤时段": "",
-      "引导安排": ""
+      "引导安排": "",
+      "航班开始时间": "08:30"
     }
   ],
   "otherGroupPreserved": true

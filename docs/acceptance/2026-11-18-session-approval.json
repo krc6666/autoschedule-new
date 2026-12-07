@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-11-18-session-approval",
+  "title": "原设备确认登录申请及安全交接（免费数据库轮询方案）",
+  "startedFrom": "e2fc4c52233a6d1c787405c056b5f6626f0404c3",
+  "expectation": {
+    "example": "A正在编辑且有未保存内容；B登录同一账号，等待A决定；A拒绝则继续编辑，B收到拒绝。A允许时先保存成功再交接。",
+    "expected": "原设备显示登录申请并可拒绝；服务器拒绝直接接管；等待超时不授予使用权；允许交接仅在草稿已处理和云端保存成功后发生。",
+    "unchanged": "排班规则、A/B组、Excel、本地版、公开班表、管理员权限与云端CAS不变；保留现有90秒会话过期，申请超时不等于会话过期。",
+    "fallback": "未回应/拒绝/保存失败/请求取消均不交接；网络或会话失效保留页面及草稿并暂停写入，禁止旧设备覆盖新版本。远端安装及双设备现场另验。"
+  },
+  "testedVersion": "0f7994d7644d548cabc967aa4e3806049680f91e70bb9a5ea1defb74094f644b",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "改前SQL8项失败，证明旧强制接管仍成功且缺少申请协议；UI3项失败证明原设备被销毁且仍有接管入口。改后完整功能验证通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-red.txt",
+          "sha256": "974c4c74fcb05323aa6f4e1d9aa4698e23aca4e62aaddb47a145e7ef11b36aeb",
+          "summary": "修改前数据库8项失败，包含p_takeover=true绕过原设备。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-ui-red.txt",
+          "sha256": "6096c5760191342883f1ae9d79be3aab5c7489fa5605e765b669e33e15cb7675",
+          "summary": "修改前UI3项失败、35项通过。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "最终类型检查、240文件2311项功能及生产构建退出0。"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "数据库拒绝/批准协议、SDK和两端UI已接通；真实规则页未失焦输入、拒绝后原编辑器/草稿/离开提醒均有本地组件回归。 Owner authorized isolated Chrome validation: actual production page/SDK/shared local SQL now passes 10 checks including unsaved rule input and handoff.",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "最终全量含数据库10项、页面11项、轮询3项及SDK5项新回归。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-original-device.json",
+          "sha256": "ee5511f32722f5a57e24b30a68aeb856b084b7e886787b3db2108a7616952cca",
+          "summary": "真实规则页组件输入8保持dirty，同一编辑器、离开提醒和拒绝未上传。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-verify.txt",
+          "sha256": "83dfef08e733cc5cf7010338c88088ec6ca68d00773286241b739317786cdd03",
+          "summary": "Final verify exit 0: typecheck, 240 files/2311 functional tests, 7 files/19 performance tests, production build."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser.json",
+          "sha256": "2aa8b4d2e75244fa34cfd2a456b118bb52b2179090f13b66d4ac92f03dacee4f",
+          "summary": "10 actual Chrome checks on local production entry with official SDK and shared synthetic PGlite; all external traffic intercepted."
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖申请超时、取消、幂等/另一申请占用、持有者租约过期、越权、保存失败、规则草稿和进行中操作阻止交接。业务不进入求解/大规模分支，不适用排班性能夹具。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "最终全量包含所有协议和失败分支。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-verify.txt",
+          "sha256": "83dfef08e733cc5cf7010338c88088ec6ca68d00773286241b739317786cdd03",
+          "summary": "Final verify exit 0: typecheck, 240 files/2311 functional tests, 7 files/19 performance tests, production build."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser.json",
+          "sha256": "2aa8b4d2e75244fa34cfd2a456b118bb52b2179090f13b66d4ac92f03dacee4f",
+          "summary": "10 actual Chrome checks on local production entry with official SDK and shared synthetic PGlite; all external traffic intercepted."
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "原设备拒绝后再发旧允许命令无效；等待取消后的迟到批准、旧轮询代次响应及慢请求重叠均被隔离。心跳失败保留输入、暂停写入，重新验证不重新挂载编辑器。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "后置取消/迟到/重连和不丢草稿回归通过。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-verify.txt",
+          "sha256": "83dfef08e733cc5cf7010338c88088ec6ca68d00773286241b739317786cdd03",
+          "summary": "Final verify exit 0: typecheck, 240 files/2311 functional tests, 7 files/19 performance tests, production build."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser.json",
+          "sha256": "2aa8b4d2e75244fa34cfd2a456b118bb52b2179090f13b66d4ac92f03dacee4f",
+          "summary": "10 actual Chrome checks on local production entry with official SDK and shared synthetic PGlite; all external traffic intercepted."
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "数据库是唯一授权事实：旧takeover参数不能覆盖活跃租约；批准后旧设备保存/发布/恢复和旧保存签名被拒绝，旧设备释放不删除新租约，CAS及合法发布/历史恢复保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "最终数据库及全量功能验证。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-artifacts.json",
+          "sha256": "049f9823810ad9021b85ec1eb54a429d69d64037c71d76bc662a7a61e40f7cb2",
+          "summary": "本次SQL及生产云端模块哈希。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-verify.txt",
+          "sha256": "83dfef08e733cc5cf7010338c88088ec6ca68d00773286241b739317786cdd03",
+          "summary": "Final verify exit 0: typecheck, 240 files/2311 functional tests, 7 files/19 performance tests, production build."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-installation-probe.json",
+          "sha256": "a3beafcce6fad37092fd2f60a6481b19c6c00ac84213121c7b8d3e175d8eea38",
+          "summary": "5 local checks of backup structure, missing/correct installation and permissions. Not real project evidence."
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "增量安装前后已有工作区、历史版本、审计、管理员及活跃租约完全一致；排班/Worker/WASM/Excel/localStorage/公开读取沿原实现，完整功能验证通过。原812份跟踪证据恢复并核对到测试前字节。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-l2.txt",
+          "sha256": "844f5ef2ad4ab2663907092101b235945945a71e4fd52ed9d739d1d963dda820",
+          "summary": "类型检查、全部功能与生产构建通过；本次未改变求解性能链，未运行性能或提交verify。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-verify.txt",
+          "sha256": "83dfef08e733cc5cf7010338c88088ec6ca68d00773286241b739317786cdd03",
+          "summary": "Final verify exit 0: typecheck, 240 files/2311 functional tests, 7 files/19 performance tests, production build."
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "本地 Chrome 10 项及完整 verify 通过。真实项目的 CSV 已在本机核验。Owner 报告数据库安装核对返回 ready: true，并确认 Enforce single session per user 已关闭。仍待新版前端连接真实项目的审批验证、公网发布及双设备验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-independent.json",
+          "sha256": "212d680a2ddd9bf0165a34e3cc692fc5cecf68966a5485fb332f21f4457d2459",
+          "summary": "独立解析8项本地DOM/JSON检查通过，不冒充真实浏览器。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-artifacts.json",
+          "sha256": "049f9823810ad9021b85ec1eb54a429d69d64037c71d76bc662a7a61e40f7cb2",
+          "summary": "可供后续安装/发布的本地SQL及生产模块指纹。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser.json",
+          "sha256": "2aa8b4d2e75244fa34cfd2a456b118bb52b2179090f13b66d4ac92f03dacee4f",
+          "summary": "10 actual Chrome checks on local production entry with official SDK and shared synthetic PGlite; all external traffic intercepted."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-remote-preflight.json",
+          "sha256": "ccb009247bac809787f981e781a4555d158d41cae0e6bb82e18c7f34202d105d",
+          "summary": "Anonymous remote checks: base lease RPC exists, approval RPCs absent; public page still has old takeover and no approval command."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser-a-refused.png",
+          "sha256": "233b8b8f95b0d77b56798785ca9fef8b2393f27480846540f3258dd4e6ddab67",
+          "summary": "Synthetic local production Chrome screenshot; visually inspected, no owner data."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser-b-rejected.png",
+          "sha256": "5d5781f435c5803108a56a218a78c83b69ba63ed01c7d9ba1c3d1547b95286cd",
+          "summary": "Synthetic local production Chrome screenshot; visually inspected, no owner data."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-browser-b-approved.png",
+          "sha256": "cdda38163923c8465f98b08db0c032577910ddc1d50ca1b2e1006d6e80124e30",
+          "summary": "Synthetic local production Chrome screenshot; visually inspected, no owner data."
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-backup-size-probe.json",
+          "sha256": "0b75110e226daa270227e4650d3fe24d240f051aba7d373a664844aee0899687",
+          "summary": "本地PGlite的大小诊断返回7行元数据，不改变已有资料。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-18-session-approval-bounded-backup-test.txt",
+          "sha256": "13c070e46ea5e276d6f04bb008b00a7b18d74cdaaa78b958e633b59e98dcdd52",
+          "summary": "合成PGlite及本机CSV命令行7项通过：同一快照覆盖原范围、拒绝截断与损坏、混入心跳块和容量超限。不是现场导出证据。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-session-approval-compressed-backup-test.txt",
+          "sha256": "b2a81f1de4e394b1fc6e1d372588cbe6caca37c00c3c229a683d09de7748e721",
+          "summary": "超过 9 MB 的合成资料经同一快照压缩、CSV 导出及本机解包校验，7 项通过。"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-session-approval-live-backup-verified.json",
+          "sha256": "1fca038b0d7c7f475c3747cce1ee26feea82fad17b36683739a99684aad63235",
+          "summary": "真实项目压缩导出成功。原始下载在本机通过块数、顺序、编码、原文长度和哈希核验，覆盖七张表及旧会话函数。"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "原协议允许p_takeover=true，UI心跳失败销毁编辑器；改前SQL/UI失败记录及改后L2完整验证分别证明。现场是否曾点击接管或Auth先撤销仍未知。",
+    "laterChanges": "申请取消、轮询迟到、交接保存失败、旧客户端和旧设备后置写入均可破坏结果，已由SQL/UI/轮询反向测试覆盖；数据库继续按租约和CAS最终阻断。",
+    "finalArtifact": "本地生产入口的 Chrome 双窗口通过 10 项检查。Owner 提供真实项目数据库安装核对结果 ready: true。公网前端及物理双设备审批尚未取得验收证据。"
+  },
+  "review": {
+    "missedScope": "本地浏览器覆盖了申请和交接，真实导出已单独校验，项目 Auth 设置由 owner 确认。仍需核对真实项目的审批交互和上线后的双设备结果。",
+    "rootCause": "原设计将新设备的接管意愿直接当作服务器授权，旧页面失去租约后又销毁尚有规则草稿的编辑器；正式Store恢复副本不能涵盖所有未提交输入。现场触发路径仍未确证。",
+    "earlyDetection": "迁移前先做无资料的一行精确容量预检，再核验原始CSV的块数、顺序、编码和哈希；上线验收单独核对真实Auth策略、数据库RPC和两设备拒绝/允许结果。"
+  },
+  "automaticVerification": {
+    "typecheckExit": 0,
+    "functionalFiles": 240,
+    "functionalTests": 2311,
+    "testExit": 0,
+    "buildExit": 0,
+    "maxWorkers": 1,
+    "performance": "Passed: 7 files, 19 tests; 555.23 seconds, Windows single worker, unchanged thresholds.",
+    "verify": "Passed: npm.cmd run verify exit 0; 2311 functional, 19 performance, typecheck and production build.",
+    "performanceFiles": 7,
+    "performanceTests": 19,
+    "browserChecks": 10,
+    "browser": "Actual isolated Chrome production entry with synthetic local database; not live Supabase or physical devices."
+  },
+  "externalActions": {
+    "commit": false,
+    "push": false,
+    "deployment": false,
+    "cloudMigration": true,
+    "cloudMigrationEvidence": "2026-11-19：owner 在真实 Supabase 项目执行迁移后报告只读核对返回 ready: true。",
+    "authConfigurationEvidence": "2026-11-19：owner 在真实 Supabase 项目确认 Enforce single session per user 关闭。",
+    "actualBrowserAcceptance": true,
+    "browserScope": "Local isolated Chrome only; external traffic intercepted",
+    "remotePreflight": true
+  },
+  "dashboardBackup": {
+    "status": "verified",
+    "observed": "原导出页面崩溃，原未压缩备份超过上限。压缩预检显示 READY，owner 导出的原始 CSV 经本机核验完整，63 个分块，解包后 9,180,985 字节。",
+    "hypotheses": [
+      "Large aggregated result rendering",
+      "Browser tab failure independent of payload",
+      "Query execution failure; no SQL error evidence yet"
+    ],
+    "originalQueryRetryPaused": true,
+    "migrationNotStarted": true,
+    "diagnostic": "docs/acceptance/evidence/2026-11-18-session-approval-backup-size.sql",
+    "boundedBackup": "docs/acceptance/evidence/2026-11-18-session-approval-bounded-backup.sql",
+    "localVerification": "docs/acceptance/evidence/2026-11-18-session-approval-verify-bounded-backup.mjs"
+  }
+}

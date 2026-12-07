@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-11-19-desktop-database-upgrade",
+  "title": "桌面入口自动备份和升级值机数据库",
+  "startedFrom": "3ed5b9554d21cab979de8a876d0bbd043b1502b5",
+  "expectation": {
+    "example": "真实项目的五份旧迁移曾手工执行。管理员双击桌面入口，为下一份迁移做预检、自动保存备份、安装并核对版本。",
+    "expected": "首次连接需在本机配置。确认目标和待升级版本后，工具自动备份及核验，按顺序执行一次，升级失败停在发生错误的步骤。",
+    "unchanged": "保留班表、权限、原迁移及网页发布检查。凭据与备份仅在本机。",
+    "fallback": "历史未知、备份不完整或复核失败时停止。迁移与记录同一事务，失败回滚。保留已核验备份。"
+  },
+  "testedVersion": "c88ba6582aa88b8ec625ee629a8ee0539bfdbfa928dd73076e4d33aa06ce0a2b",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "模拟真实数据库的手工安装状态，验证无需重新运行五份旧 SQL。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "备份并核对后登记五份旧迁移，只执行第六份新迁移。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "历史不匹配时停止，迁移中途失败时撤回结构和历史。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "第二次运行不重复备份或执行已登记迁移。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "版本由独立查询复查。恢复演练核对了归档中的前置版本、结构和资料。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "隔离测试中原工作区数据保持，网页和现有迁移文件未在本任务修改。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-11-19-desktop-database-upgrade.txt",
+          "summary": "?? PostgreSQL ??????????????????????",
+          "sha256": "5373182bc9a68ef9dbc1a30860728461b3a6718ea9b1bc0ed11150af74b7828c"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "已建立并核对桌面快捷方式，隔离 PostgreSQL 七项通过。真实项目连接及手工历史登记待 owner 在窗口输入密码后核验。",
+      "evidence": []
+    }
+  },
+  "answers": {
+    "originalFailure": "以过往手工迁移且无版本记录的隔离数据库重现首次接入。",
+    "laterChanges": "验收日志覆盖事务中途失败、未知版本和重复启动。",
+    "finalArtifact": "桌面快捷方式已核对目标。最终现场证据应包含真实项目首次连接、备份及旧版本登记结果。"
+  },
+  "review": {
+    "missedScope": "真实的连接、TLS 证书和线上数据库结构需要首次现场核对。",
+    "rootCause": "备份、迁移和结果检查原先分开手工执行。SQL Editor 安装不一定有迁移历史记录。",
+    "earlyDetection": "接入时核对结构和迁移历史。发布升级前以独立数据库试运行，并验证归档可恢复。"
+  }
+}

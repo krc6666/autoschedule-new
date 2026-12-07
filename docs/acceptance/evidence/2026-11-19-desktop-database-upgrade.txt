@@ -1,0 +1,10 @@
+Windows with PostgreSQL 18.7, isolated loopback test database.
+Exit code: 0
+The SQL error was intentionally induced to verify transaction rollback.
+Passed: schema mismatch stops before backup and registration
+Passed: failed migration rolls back schema and history
+Passed: registers five existing migrations and applies only the new one
+Passed: saved backup matches its checksum
+Passed: repeated launch is a no-op
+Passed: unknown history stops and workspace data remains
+Passed: independent restore recovers original workspace and schema
