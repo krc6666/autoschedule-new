@@ -673,6 +673,7 @@ export class StatisticsPageElement extends LightDomElement {
                 >`
               : ""
           }
+          ${this.trChargeGuideDates(row.trChargeGuideDates)}
         </div>
       </div>
     </details>`;
@@ -683,6 +684,15 @@ export class StatisticsPageElement extends LightDomElement {
     position: string
   ): string {
     return `${airlineCode}\u0000${position}`;
+  }
+
+  private trChargeGuideDates(dates?: readonly string[]) {
+    return dates?.length
+      ? html`<small class="tr-charge-guide-dates"
+          >TR
+          收费/引导日期（每两次抵一轮，仅影响送资料轮换）：${dates.map((date) => date.slice(5)).join("、")}</small
+        >`
+      : "";
   }
 
   private latePriorityRangeSummary(
@@ -762,6 +772,7 @@ export class StatisticsPageElement extends LightDomElement {
                   >`
                 : ""
             }
+            ${this.trChargeGuideDates(own.trChargeGuideDates)}
           </div>`;
         })}
       </div>

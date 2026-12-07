@@ -48,6 +48,17 @@ function contextFingerprint(context: ScheduleGuardContext): string {
   const sameFlightStaffExclusion = context.sameFlightStaffExclusionFacts;
   return fingerprint({
     phase: context.phase,
+    trChargeGuideCreditFacts: [
+      latePriorityFrequency,
+      latePriorityAggregateRotation,
+      positionFrequency,
+    ].map((facts) =>
+      facts?.scheduleFrequency
+        ? [...facts.scheduleFrequency.trChargeGuideCredits].sort(([a], [b]) =>
+            a.localeCompare(b)
+          )
+        : undefined
+    ),
     flightIdentityContexts: [
       lateShiftCutoff?.state,
       crossWorkdayReservation?.state,

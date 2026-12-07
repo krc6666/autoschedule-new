@@ -544,7 +544,8 @@ export function buildCandidatePriority(
       flight,
       rule,
       date,
-      runFacts.scheduleFrequency
+      runFacts.scheduleFrequency,
+      assignments
     ),
     previousWorkdayLoad: previousWorkdayLoadForStaff(
       runFacts.previousWorkdayLoad,
@@ -556,7 +557,8 @@ export function buildCandidatePriority(
       flight.flightNo,
       rule,
       date,
-      runFacts.scheduleFrequency
+      runFacts.scheduleFrequency,
+      assignments
     ),
     workloadBalance: workloadBalancePriority(
       person,

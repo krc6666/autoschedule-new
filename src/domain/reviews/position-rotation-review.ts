@@ -116,14 +116,16 @@ function targetStaffOrder(
         primary,
         leftId,
         date,
-        frequencyFacts
+        frequencyFacts,
+        assignments
       ),
       positionFrequencyProfileForAssignment(
         state,
         primary,
         rightId,
         date,
-        frequencyFacts
+        frequencyFacts,
+        assignments
       )
     );
     const previousLoadDifference = comparePreviousWorkdayLoad(

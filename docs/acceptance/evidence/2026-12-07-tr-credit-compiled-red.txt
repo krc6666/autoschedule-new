@@ -1,0 +1,47 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/position-frequency-review.test.ts (9 tests | 1 failed) 104ms
+     × reuses the run frequency facts when recording alert evidence 7ms
+ ❯ tests/domain/tr-delivery-credit.test.ts (16 tests | 1 failed) 70ms
+     × 使用本次已编译收费事实和当前班表时不再读取原历史 21ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/position-frequency-review.test.ts > priority-position frequency warning > reuses the run frequency facts when recording alert evidence
+Error: frequency review rebuilt the history index
+ ❯ Object.get tests/domain/position-frequency-review.test.ts:371:17
+    369|       get(target, property, receiver) {
+    370|         if (property === "history")
+    371|           throw new Error("frequency review rebuilt the history index"…
+       |                 ^
+    372|         return Reflect.get(target, property, receiver);
+    373|       },
+ ❯ reviewSamePositionFrequency src/domain/reviews/position-frequency-review.ts:210:3
+ ❯ tests/domain/position-frequency-review.test.ts:376:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 使用本次已编译收费事实和当前班表时不再读取原历史
+Error: TR credit read history twice
+ ❯ Object.get tests/domain/tr-delivery-credit.test.ts:29:43
+     27|     const withoutHistoryReads = new Proxy(state, {
+     28|       get(target, property, receiver) {
+     29|         if (property === "history") throw new Error("TR credit read hi…
+       |                                           ^
+     30|         return Reflect.get(target, property, receiver);
+     31|       },
+ ❯ positionFrequencyProfileForRule src/domain/statistics/schedule-frequency.ts:302:15
+ ❯ tests/domain/tr-delivery-credit.test.ts:34:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 23 passed (25)
+   Start at  12:41:54
+   Duration  2.82s (transform 1.82s, setup 0ms, import 2.21s, tests 174ms, environment 0ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 4.36

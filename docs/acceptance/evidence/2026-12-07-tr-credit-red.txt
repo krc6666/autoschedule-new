@@ -1,0 +1,118 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/tr-delivery-credit.test.ts (9 tests | 6 failed) 47ms
+     × 本月实际收费引导2次，两个轮换入口按1轮考虑，显示仍0 20ms
+     × 本月实际收费引导3次，两个轮换入口按1轮考虑，显示仍0 2ms
+     × 本月实际收费引导4次，两个轮换入口按2轮考虑，显示仍0 2ms
+     × 月末奇数不带入下月，旧本月记录即时生效，不凭资质发抵扣 2ms
+     × 实际送资料原次数加抵扣；同一天不同TR航班分别算，重复档案不重复算 2ms
+     × 当前收费人替代同日历史，人工基准不能代替实际承担者，清空立即撤销当日抵扣 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 本月实际收费引导2次，两个轮换入口按1轮考虑，显示仍0
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 本月实际收费引导3次，两个轮换入口按1轮考虑，显示仍0
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/domain/tr-delivery-credit.test.ts:16:40
+     14|     const ordinary = positionFrequencyProfileForRule(state, person.id,…
+     15|     const late = latePriorityFrequencyProfileForRule(state, person.id,…
+     16|     expect(ordinary.currentMonthCount).toBe(expected);
+       |                                        ^
+     17|     expect(late.counts.delivery.currentMonthCount).toBe(expected);
+     18|     expect(late.counts.delivery.recentWorkdayCount).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 本月实际收费引导4次，两个轮换入口按2轮考虑，显示仍0
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/domain/tr-delivery-credit.test.ts:16:40
+     14|     const ordinary = positionFrequencyProfileForRule(state, person.id,…
+     15|     const late = latePriorityFrequencyProfileForRule(state, person.id,…
+     16|     expect(ordinary.currentMonthCount).toBe(expected);
+       |                                        ^
+     17|     expect(late.counts.delivery.currentMonthCount).toBe(expected);
+     18|     expect(late.counts.delivery.recentWorkdayCount).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 月末奇数不带入下月，旧本月记录即时生效，不凭资质发抵扣
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/domain/tr-delivery-credit.test.ts:31:95
+     29|     expect(positionFrequencyProfileForRule(state, id, "TR121", rule, D…
+     30|     state.history.push(trCreditHistory(id, "2026-12-02"));
+     31|     expect(positionFrequencyProfileForRule(state, id, "TR121", rule, D…
+       |                                                                                               ^
+     32|     expect(positionFrequencyProfileForRule(state, state.staff[1]!.id, …
+     33|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 实际送资料原次数加抵扣；同一天不同TR航班分别算，重复档案不重复算
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ tests/domain/tr-delivery-credit.test.ts:41:95
+     39|     state.history = [first, { ...first, id: "duplicate" }, trCreditHis…
+     40|     const rule = state.positionRules[0]!;
+     41|     expect(positionFrequencyProfileForRule(state, id, "TR121", rule, D…
+       |                                                                                               ^
+     42|     expect(latePriorityFrequencyProfileForRule(state, id, state.flight…
+     43|     expect(buildMonthlyLatePriorityStatistics(state, DATE).rows.find((…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/domain/tr-delivery-credit.test.ts > TR收费引导抵扣只进入送资料轮换 > 当前收费人替代同日历史，人工基准不能代替实际承担者，清空立即撤销当日抵扣
+AssertionError: expected +0 to be 1 // Object.is equality
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/domain/tr-delivery-credit.test.ts:55:24
+     53|     const get = (id: string) => latePriorityFrequencyProfileWithSchedu…
+     54|     expect(get(a!.id)).toBe(1); // actual delivery today only
+     55|     expect(get(b!.id)).toBe(1); // two actual charges, no delivery
+       |                        ^
+     56|     charge.staffId = null;
+     57|     charge.status = "unfilled";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  12:13:12
+   Duration  630ms (transform 309ms, setup 0ms, import 364ms, tests 47ms, environment 0ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 2.14

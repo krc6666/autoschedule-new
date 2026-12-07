@@ -226,7 +226,8 @@ export async function reviewMobileSupervisorGroupRotation(
         assignment,
         staffId,
         date,
-        frequencyFacts
+        frequencyFacts,
+        assignments
       );
     const groupIds = new Set(group.map((assignment) => assignment.id));
     const groupRole: MobileSupervisorRotationRole = {

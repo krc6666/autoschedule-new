@@ -1,0 +1,33 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/tr-delivery-credit-rotation.test.ts (8 tests | 1 failed) 373ms
+     × 连续轮岗候选按当前收费人重算奇数进位，不读取旧班表 84ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/tr-delivery-credit-rotation.test.ts > TR送资料抵扣贯通初排与后置 > 连续轮岗候选按当前收费人重算奇数进位，不读取旧班表
+AssertionError: expected '2' to be 'tr-candidate-3' // Object.is equality
+
+Expected: "tr-candidate-3"
+Received: "2"
+
+ ❯ tests/domain/tr-delivery-credit-rotation.test.ts:80:37
+     78|       new Set([charge.id])
+     79|     );
+     80|     expect(assignments[0]!.staffId).toBe(c.id);
+       |                                     ^
+     81|     expect(charge.staffId).toBe(b!.id);
+     82|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  12:33:06
+   Duration  2.15s (transform 1.39s, setup 0ms, import 1.58s, tests 373ms, environment 0ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 3.84

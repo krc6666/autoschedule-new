@@ -1,0 +1,23 @@
+{
+  "source": "docs/acceptance/evidence/2026-12-07-tr-credit-worker.json",
+  "sourceSha256": "03a81b8aea97d7a58d72ff0d42ac86b6de37fe50ec19c53adc443427cada7aef",
+  "method": "Independent Python calculation from anonymous raw events and final assignments; no product functions imported. H05 is the delivery job in this fixture.",
+  "month": "2026-12",
+  "chargeGuideActualEvents": {
+    "1": 4,
+    "2": 0
+  },
+  "rotationCreditsOnly": {
+    "1": 2,
+    "2": 0
+  },
+  "finalActualDeliveryCounts": {
+    "1": 0,
+    "2": 1
+  },
+  "matchesProductActualCounts": true,
+  "selectedWorker": 2,
+  "finalSafetyPhase": "final",
+  "unfilled": 0,
+  "scope": "Automated Node-hosted Worker/WASM fixture; owner real page and private data remain unverified."
+}

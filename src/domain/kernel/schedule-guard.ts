@@ -828,7 +828,8 @@ export function createPositionFrequencyScheduleGuard(): ScheduleGuard {
           facts.state,
           assignment,
           facts.date,
-          facts.scheduleFrequency
+          facts.scheduleFrequency,
+          assignments
         );
         return assessment?.needsAttention
           ? [

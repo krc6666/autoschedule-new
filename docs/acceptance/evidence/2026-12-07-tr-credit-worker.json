@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-15",
+  "history": [
+    {
+      "date": "2026-12-03",
+      "flightNo": "TR121",
+      "position": "收费/引导",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-05",
+      "flightNo": "TR121",
+      "position": "收费/引导",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-07",
+      "flightNo": "TR121",
+      "position": "收费/引导",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-09",
+      "flightNo": "TR121",
+      "position": "收费/引导",
+      "worker": 1
+    }
+  ],
+  "assignments": [
+    {
+      "flightNo": "TR121",
+      "position": "H05",
+      "worker": 2,
+      "status": "assigned"
+    }
+  ],
+  "actualCounts": [
+    {
+      "worker": 1,
+      "count": 0
+    },
+    {
+      "worker": 2,
+      "count": 1
+    }
+  ],
+  "safetyPhase": "final",
+  "unfilled": 0
+}

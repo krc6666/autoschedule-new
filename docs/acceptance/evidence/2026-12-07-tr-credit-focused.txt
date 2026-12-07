@@ -1,0 +1,42 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/late-priority-frequency.test.ts (9 tests | 1 failed) 46ms
+     × keeps supervisor, number-one, declaration and delivery as separate same-flight counts 10ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/late-priority-frequency.test.ts > late priority frequency statistics > keeps supervisor, number-one, declaration and delivery as separate same-flight counts
+AssertionError: expected { applies: true, …(9) } to deeply equal { applies: true, …(8) }
+
+- Expected
++ Received
+
+@@ -30,6 +30,7 @@
+    "targetKinds": [
+      "declaration",
+    ],
+    "totalCurrentMonthCount": 3,
+    "totalRecentWorkdayCount": 3,
++   "trDeliveryRotationCredit": 0,
+  }
+
+ ❯ tests/domain/late-priority-frequency.test.ts:357:7
+    355|         facts
+    356|       )
+    357|     ).toEqual({
+       |       ^
+    358|       applies: true,
+    359|       targetKinds: ["declaration"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  1 failed | 68 passed (69)
+   Start at  12:22:15
+   Duration  10.49s (transform 3.98s, setup 0ms, import 4.94s, tests 2.44s, environment 1.07s)
+
+
+Actual exit code: 1
+Elapsed seconds: 12.16

@@ -1,0 +1,5 @@
+验收材料检查失败：
+2026-12-07-tr-delivery-charge-credit / finalArtifact：尚未验收通过（unverified）
+
+Actual exit code: 1
+Elapsed seconds: 0.56

@@ -47,6 +47,26 @@ const articles = (root: ParentNode) => [
 ];
 
 describe("设置选项帮助", () => {
+  it("searches the TR charge credit exception and explains month boundaries, actual counts and fallback", async () => {
+    const { root, store } = await openHelp();
+    const before = structuredClone(store.getState().model);
+    await search(root, "送资料抵扣");
+    const article = root.querySelector(
+      '[data-help-id="tr-delivery-charge-credit"]'
+    );
+    expect(article).not.toBeNull();
+    const text = article!.textContent!;
+    for (const expected of [
+      "2或3次抵1轮",
+      "月末余次不带到下月",
+      "页面送资料仍显示0",
+      "仍可安排甲",
+      "恢复保护仍按独立来源规则",
+      "当前班表替代同日历史",
+    ])
+      expect(text).toContain(expected);
+    expect(store.getState().model).toEqual(before);
+  });
   it("finds manual late job setup and explains its separate recovery and ordinary scope", async () => {
     const { root } = await openHelp();
     await search(root, "手动添加");

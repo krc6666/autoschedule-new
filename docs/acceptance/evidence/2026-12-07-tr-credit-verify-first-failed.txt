@@ -1,0 +1,43 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/position-frequency-review.test.ts (9 tests | 1 failed) 107ms
+     × reuses the run frequency facts when recording alert evidence 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/position-frequency-review.test.ts > priority-position frequency warning > reuses the run frequency facts when recording alert evidence
+Error: frequency review rebuilt the history index
+ ❯ Object.get tests/domain/position-frequency-review.test.ts:371:17
+    369|       get(target, property, receiver) {
+    370|         if (property === "history")
+    371|           throw new Error("frequency review rebuilt the history index"…
+       |                 ^
+    372|         return Reflect.get(target, property, receiver);
+    373|       },
+ ❯ reviewSamePositionFrequency src/domain/reviews/position-frequency-review.ts:210:3
+ ❯ tests/domain/position-frequency-review.test.ts:376:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 287 passed (288)
+      Tests  1 failed | 2644 passed (2645)
+   Start at  12:34:03
+   Duration  402.44s (transform 10.04s, setup 0ms, import 65.78s, tests 257.11s, environment 22.08s)
+
+
+Actual exit code: 1
+Elapsed seconds: 414.77

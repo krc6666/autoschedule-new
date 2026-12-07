@@ -90,7 +90,7 @@ function period(
   labelPrefix: string
 ): LatePriorityBalancePeriod {
   return {
-    label: `${labelPrefix}跨航班${latePriorityKindLabel(kind)}`,
+    label: `${labelPrefix}跨航班${latePriorityKindLabel(kind)}${periodKey === "currentMonthCount" && profiles.some((profile) => profile.trDeliveryRotationCredit) ? "（轮换折算）" : ""}`,
     assignedCount: latePriorityFrequencyComparisonValue(
       assigned,
       kind,

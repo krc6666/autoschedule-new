@@ -7,6 +7,10 @@ import {
 } from "../flights/flight-identities";
 import type { SchedulingFacts } from "../shared/scheduling-facts";
 import {
+  isTrDeliveryTarget,
+  trChargeGuideMonthFacts,
+} from "./tr-delivery-credit";
+import {
   latePriorityHistoryRule,
   latePriorityRecordSemantics,
 } from "./late-priority-record-semantics";
@@ -50,6 +54,7 @@ export interface LatePriorityStatisticsDetail {
 }
 
 export interface MonthlyLatePriorityCategoryStatistics {
+  trChargeGuideDates?: readonly string[];
   qualified: boolean;
   details: LatePriorityStatisticsDetail[];
   visibleDetails: LatePriorityStatisticsDetail[];
@@ -109,7 +114,34 @@ export function buildMonthlyLatePriorityStatistics(
   date: string
 ): MonthlyLatePriorityStatistics {
   const source = buildSourceMonthlyLatePriorityStatistics(state, date);
-  if (!flightIdentities(state).length) return source;
+  const chargeGuide = trChargeGuideMonthFacts(
+    state.history,
+    date.slice(0, 7),
+    state.activeScheduleDate?.startsWith(date.slice(0, 7)) &&
+      state.assignments.length
+      ? { date: state.activeScheduleDate, assignments: state.assignments }
+      : undefined
+  );
+  const annotateChargeDates = () => {
+    for (const row of source.rows) {
+      for (const flight of Object.values(row.flights)) {
+        if (
+          chargeGuide.has(row.staff.id) &&
+          isTrDeliveryTarget(
+            { flightNo: flight.flightNo, name: "送资料", remark: "" },
+            state
+          ) &&
+          flight.applicableCategories.includes("送资料")
+        )
+          flight.categories["送资料"]!.trChargeGuideDates =
+            chargeGuide.get(row.staff.id)?.dates ?? [];
+      }
+    }
+  };
+  if (!flightIdentities(state).length) {
+    annotateChargeDates();
+    return source;
+  }
   const warnings: string[] = [];
   const numbers = new Set(latePriorityStatisticsFlightNumbers(state));
   const rows = source.rows;
@@ -264,6 +296,7 @@ export function buildMonthlyLatePriorityStatistics(
         applicableCategories: [],
         categories: emptyCategories(state),
       };
+  annotateChargeDates();
   return {
     month: source.month,
     flightNumbers: [...numbers],

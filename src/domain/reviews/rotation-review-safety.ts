@@ -308,6 +308,8 @@ function plannedAssignmentSafetyReasons(
     reasons.push(
       ...reassignmentCandidateSafetyReasons({
         state,
+        originalAssignments: assignments,
+        plannedAssignments: planned,
         assignment,
         originalAssignment: originalById.get(assignment.id)!,
         primaryAssignment,

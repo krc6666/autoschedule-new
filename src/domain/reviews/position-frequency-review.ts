@@ -31,7 +31,7 @@ import { assignmentWarningMessage } from "./schedule-warning-message";
 import { reviewMobileSupervisorGroupRotation } from "./mobile-supervisor-rotation-review";
 
 function frequencyProfileText(profile: PositionFrequencyProfile): string {
-  return `本月${profile.currentMonthCount}次、最近${POSITION_FREQUENCY_WORKDAY_COUNT}个已归档工作日${profile.recentWorkdayCount}次`;
+  return `本月${profile.trDeliveryRotationCredit ? "轮换折算" : ""}${profile.currentMonthCount}次、最近${POSITION_FREQUENCY_WORKDAY_COUNT}个已归档工作日${profile.recentWorkdayCount}次`;
 }
 
 function alertPeriods(assessment: PositionFrequencyAlertAssessment) {
@@ -46,7 +46,10 @@ function frequencyAlertFact(
     ? assessment.periods.filter((period) => period.assignedCount >= 3)
     : alertPeriods(assessment);
   const counts = periods
-    .map((period) => `${period.label}承担${period.assignedCount}次`)
+    .map(
+      (period) =>
+        `${period.label}${period.label === "本月" && assessment.rotationCreditIncluded ? "轮换折算" : "承担"}${period.assignedCount}次`
+    )
     .join("、");
   const difference = Math.max(...periods.map((period) => period.difference));
   const comparison = assessment.soleQualified
@@ -79,7 +82,8 @@ function applyFrequencyAlertEvidence(
       state,
       assignment,
       date,
-      frequencyFacts
+      frequencyFacts,
+      assignments
     );
     if (!assessment?.needsAttention) {
       const existing = assignment.decisionTrace?.filter(
@@ -124,7 +128,8 @@ function candidateFrequencyOrder(
   state: ScheduleGenerationFacts,
   primary: Assignment,
   date: string,
-  facts: ScheduleFrequencyFacts
+  facts: ScheduleFrequencyFacts,
+  assignments: readonly Assignment[]
 ): (left: Staff, right: Staff) => number {
   return (left, right) =>
     comparePositionFrequency(
@@ -133,14 +138,16 @@ function candidateFrequencyOrder(
         primary,
         left.id,
         date,
-        facts
+        facts,
+        assignments
       ),
       positionFrequencyProfileForAssignment(
         state,
         primary,
         right.id,
         date,
-        facts
+        facts,
+        assignments
       )
     ) || left.id.localeCompare(right.id, undefined, { numeric: true });
 }
@@ -244,7 +251,8 @@ export async function reviewSamePositionFrequency(
         assignment,
         assignment.staffId!,
         date,
-        frequencyFacts
+        frequencyFacts,
+        assignments
       ),
     }))
     .sort(
@@ -263,7 +271,8 @@ export async function reviewSamePositionFrequency(
       primary,
       primary.staffId,
       date,
-      frequencyFacts
+      frequencyFacts,
+      assignments
     );
     const rule = assignmentRule(state, primary);
     if (!rule) continue;
@@ -281,7 +290,8 @@ export async function reviewSamePositionFrequency(
             primary,
             person.id,
             date,
-            frequencyFacts
+            frequencyFacts,
+            assignments
           ),
           frequency
         ) < 0
@@ -302,7 +312,8 @@ export async function reviewSamePositionFrequency(
       state,
       primary,
       date,
-      frequencyFacts
+      frequencyFacts,
+      assignments
     );
     const result = await optimizeReassignment({
       solver,

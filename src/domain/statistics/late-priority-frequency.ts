@@ -35,6 +35,10 @@ import {
   type FlightIdentityFacts,
 } from "../flights/flight-identities";
 import { buildMonthlyLatePriorityStatistics } from "./monthly-late-priority-statistics";
+import {
+  isTrDeliveryTarget,
+  trDeliveryRotationCredit,
+} from "./tr-delivery-credit";
 
 function manualAdjustmentCount(
   state: ScheduleGenerationFacts,
@@ -106,6 +110,8 @@ export interface LatePriorityFrequencyCount {
 }
 
 export interface LatePriorityFrequencyProfile {
+  /** Virtual monthly rotation credit only for the current TR delivery target. */
+  trDeliveryRotationCredit?: number;
   applies: boolean;
   targetKinds: readonly LatePriorityFrequencyKind[];
   previousWorkdayAssigned: boolean;
@@ -428,7 +434,8 @@ function categoryBoundaryExcess(
   >,
   date: string,
   facts: ScheduleFrequencyFacts,
-  cache: LatePriorityHistoryCache
+  cache: LatePriorityHistoryCache,
+  assignments?: readonly Assignment[]
 ): Record<LatePriorityFrequencyKind, number> {
   const result = emptyBoundaryExcess();
   const eligibleIds = rule.qualifiedStaffIds.filter((qualifiedStaffId) => {
@@ -437,12 +444,31 @@ function categoryBoundaryExcess(
   });
   if (!eligibleIds.length) return result;
   for (const kind of latePriorityFrequencyKinds(rule, state)) {
-    const counts = eligibleIds.map((qualifiedStaffId) =>
-      currentMonthKindCount(state, qualifiedStaffId, date, kind, facts, cache)
+    const creditFor = (id: string) =>
+      kind === "delivery" && isTrDeliveryTarget(rule, state)
+        ? trDeliveryRotationCredit(
+            facts.trChargeGuideCredits,
+            id,
+            date,
+            assignments
+          )
+        : 0;
+    const counts = eligibleIds.map(
+      (qualifiedStaffId) =>
+        currentMonthKindCount(
+          state,
+          qualifiedStaffId,
+          date,
+          kind,
+          facts,
+          cache
+        ) + creditFor(qualifiedStaffId)
     );
     const minimum = counts.length ? Math.min(...counts) : 0;
     const projected =
-      currentMonthKindCount(state, staffId, date, kind, facts, cache) + 1;
+      currentMonthKindCount(state, staffId, date, kind, facts, cache) +
+      creditFor(staffId) +
+      1;
     result[kind] = Math.max(
       0,
       projected - (minimum + latePriorityAllowedDifference(kind))
@@ -454,13 +480,15 @@ function categoryBoundaryExcess(
 export function latePriorityFrequencyProfileForRule(
   state: ScheduleGenerationFacts,
   staffId: string,
-  flight: Pick<Flight, "startTime" | "endTime">,
+  flight: Pick<Flight, "startTime" | "endTime"> &
+    Partial<Pick<Flight, "flightNo">>,
   rule: Pick<
     PositionRule,
     "flightNo" | "category" | "name" | "remark" | "qualifiedStaffIds"
   >,
   date: string,
-  facts?: ScheduleFrequencyFacts
+  facts?: ScheduleFrequencyFacts,
+  assignments?: readonly Assignment[]
 ): LatePriorityFrequencyProfile {
   if (
     !state.settings.positionRotationEnabled ||
@@ -487,9 +515,28 @@ export function latePriorityFrequencyProfileForRule(
     scheduleFacts,
     cache
   );
-  const counts = historical.counts;
+  const creditRule = { ...rule, flightNo: flight.flightNo ?? rule.flightNo };
+  const credit = isTrDeliveryTarget(creditRule, state)
+    ? trDeliveryRotationCredit(
+        scheduleFacts.trChargeGuideCredits,
+        staffId,
+        date,
+        assignments
+      )
+    : 0;
+  const counts = credit
+    ? {
+        ...historical.counts,
+        delivery: {
+          ...historical.counts.delivery,
+          currentMonthCount:
+            historical.counts.delivery.currentMonthCount + credit,
+        },
+      }
+    : historical.counts;
   return {
     applies: true,
+    ...(credit ? { trDeliveryRotationCredit: credit } : {}),
     targetKinds: latePriorityFrequencyKinds(rule, state),
     previousWorkdayAssigned: historical.previousWorkdayAssigned,
     supervisorQualified: historical.supervisorQualified,
@@ -503,10 +550,11 @@ export function latePriorityFrequencyProfileForRule(
     categoryBoundaryExcess: categoryBoundaryExcess(
       state,
       staffId,
-      rule,
+      creditRule,
       date,
       scheduleFacts,
-      cache
+      cache,
+      assignments
     ),
     counts,
     totalCurrentMonthCount: totalCount(counts, "currentMonthCount"),
@@ -542,7 +590,8 @@ export function latePriorityFrequencyProfileForAssignment(
   staffId: string,
   assignment: Assignment,
   date: string,
-  facts?: ScheduleFrequencyFacts
+  facts?: ScheduleFrequencyFacts,
+  assignments?: readonly Assignment[]
 ): LatePriorityFrequencyProfile {
   const rule = assignmentRule(state, assignment);
   if (!rule) return EMPTY_LATE_PRIORITY_FREQUENCY;
@@ -552,7 +601,8 @@ export function latePriorityFrequencyProfileForAssignment(
     assignment,
     rule,
     date,
-    facts
+    facts,
+    assignments
   );
 }
 
@@ -569,7 +619,8 @@ export function latePriorityFrequencyProfileWithSchedule(
     staffId,
     target,
     date,
-    facts
+    facts,
+    assignments
   );
   if (!historical.applies) return historical;
   const current = assignments.filter(

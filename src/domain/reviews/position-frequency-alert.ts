@@ -20,6 +20,7 @@ export interface PositionFrequencyAlertPeriod {
 }
 
 export interface PositionFrequencyAlertAssessment {
+  rotationCreditIncluded?: boolean;
   eligibleStaff: readonly Staff[];
   periods: readonly PositionFrequencyAlertPeriod[];
   needsAttention: boolean;
@@ -35,7 +36,8 @@ export function assessPositionFrequencyAlert(
   state: ScheduleGenerationFacts,
   assignment: Assignment,
   date: string,
-  scheduleFrequency?: ScheduleFrequencyFacts
+  scheduleFrequency?: ScheduleFrequencyFacts,
+  assignments: readonly Assignment[] = state.assignments
 ): PositionFrequencyAlertAssessment | null {
   const rule = assignmentRule(state, assignment);
   const flight = state.flights.find((item) => item.id === assignment.flightId);
@@ -54,13 +56,15 @@ export function assessPositionFrequencyAlert(
       assignment,
       person.id,
       date,
-      frequencyFacts
+      frequencyFacts,
+      assignments
     );
     const current = person.id === assignment.staffId ? 1 : 0;
     return {
       person,
       monthBefore: profile.currentMonthCount,
       recentBefore: profile.recentWorkdayCount,
+      rotationCreditIncluded: Boolean(profile.trDeliveryRotationCredit),
       current,
     };
   });
@@ -97,6 +101,9 @@ export function assessPositionFrequencyAlert(
       (period) => period.assignedCount >= SOLE_QUALIFIED_HIGH_FREQUENCY_COUNT
     );
   return {
+    ...(counts.some((item) => item.rotationCreditIncluded)
+      ? { rotationCreditIncluded: true }
+      : {}),
     eligibleStaff,
     periods,
     needsAttention:

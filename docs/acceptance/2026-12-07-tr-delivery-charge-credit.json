@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-tr-delivery-charge-credit",
+  "title": "TR收费引导每月两次抵一次送资料轮换，实际统计不变",
+  "startedFrom": "b0e027a769509e92b50a3e2473b0f84327b6cc0d",
+  "expectation": {
+    "example": "同一人本月TR实际送资料0次，TR收费/引导4次；送资料轮换按2次比较，页面实际仍0，展开明细仅补收费引导日期。2或3次抵1，1次不抵；旧有本月记录立即参与。",
+    "expected": "唯一领域事实按自然月、实际最终人员、日期/航班/收费引导岗位去重；普通与末班TR送资料候选、复核及后置保护共用抵扣，当前表替代同日历史；页面在原两类送资料明细分别列TR收费引导日期，不新增列或三套数字。",
+    "unchanged": "抵扣仅改变TR送资料轮换月次数，不改变实际末班/普通合计、其他航班岗位、上一工作班或近期实际事实、工时疲劳和恢复。原安全、资质、锁定与优先级保留，无合法替代仍可安排已抵扣者，不留空。",
+    "fallback": "不把抵扣设为硬资格；安全换人不可行、超时或受锁定时保留合法完整结果。无收费引导实际记录不抵扣，奇数余次不跨月，不根据资质或姓名推断。真实页面未验收保持未验，开发完成后仅commit，不push/发布。"
+  },
+  "testedVersion": "89c5fb9f6a3aa714d2fee7be450601faaf99c563a9a9f590fdf0b12d88e3cedb",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "初始6项新行为失败；另有当前收费奇数进位的连续轮岗失败，最终完整功能均通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-red.txt",
+          "summary": "初始9项中6项失败、3项不变断言通过",
+          "sha256": "abcbb35d526c88a9f42819378d53048ea11dacad15e0055bfc243f4f5b252e46"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-consecutive-red.txt",
+          "summary": "当前收费改变抵扣的真实连续轮岗8项中1失败",
+          "sha256": "0d1aec85597f64dc47548aef8a73beb014071d34adb18866dd57a47d43819ff4"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "最终2646项功能、21项性能及类型/构建全部通过",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify-first-failed.txt",
+          "summary": "完整功能2644通过、1失败，原性能保护捕获状态展开读取history",
+          "sha256": "251294e7215095bc082c9087460a1a5ba40685a7d24c511813b494a311bf400b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-compiled-red.txt",
+          "summary": "旧性能保护及TR已编译事实新增回归均失败，保留原断言",
+          "sha256": "474849ee34367b4cd7a9cf4fd32462c267517f79c165262641137249b126d5d0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-compiled-green.txt",
+          "summary": "显式当前快照和复用已编译月事实后8文件74项通过",
+          "sha256": "ca6eadb84e34b7498a2242fd1fe428ed86306444fd273bfe87e06a47c1b3c610"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "普通与末班完整生成及真实Worker/WASM消费同一抵扣；本月收费4次按2轮比较，实际统计不加抵扣。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "最终完整verify退出0",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-worker.json",
+          "summary": "匿名Worker/WASM最终岗位、实际统计与凭证",
+          "sha256": "03a81b8aea97d7a58d72ff0d42ac86b6de37fe50ec19c53adc443427cada7aef"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-independent.json",
+          "summary": "不调用产品函数从匿名原事件独立重算，甲抵2轮且实际0，乙实际1",
+          "sha256": "62db73733377a0451a9abb20d9a277d488598c0188decaf952722980fd502ebf"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖0至4次、月份/奇数、旧记录、当前表替代同日历史、去重、人工基准不冒充实际、历史换人、A/B隔离、档案合并与非TR档案沿用、JSON及真实XLSX往返。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "最终版本全量功能包含所有边界回归",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-related.txt",
+          "summary": "此前直接相关14文件131项通过",
+          "sha256": "0564adcd3a4a8d26eb7bcb15f9b2af6353f2409710512238db35b10dae2a8f5a"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "普通/末班真实复核不按实际0排回，故意改坏后末班复核修复；连续轮岗当前收费奇数进位排序与共享安全前后快照正确；无合法资质、时间冲突及锁定时保留合法完整安排。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-consecutive-red.txt",
+          "summary": "原连续轮岗读取旧班表的失败证据",
+          "sha256": "0d1aec85597f64dc47548aef8a73beb014071d34adb18866dd57a47d43819ff4"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-consecutive-green.txt",
+          "summary": "4文件58项通过，含连续轮岗当日事实和原高疲劳周边",
+          "sha256": "cc64da4319cfeb2bed3dcacd6f1502e3f52566329e4766a2cd6f95642a2685ef"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "最终后置、兜底和完整生成全部通过",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "三类原安全上下文均绑定同一编译收费事实，完整重排守卫与最终反馈使用最终assignments；软排序不新增整表硬拒绝。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "凭证变更、破坏拒绝/修复、资格/时间冲突/锁定兜底回归通过",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-worker.json",
+          "summary": "真实Worker模块及HiGHS WASM结果final凭证、无空岗",
+          "sha256": "03a81b8aea97d7a58d72ff0d42ac86b6de37fe50ec19c53adc443427cada7aef"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "实际送资料/普通/末班合计、人工修正账本及次数XLSX不加抵扣；其他航班岗位目标、近期与连续实际、工时/疲劳/恢复无写入，完整原回归通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-verify.txt",
+          "summary": "最终全量功能、性能、类型和构建通过",
+          "sha256": "296d7808b70dccdccd4e7aad238f61384716ca48dfb9ecfe6a65f7e61f371c24"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-independent.json",
+          "summary": "抵扣2与实际0独立区分，产品实际统计一致",
+          "sha256": "62db73733377a0451a9abb20d9a277d488598c0188decaf952722980fd502ebf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-ui.html",
+          "summary": "自动组件HTML：两处原实际0，收费日期单独说明，无新抵扣统计列；非现场",
+          "sha256": "c9c4b2c6aabcf16860f0807a4c03730e5c670dd5f81658d1ad5a55b2b12dcfc5"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动组件点击/切月/人工换人、帮助搜索及Worker/WASM产物已验证；未获owner操作的真实页面和私人本月记录现场证据，不以机器测试替代现场验收。不发布。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-ui.html",
+          "summary": "匿名自动组件HTML，仅为机器证据",
+          "sha256": "c9c4b2c6aabcf16860f0807a4c03730e5c670dd5f81658d1ad5a55b2b12dcfc5"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-worker.json",
+          "summary": "匿名Node宿主真实Worker/WASM产物，仅为机器证据",
+          "sha256": "03a81b8aea97d7a58d72ff0d42ac86b6de37fe50ec19c53adc443427cada7aef"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-tr-credit-independent.json",
+          "summary": "机器产物独立重算，不能证明owner现场",
+          "sha256": "62db73733377a0451a9abb20d9a277d488598c0188decaf952722980fd502ebf"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "tr-credit-red.txt保存初始6失败，consecutive-red.txt保存后置按旧班表排序的1失败；consecutive-green.txt和最终verify.txt证明修复后通过，零抵扣对象回归未改旧断言。",
+    "laterChanges": "普通连续轮岗、同岗频率、末班合计/分类、机动岗位组及保持型重排可能排回。当前assignments显式传入，前后安全快照分别重算；consecutive-green.txt及verify.txt覆盖先合法再破坏、真实复核修复和无人可替保留。",
+    "finalArtifact": "tr-credit-worker.json及independent.json证明匿名Worker最终安排、实际计数和抵扣独立一致；tr-credit-ui.html证明自动组件原数字及明细。owner真实页面尚无证据，因此最终业务产物仍未验收，开发commit不等于发布。"
+  },
+  "review": {
+    "missedScope": "检查两类候选/复核/提醒、连续轮岗、机动组、共享重排安全、三类凭证、档案合并/实际航司、A/B、JSON/XLSX及两处统计帮助。发现并补齐连续轮岗旧快照遗漏；私人真实记录和owner浏览器未验，明确保留未验收。",
+    "rootCause": "原轮换只有实际送资料计数，没有收费月事实；多个比较入口及重排快照可能各读不同材料。把抵扣写入实际账本会污染其他事实；连续轮岗漏传本次assignments使奇数进位仍按旧收费人员排序。",
+    "earlyDetection": "修改前按传播矩阵逐项列候选、普通/末班及保持型后置的事实参数；先写实际0收费4对实际1、当日收费令3进4、跨月奇数与同日替代的失败测试，再从Worker最终岗位和独立原事件重算确认，不仅验局部函数。"
+  },
+  "unattendedDecision": {
+    "authorization": "owner已确认本次全部业务需求并明确要求完成后commit，沿用本会话unattended委托。",
+    "decision": "依据本次离席委托代选：不新增开关或持久化抵扣账本；从已存在实际承担记录动态派生，沿用原比较阶段与安全回退。",
+    "reason": "避免复制事实、重复累计或历史修改后留下旧抵扣。",
+    "reversal": "撤销本次领域抵扣消费者即可恢复原轮换，原实际记录从不改写。",
+    "validation": "最终verify退出0：2646项功能、21项性能、类型与构建；独立重算通过；真实页面保持owner未验，不push/发布。"
+  },
+  "automaticVerification": {
+    "command": "npm.cmd run verify",
+    "exitCode": 0,
+    "functionalTests": 2646,
+    "performanceTests": 21,
+    "elapsedSeconds": 998.91,
+    "environment": "Windows PowerShell, VITEST_MAX_WORKERS=1",
+    "scope": "Machine validation only; no owner browser/private-data acceptance."
+  }
+}

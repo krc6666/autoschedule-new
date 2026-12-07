@@ -304,6 +304,8 @@ function createChoices(
         const reasons = [
           ...reassignmentCandidateSafetyReasons({
             state: options.state,
+            originalAssignments: options.assignments,
+            plannedAssignments: options.assignments,
             assignment: projected,
             originalAssignment: assignment,
             primaryAssignment: options.primary,

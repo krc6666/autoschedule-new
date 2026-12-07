@@ -16,9 +16,16 @@ import {
   normalizedRotationPosition,
   positionRotationGroupKey,
 } from "../rules/airline-rotation";
+import {
+  isTrDeliveryTarget,
+  trChargeGuideMonthFacts,
+  trDeliveryRotationCredit,
+  type TrChargeGuideMonth,
+} from "./tr-delivery-credit";
 
 export interface ScheduleFrequencyFacts {
   date: string;
+  trChargeGuideCredits: ReadonlyMap<string, TrChargeGuideMonth>;
   recentArchivedWorkdayDates: readonly string[];
   recentConsecutiveWorkdays: readonly string[];
   recentFrequencyRecordIds: ReadonlySet<string>;
@@ -156,6 +163,10 @@ export function createScheduleFrequencyFacts(
   ].sort((left, right) => right.localeCompare(left));
   return {
     date,
+    trChargeGuideCredits: trChargeGuideMonthFacts(
+      state.history.filter((r) => r.date < date),
+      date.slice(0, 7)
+    ),
     recentArchivedWorkdayDates,
     recentConsecutiveWorkdays: [
       ...new Set(
@@ -221,6 +232,7 @@ export const POSITION_FREQUENCY_WORKDAY_COUNT = 6;
 export interface PositionFrequencyProfile {
   currentMonthCount: number;
   recentWorkdayCount: number;
+  trDeliveryRotationCredit?: number;
 }
 
 export function samePositionFrequencyProfile(
@@ -258,7 +270,8 @@ export function positionFrequencyProfileForRule(
   flightNo: string,
   rule: Pick<PositionRule, "category" | "name" | "remark" | "flightNo">,
   date: string,
-  facts?: ScheduleFrequencyFacts
+  facts?: ScheduleFrequencyFacts,
+  assignments?: readonly Assignment[]
 ): PositionFrequencyProfile {
   if (
     !isOrdinaryPriorityPosition(rule, state.settings.ordinaryPriorityPositions)
@@ -284,11 +297,21 @@ export function positionFrequencyProfileForRule(
   const manual = scheduleFacts.ordinaryPriorityAdjustmentsByKey.get(
     ordinaryPriorityAdjustmentKey(date.slice(0, 7), staffId, key)
   ) ?? { delta: 0, resetBaseline: 0 };
+  const credit = isTrDeliveryTarget({ ...rule, flightNo }, state)
+    ? trDeliveryRotationCredit(
+        scheduleFacts.trChargeGuideCredits,
+        staffId,
+        date,
+        assignments
+      )
+    : 0;
   return {
-    currentMonthCount: Math.max(
-      0,
-      profile.currentMonthCount - manual.resetBaseline + manual.delta
-    ),
+    ...(credit ? { trDeliveryRotationCredit: credit } : {}),
+    currentMonthCount:
+      Math.max(
+        0,
+        profile.currentMonthCount - manual.resetBaseline + manual.delta
+      ) + credit,
     recentWorkdayCount: profile.recentWorkdayCount,
   };
 }
@@ -298,7 +321,8 @@ export function positionFrequencyProfileForAssignment(
   assignment: Assignment,
   staffId: string,
   date: string,
-  facts?: ScheduleFrequencyFacts
+  facts?: ScheduleFrequencyFacts,
+  assignments: readonly Assignment[] | undefined = state.assignments
 ): PositionFrequencyProfile {
   const rule = assignmentRule(state, assignment);
   return rule
@@ -308,7 +332,8 @@ export function positionFrequencyProfileForAssignment(
         assignment.flightNo,
         rule,
         date,
-        facts
+        facts,
+        assignments
       )
     : { currentMonthCount: 0, recentWorkdayCount: 0 };
 }

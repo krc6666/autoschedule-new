@@ -145,6 +145,8 @@ export const ROTATION_REVIEW_POLICIES: Readonly<
 
 export interface ReassignmentCandidateSafetyOptions {
   state: ScheduleGenerationFacts;
+  originalAssignments?: readonly Assignment[];
+  plannedAssignments?: readonly Assignment[];
   assignment: Assignment;
   originalAssignment: Assignment;
   primaryAssignment: Assignment;
@@ -161,6 +163,8 @@ export interface ReassignmentCandidateSafetyOptions {
 
 export function reassignmentCandidateSafetyReasons({
   state,
+  originalAssignments,
+  plannedAssignments,
   assignment,
   originalAssignment,
   primaryAssignment,
@@ -343,7 +347,8 @@ export function reassignmentCandidateSafetyReasons({
           originalAssignment,
           originalAssignment.staffId,
           date,
-          frequencyFacts
+          frequencyFacts,
+          originalAssignments
         )
       : { currentMonthCount: 0, recentWorkdayCount: 0 };
     const after = positionFrequencyProfileForAssignment(
@@ -351,7 +356,8 @@ export function reassignmentCandidateSafetyReasons({
       assignment,
       assignment.staffId,
       date,
-      frequencyFacts
+      frequencyFacts,
+      plannedAssignments
     );
     const frequencyDifference = comparePositionFrequency(after, before);
     if (
@@ -396,14 +402,16 @@ export function reassignmentCandidateSafetyReasons({
       originalAssignment,
       originalAssignment.staffId,
       date,
-      frequencyFacts
+      frequencyFacts,
+      originalAssignments
     );
     const frequencyAfter = positionFrequencyProfileForAssignment(
       state,
       assignment,
       assignment.staffId,
       date,
-      frequencyFacts
+      frequencyFacts,
+      plannedAssignments
     );
     if (comparePositionFrequency(frequencyAfter, frequencyBefore) > 0) {
       reasons.push("调整会破坏重点岗位频率均衡");

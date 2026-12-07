@@ -9,6 +9,10 @@ import {
   ordinaryPriorityPositionKey,
 } from "../reviews/position-rotation-policy";
 import type { SchedulingFacts } from "../shared/scheduling-facts";
+import {
+  isTrDeliveryTarget,
+  trChargeGuideMonthFacts,
+} from "./tr-delivery-credit";
 
 export interface OrdinaryPriorityStatisticsRow {
   staff: Staff;
@@ -19,6 +23,7 @@ export interface OrdinaryPriorityStatisticsRow {
   manualCorrection: number;
   effectiveCount: number;
   dates: string[];
+  trChargeGuideDates?: readonly string[];
   qualificationOverrideCount: number;
   qualificationUnrecordedCount: number;
 }
@@ -30,6 +35,13 @@ export function buildOrdinaryPriorityStatistics(
   const month = date.slice(0, 7);
   const rows: OrdinaryPriorityStatisticsRow[] = [];
   const monthRecords = monthlyCountRecords(state, date);
+  const chargeGuide = trChargeGuideMonthFacts(
+    state.history,
+    month,
+    state.activeScheduleDate?.startsWith(month) && state.assignments.length
+      ? { date: state.activeScheduleDate, assignments: state.assignments }
+      : undefined
+  );
   for (const item of state.settings.ordinaryPriorityPositions) {
     const configuredKey = ordinaryPriorityConfigurationKey(
       item.airlineCode,
@@ -89,6 +101,17 @@ export function buildOrdinaryPriorityStatistics(
         manualCorrection,
         effectiveCount: Math.max(0, actual + manualCorrection),
         dates: finalRecords.map((record) => record.date),
+        ...(chargeGuide.has(staff.id) &&
+        state.positionRules.some(
+          (rule) =>
+            ordinaryPriorityPositionKey(
+              rule.flightNo,
+              rule.name,
+              rule.remark
+            ) === configuredKey && isTrDeliveryTarget(rule, state)
+        )
+          ? { trChargeGuideDates: chargeGuide.get(staff.id)?.dates ?? [] }
+          : {}),
         qualificationOverrideCount: finalRecords.filter(
           hasQualificationOverride
         ).length,

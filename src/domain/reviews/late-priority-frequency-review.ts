@@ -243,7 +243,7 @@ export async function reviewLatePriorityFrequency(
     const changed = applyChanges(state, assignments, result.changes);
     const message = originalPrevious
       ? `${originalName}上一工作班已承担末班重点岗位，本班${primary.flightNo}/${primary.position}已改由${primary.staffName}承担，避免连续重活。`
-      : `${originalName}本月四类末班重点岗位合计已承担${originalTotal}次，本班${primary.flightNo}/${primary.position}已改由${primary.staffName}承担，合计负担更均衡。`;
+      : `${originalName}${assessment.assignedProfile.trDeliveryRotationCredit ? "本月TR送资料轮换折算" : "本月四类末班重点岗位合计已承担"}${originalTotal}次，本班${primary.flightNo}/${primary.position}已改由${primary.staffName}承担，合计负担更均衡。`;
     changed.forEach((assignment) =>
       replaceAssignmentDecisions(
         assignment,
@@ -490,7 +490,7 @@ export async function reviewLatePriorityFrequency(
         assessment.lowestStaffIds.has(assignment.staffId) &&
         assessment.maximumDifference > 0
       ) {
-        const countLabel = latePriorityMonthlyLabel(assessment.kind);
+        const countLabel = `${latePriorityMonthlyLabel(assessment.kind)}${assessment.assignedProfile.trDeliveryRotationCredit ? "轮换折算" : ""}`;
         const message = `${assignment.staffName}本班承担${assignment.flightNo}/${assignment.position}，${countLabel}累计${monthlyTargetCount(assessment.assignedProfile, assessment.kind)}次，属于当前最低频人员；本班按长期轮换安排。`;
         replaceAssignmentDecisions(assignment, "late-priority-frequency", [
           schedulingDecision("late-priority-frequency", "selected", message),

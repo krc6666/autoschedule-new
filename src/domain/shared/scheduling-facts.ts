@@ -83,6 +83,7 @@ export type PositionFrequencyFacts = Pick<
   | "settings"
   | "ordinaryPriorityFrequencyAdjustments"
 > &
+  Partial<Pick<ScheduleGenerationFacts, "assignments">> &
   FlightIdentityFacts;
 
 export type ScheduleSettingsFacts = Pick<ScheduleGenerationFacts, "settings"> &
