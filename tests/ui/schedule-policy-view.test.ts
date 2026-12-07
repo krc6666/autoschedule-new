@@ -421,14 +421,11 @@ describe("rules page", () => {
       ".late-priority-flight-scope"
     )!;
     expect(scope.textContent).toContain("MISSING 没有符合范围");
-    const check = [
-      ...scope.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
-    ].find((input) =>
-      input.closest("label")?.textContent?.includes("MISSING")
+    const remove = scope.querySelector<HTMLButtonElement>(
+      '[aria-label="移除末班重点航班 MISSING"]'
     )!;
-    expect(check?.checked).toBe(true);
-    check.checked = false;
-    check.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(remove).not.toBeNull();
+    remove.click();
     await settleLit();
     expect(scope.textContent).toContain("未选择航班");
     expect(scope.textContent).not.toContain("MISSING 没有符合范围");

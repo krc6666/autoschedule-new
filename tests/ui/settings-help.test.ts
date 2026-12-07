@@ -60,12 +60,19 @@ describe("设置选项帮助", () => {
       "收费/引导",
       "显式选择优先",
       "同岗位已有历史",
-      "自动识别",
+      "按岗位备注",
+      "增加岗位",
       "恢复保护仍需单独设置",
       "原人工次数留在原分类账本",
     ])
       expect(article!.textContent).toContain(text);
     expect(store.getState().model).toEqual(original);
+    for (const query of ["岗位类别", "按岗位备注"]) {
+      await search(root, query);
+      expect(
+        root.querySelector('[data-help-id="priority-position-role"]')
+      ).not.toBeNull();
+    }
   });
   it("searches the TR charge credit exception and explains month boundaries, actual counts and fallback", async () => {
     const { root, store } = await openHelp();
@@ -92,7 +99,9 @@ describe("设置选项帮助", () => {
     await search(root, "手动添加");
     const scope = root.querySelector('[data-help-id="late-scope"]')!;
     expect(scope).not.toBeNull();
-    expect(scope.textContent).toContain("勾选该航班的具体岗位");
+    expect(scope.textContent).toContain("增加岗位");
+    expect(scope.textContent).toContain("默认选中实际类别");
+    expect(scope.textContent).toContain("打开查看不算修改");
     expect(scope.textContent).toContain("恢复保护只认单独启用的来源规则");
     expect(scope.textContent).toContain("普通重点仍按航司＋岗位独立设置");
     expect(scope.textContent).toContain("历史和未选岗位的人工次数保留");

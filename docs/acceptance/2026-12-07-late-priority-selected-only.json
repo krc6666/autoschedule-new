@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-late-priority-selected-only",
+  "title": "末班重点岗位只显示已选项与实际类别",
+  "startedFrom": "fe889f5bac7273caf316f7af8c0abe133d187f14",
+  "expectation": {
+    "example": "owner截图中TR121只选H02和H04，展开却显示全部岗位及自动识别下拉框。owner确认默认只显示已选岗位；增加时再展开候选，类别平时显示一号、送资料等实际结果，仍可手动修改。",
+    "expected": "已选岗位有删除按钮；增加岗位按钮按需显示未选候选并允许增加；类别按钮显示显式分类或现有业务识别结果，点击才修改，沿岗位备注恢复原识别。收起与取消不丢规则草稿。",
+    "unchanged": "继续每航班默认折叠、原规则草稿与统一保存/放弃、组别隔离、原岗位备注、末班统计及轮换。不新增字段、不改资质、实际统计或收费引导抵扣；分类独立于末班范围，未选收费岗位也能修改类别。",
+    "fallback": "删除只退出末班范围，不删除岗位、历史或类别覆盖；没有候选时说明已全部加入。未知或已删除岗位继续显示独立岗位/配置不存在说明并允许移除。保存失败保留原草稿；真实页面保持owner验收。"
+  },
+  "testedVersion": "ef7396b5ddc133a9fd41c4a24c0e7ca7533db504e038deeff675457f5d9de56d",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "owner截图说明展开后过杂；原组件的只显示已选岗位断言先失败。新行为通过后，旧控件操作测试按同一业务结果更新。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-red.txt",
+          "summary": "修改前缺少只显示已选岗位的1项失败，原6项通过。",
+          "sha256": "e35c63962b1df39470abf9870a7f60ba2463352e265deb02bf8a32f74456d2c8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-first.txt",
+          "summary": "新增行为已通过，旧勾选/常驻下拉框的3项操作测试按确认的新按钮工作流更新。",
+          "sha256": "568b5555b0140874dda30a3ad9dc1fb7c5c16c0130a07e1485200f7b1e773b40"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-focused.txt",
+          "summary": "旧失效航班的勾选操作不再存在；改用移除按钮，保留相同清理结果断言。",
+          "sha256": "c1f2e222ee2be102a604ea099d841ef3b7c027852bb3492782aceb7ad2916d81"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "已选2行、候选按需显示、加入后3行/删除后2行、类别平时实际文字且点击才编辑。开合/取消不写模型，原统一保存保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-scope.txt",
+          "summary": "现场例子、事实源、完整UI写入路径、独立数量核对、帮助同步与不适用边界。",
+          "sha256": "e13ff4c97dec1362a5c9d5ef8b3c50148c88d68738c60209fca89cfcd11ba0f3"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖未选收费岗位只改类别不加入、显式申报覆盖空备注、二合一显示送资料、长期航班、失效航班移除、空范围、新增航班与切组。没有新大规模算法，不增加无关压力。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-scope.txt",
+          "summary": "现场例子、事实源、完整UI写入路径、独立数量核对、帮助同步与不适用边界。",
+          "sha256": "e13ff4c97dec1362a5c9d5ef8b3c50148c88d68738c60209fca89cfcd11ba0f3"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "编辑重绘后保留航班展开；分类保存/切组回显，撤销覆盖恢复原识别。删除保留分类、岗位和其他配置；原统一编辑会话的保存/放弃/失败重试回归通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-roles-ui.html",
+          "summary": "最终代码自动组件HTML：保存后切组切回，手动送资料分类正确；不是现场页面证据。",
+          "sha256": "009ac8c5d3acaba743e35841b83dd58ec855b4dbe658ad0b526270e55ddea2ee"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "UI临时开关不发业务命令，只有明确增删/改类别消费原edit-policy-input及app会话；未改领域硬规则和assignments，无新增求解后置守卫。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-scope.txt",
+          "summary": "现场例子、事实源、完整UI写入路径、独立数量核对、帮助同步与不适用边界。",
+          "sha256": "e13ff4c97dec1362a5c9d5ef8b3c50148c88d68738c60209fca89cfcd11ba0f3"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "分类与末班范围独立、原岗位备注和另一组不变；帮助条目priority-position-role/tr-delivery-charge-credit随新入口同步，搜索岗位类别/按岗位备注有效。没有数据字段/协议变更。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-selected-only-final-focused.txt",
+          "summary": "最终格式稳定后6文件57项通过，覆盖已选列表、实际类别、增删、独立分类、统一保存和帮助搜索。",
+          "sha256": "e194bfa63ffc2384565932a10ad2dba0a4b755ecc103f3ebe00488759459cc41"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-scope.txt",
+          "summary": "现场例子、事实源、完整UI写入路径、独立数量核对、帮助同步与不适用边界。",
+          "sha256": "e13ff4c97dec1362a5c9d5ef8b3c50148c88d68738c60209fca89cfcd11ba0f3"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动测试与构建通过；owner尚未确认最终真实页面的可读性、增删及按需类别编辑。按项目边界不主动操作浏览器，自动HTML不代替现场验收。 后续owner已将类别改为普通下拉，最终交互及完整自动验证见2026-12-07-role-select-noop；本记录保留阶段事实，不冒充原交互已现场验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-functional.txt",
+          "summary": "最终代码verify:functional对应入口退出0：类型、18项工具链、全部功能和生产构建通过；未运行性能。",
+          "sha256": "d1ee59aa1068e65ecfd26565b5f3508daf1d6d9ef5e89140cedca5231ceb7694"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-selected-only-roles-ui.html",
+          "summary": "最终代码自动组件HTML：保存后切组切回，手动送资料分类正确；不是现场页面证据。",
+          "sha256": "009ac8c5d3acaba743e35841b83dd58ec855b4dbe658ad0b526270e55ddea2ee"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red保留原列表没有已选专用展示的失败；final-focused证明已选/候选和实际类别的新交互，现场原图由owner在对话提供。",
+    "laterChanges": "后续model重绘、列表增删、切组和规则保存可能重置或误写分类，6文件57项与完整功能覆盖；范围/分类仍归原事实与命令，不另存副本。详见scope和final-focused。",
+    "finalArtifact": "functional为最终代码完整自动验证；selected-only-roles-ui.html为最终自动组件产物。未取得owner最终页面证据，finalArtifact保持待验收，不冒充现场通过。"
+  },
+  "review": {
+    "missedScope": "第一次只收起航班，未简化航班内部；本轮依据截图逐项对照已选、候选、增删、实际类别和收费分类独立，补查旧失效航班移除及帮助入口。真实浏览器可读性和操作仍待owner。",
+    "rootCause": "原组件遍历全部岗位并常驻全部下拉框，默认值又只表示未覆盖而非实际识别结果。上一轮只在外层加折叠，未解决展开后信息密度。现在以原范围派生已选/候选，复用分类语义显示实际结果，按需编辑。",
+    "earlyDetection": "改前用owner的TR121/H02/H04例子核对展开态，而非只看外层开合；失败测试直接断言无未选行/无常驻下拉框，保留收费岗位不入末班的独立编辑路径。定稿前先将格式稳定，再完整功能一次，现场不由自动测试替代。"
+  }
+}

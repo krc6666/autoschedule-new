@@ -1,0 +1,95 @@
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.933ms)
+✔ 历史显示只跑历史性能 (0.3353ms)
+✔ 排班规则保留全部压力 (0.248ms)
+✔ 共享数据保留全部压力 (0.3154ms)
+✔ 依赖保留全部压力 (0.3061ms)
+✔ 验证工具自改保留全部压力 (0.3405ms)
+✔ 普通测试不强制压力 (0.2387ms)
+✔ 修改性能夹具跑全部压力 (0.4148ms)
+✔ 未知路径保守全套 (0.249ms)
+✔ 协作文档不跑压力 (0.3977ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.2879ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3632.0007ms)
+✔ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (3531.3136ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (5027.4896ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (14261.9997ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (10141.9706ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5666.5055ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (3326.3997ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45750.862
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+stderr | tests/ui/settings-help.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/settings-help.test.ts (10 tests | 1 failed) 808ms
+     × finds manual late job setup and explains its separate recovery and ordinary scope 54ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > finds manual late job setup and explains its separate recovery and ordinary scope
+AssertionError: expected '\n      \n        末班重点岗位航班范围、末班结束界线（晚…' to contain '勾选该航班的具体岗位'
+
+- Expected
++ Received
+
+- 勾选该航班的具体岗位
++
++
++         末班重点岗位航班范围、末班结束界线（晚于）重点岗位与轮换
++
++
++
++           设置位置：规则 → 重点岗位 → 末班重点岗位
++
++
++           管什么
++           共同确定哪些晚结束航班进入这组末班重点轮换、分类公平和统计。
++           调整影响
++           点击新增航班，再点“增加岗位”加入所需岗位；平时只显示已加入的岗位，类别下拉框默认选中实际类别，打开查看不算修改。范围同时用于末班次数、筛选明细、人工次数修正、Excel和公平轮换；实际结束仍须晚于界线。界线调晚，时间条件更紧；删除岗位只退出当前范围，历史和未选岗位的人工次数保留。
++           举个例子
++           界线23:00，勾选TR121/H03后，该岗位23:20结束可计次并参与轮换，未勾选的TR121/H05不参加；23:00整不计。H03不是原四类职责时按TR121/H03单独记次并进入重点合计。
++           注意事项
++           普通重点仍按航司＋岗位独立设置，不能代替这里的航班＋岗位选择。恢复保护只认单独启用的来源规则，不因这里勾选而新增或关闭。保存后统计按新范围重算，重新排班才采用新范围；清空停用，用后取消，不能自动到期。旧资料沿用原航班范围和四类职责，首次修改保留已有选择；引导和行政支援不新增末班重点。
++
++
++
+
+ ❯ tests/ui/settings-help.test.ts:102:31
+    100|     const scope = root.querySelector('[data-help-id="late-scope"]')!;
+    101|     expect(scope).not.toBeNull();
+    102|     expect(scope.textContent).toContain("勾选该航班的具体岗位");
+       |                               ^
+    103|     expect(scope.textContent).toContain("恢复保护只认单独启用的来源规则");
+    104|     expect(scope.textContent).toContain("普通重点仍按航司＋岗位独立设置");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 290 passed (291)
+      Tests  1 failed | 2668 passed (2669)
+   Start at  18:24:42
+   Duration  412.07s (transform 10.26s, setup 0ms, import 69.33s, tests 260.62s, environment 22.95s)
+
+验证失败：run test（退出 1）
+
+exit=1
+Restored 16 evidence files to pre-run bytes.

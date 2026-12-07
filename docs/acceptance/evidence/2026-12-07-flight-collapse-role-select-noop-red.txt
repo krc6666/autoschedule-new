@@ -1,0 +1,31 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/priority-position-roles.test.ts (2 tests | 1 failed) 574ms
+     × opening the native selector and choosing its current category never creates a draft 196ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  18:19:59
+   Duration  4.27s (transform 2.57s, setup 0ms, import 3.05s, tests 574ms, environment 404ms)
+
+stderr | tests/ui/priority-position-roles.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/priority-position-roles.test.ts > 岗位旁统一识别选择 > opening the native selector and choosing its current category never creates a draft
+AssertionError: expected null not to be null
+ ❯ tests/ui/priority-position-roles.test.ts:25:26
+     23|       const original = structuredClone(store.getState().model);
+     24|       const select = root.querySelector<HTMLSelectElement>('select[ari…
+     25|       expect(select).not.toBeNull();
+       |                          ^
+     26|       const originalValue = select.value;
+     27|       expect(originalValue).toBe("supervisor");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1

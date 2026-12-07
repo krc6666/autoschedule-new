@@ -1,0 +1,38 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/schedule-policy-view.test.ts (25 tests | 1 failed) 2645ms
+     × shows an obsolete selected late scope and lets the user deselect it 78ms
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 46 passed (47)
+   Start at  17:55:08
+   Duration  15.24s (transform 4.62s, setup 0ms, import 6.69s, tests 5.52s, environment 1.74s)
+
+stderr | tests/ui/schedule-policy-view.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/schedule-policy-view.test.ts > rules page > shows an obsolete selected late scope and lets the user deselect it
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/ui/schedule-policy-view.test.ts:429:28
+    427|       input.closest("label")?.textContent?.includes("MISSING")
+    428|     )!;
+    429|     expect(check?.checked).toBe(true);
+       |                            ^
+    430|     check.checked = false;
+    431|     check.dispatchEvent(new Event("change", { bubbles: true }));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1

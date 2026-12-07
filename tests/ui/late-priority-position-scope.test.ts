@@ -13,6 +13,130 @@ import { createTestAutoscheduleStore } from "../helpers/application";
 import type { AutoscheduleAppElement } from "../../src/ui/components/autoschedule-app";
 
 describe("末班重点岗位选择与统计联动", () => {
+  it("shows only selected positions and actual categories until adding or editing", async () => {
+    let state = createDefaultState();
+    const base = state.positionRules.find((rule) => rule.flightNo === "TR121")!;
+    state.positionRules = [
+      ...state.positionRules.filter((rule) => rule.flightNo !== "TR121"),
+      ...[
+        ["H02", "一号"],
+        ["H04", "申报、送资料"],
+        ["H03", ""],
+        ["收费/引导", ""],
+      ].map(([name, remark]) => ({
+        ...base,
+        category: "常规" as const,
+        name: name!,
+        remark: remark!,
+      })),
+    ];
+    state.settings.latePriorityPositions = [
+      { flightNo: "TR121", position: "H02" },
+      { flightNo: "TR121", position: "H04" },
+    ];
+    state.settings.priorityPositionRoles = [
+      { flightNo: "TR121", position: "H03", role: "declaration" },
+    ];
+    const original = structuredClone(state);
+    const scope = await mountElement<LatePriorityPositionScopeElement>(
+      "autoschedule-late-priority-position-scope",
+      { model: state }
+    );
+    const commands: UiCommand[] = [];
+    scope.addEventListener("autoschedule-command", (event) => {
+      const command = (event as CustomEvent<UiCommand>).detail;
+      commands.push(command);
+      if (command.type === "edit-policy-input") {
+        state = {
+          ...state,
+          settings: applyScheduleSettingsPatch(state.settings, command.input),
+        };
+        scope.model = state;
+      }
+    });
+    const flight = scope.querySelector<HTMLDetailsElement>(
+      '[data-late-flight="TR121"]'
+    )!;
+    flight.querySelector("summary")!.click();
+    expect(flight.querySelectorAll('[data-late-selected="true"]')).toHaveLength(
+      2
+    );
+    expect(flight.querySelector('[data-late-position="H03"]')).toBeNull();
+    expect(flight.querySelector('[data-late-position="收费/引导"]')).toBeNull();
+    expect(flight.querySelectorAll("select")).toHaveLength(2);
+    expect(flight.textContent).not.toContain("取消修改");
+    expect(
+      flight.querySelector<HTMLSelectElement>(
+        '[aria-label="岗位类别 TR121 / H02"]'
+      )?.selectedOptions[0]?.textContent
+    ).toContain("一号");
+    expect(
+      flight.querySelector<HTMLSelectElement>(
+        '[aria-label="岗位类别 TR121 / H04"]'
+      )?.selectedOptions[0]?.textContent
+    ).toContain("送资料");
+    expect(flight.textContent).not.toContain("自动识别");
+    flight
+      .querySelector<HTMLButtonElement>('[aria-label="增加岗位 TR121"]')!
+      .click();
+    await settleLit();
+    expect(commands).toEqual([]);
+    expect(state).toEqual(original);
+    expect(
+      flight.querySelectorAll('[data-late-selected="false"]')
+    ).toHaveLength(2);
+    expect(
+      flight.querySelector<HTMLSelectElement>(
+        '[aria-label="岗位类别 TR121 / H03"]'
+      )?.selectedOptions[0]?.textContent
+    ).toContain("申报");
+    expect(
+      flight.querySelector<HTMLSelectElement>(
+        '[aria-label="岗位类别 TR121 / 收费/引导"]'
+      )?.selectedOptions[0]?.textContent
+    ).toContain("收费/引导");
+    const category = flight.querySelector<HTMLSelectElement>(
+      '[aria-label="岗位类别 TR121 / 收费/引导"]'
+    )!;
+    category.value = "delivery";
+    category.dispatchEvent(new Event("change", { bubbles: true }));
+    await settleLit();
+    expect(state.settings.latePriorityPositions).toEqual(
+      original.settings.latePriorityPositions
+    );
+    expect(state.settings.priorityPositionRoles).toEqual([
+      { flightNo: "TR121", position: "H03", role: "declaration" },
+      { flightNo: "TR121", position: "收费/引导", role: "delivery" },
+    ]);
+    flight
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="增加末班重点岗位 TR121 / H03"]'
+      )!
+      .click();
+    await settleLit();
+    expect(
+      flight.querySelectorAll('[data-late-selected="false"]')
+    ).toHaveLength(0);
+    expect(flight.querySelectorAll('[data-late-selected="true"]')).toHaveLength(
+      3
+    );
+    expect(flight.querySelector("summary")?.textContent).toContain(
+      "已选 3 个岗位"
+    );
+    flight
+      .querySelector<HTMLButtonElement>(
+        '[aria-label="删除末班重点岗位 TR121 / H03"]'
+      )!
+      .click();
+    await settleLit();
+    expect(flight.querySelector('[data-late-position="H03"]')).toBeNull();
+    expect(state.settings.latePriorityPositions).toEqual(
+      original.settings.latePriorityPositions
+    );
+    expect(state.positionRules).toEqual(original.positionRules);
+    expect(state.settings.priorityPositionRoles).toHaveLength(2);
+  });
+
   it("collapses each flight by default and summarizes distinct selected jobs", async () => {
     const state = createDefaultState();
     state.settings.latePriorityPositions = [
@@ -120,19 +244,19 @@ describe("末班重点岗位选择与统计联动", () => {
       flight.querySelector("summary")!.click();
       await settleLit();
       expect(mounted.hasUnsavedRules()).toBe(false);
-      const job = scope.querySelector<HTMLInputElement>(
-        'input[aria-label^="末班重点岗位 "]'
+      const job = flight.querySelector<HTMLButtonElement>(
+        'button[aria-label^="删除末班重点岗位 "]'
       )!;
-      const chosen = !job.checked;
-      job.checked = chosen;
-      job.dispatchEvent(new Event("change", { bubbles: true }));
+      const removedName = job.closest<HTMLElement>("[data-late-position]")!
+        .dataset.latePosition!;
+      job.click();
       await settleLit();
       expect(mounted.hasUnsavedRules()).toBe(true);
       expect(store.getState().model).toEqual(original);
       expect(flight.open).toBe(true);
       const selectedCount = [
-        ...flight.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'),
-      ].filter((input) => input.checked).length;
+        ...flight.querySelectorAll('[data-late-selected="true"]'),
+      ].length;
       expect(flight.querySelector("summary")?.textContent).toContain(
         `已选 ${selectedCount} 个岗位`
       );
@@ -141,7 +265,13 @@ describe("末班重点岗位选择与统计联动", () => {
       expect(flight.open).toBe(false);
       flight.querySelector("summary")!.click();
       await settleLit();
-      expect(job.checked).toBe(chosen);
+      expect(
+        [
+          ...flight.querySelectorAll<HTMLElement>(
+            '[data-late-selected="true"]'
+          ),
+        ].some((row) => row.dataset.latePosition === removedName)
+      ).toBe(false);
       expect(mounted.hasUnsavedRules()).toBe(true);
       await app.commandHandler.handle({ type: "save-policy" });
       await settleLit();
@@ -149,6 +279,13 @@ describe("末班重点岗位选择与统计联动", () => {
         store.getState().model.settings.latePriorityPositions
       );
       expect(saved).not.toBeNull();
+      expect(
+        saved?.some(
+          (item) =>
+            item.flightNo === flight.dataset.lateFlight &&
+            item.position === removedName
+        )
+      ).toBe(false);
       expect(mounted.hasUnsavedRules()).toBe(false);
       expect(store.getState().model.groups.B).toEqual(original.groups.B);
       expect(
@@ -288,12 +425,17 @@ describe("末班重点岗位选择与统计联动", () => {
       "已选 0 个岗位"
     );
     flight.querySelector("summary")!.click();
-    const job = element.querySelector<HTMLInputElement>(
-      '[aria-label="末班重点岗位 TR121 / H99"]'
+    flight
+      .querySelector<HTMLButtonElement>('[aria-label="增加岗位 TR121"]')!
+      .click();
+    await settleLit();
+    const job = element.querySelector<HTMLButtonElement>(
+      '[aria-label="增加末班重点岗位 TR121 / H99"]'
     )!;
-    expect(job.closest("label")?.textContent).toContain("自选重岗");
-    job.checked = true;
-    job.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(job.closest("[data-late-position]")?.textContent).toContain(
+      "自选重岗"
+    );
+    job.click();
     await settleLit();
     expect(state.settings.latePriorityPositions).toEqual([
       { flightNo: "TR121", position: "H99" },

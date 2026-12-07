@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-role-select-noop",
+  "title": "类别下拉框显示当前项且查看不修改",
+  "startedFrom": "fe889f5bac7273caf316f7af8c0abe133d187f14",
+  "expectation": {
+    "example": "owner反馈点开类别立即出现取消修改，默认项不是岗位原有类别；已确认改为普通下拉框，一号默认选中一号，查看、关闭、重复选择原项不算修改。",
+    "expected": "删除类别编辑态和取消修改按钮；普通下拉直接显示实际类别，只选不同项时提交草稿。原无覆盖时改为其他类别再选回原类别，应恢复未修改状态。",
+    "unchanged": "只列已选岗位、按需增加候选、航班折叠、统计与分类语义、原统一保存/放弃、显式覆盖与撤销、A/B隔离、收费类别独立设置不变。",
+    "fallback": "未知或多类别沿原识别文字展示当前项；无变化不发业务命令，原存储失败保留草稿。真实原生下拉开合由owner现场验收，自动测试不冒充页面完成。"
+  },
+  "testedVersion": "842e3775af0d4fc951eb9207f08b91089f7e5767709c0bdf9798d24b3d93d35f",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "原额外编辑态有明确owner反馈，新失败测试证明没有直接类别select；删除编辑态后通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-red.txt",
+          "summary": "修改前1项失败：缺少默认当前类别的普通下拉；旧分类保存测试仍通过。",
+          "sha256": "59294f5585f86de00834c630f682c291c477c7db7b4140e05f15fa1edfed2aaf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "普通select默认当前实际类别，查看与保持当前项不发命令/不标脏；只有不同值才产生草稿。旧文案断言已更新，最终暂存代码完整verify:commit的2669项功能、18项工具链、类型与构建通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-functional.txt",
+          "summary": "完整检查保留实际失败：类型及18项工具链通过，2668项功能通过、1项旧帮助文案断言失败；后续仅更新该断言并定向复验，未冒充完整全绿。",
+          "sha256": "bb22cba446173113e63e8e59a0b3a5f1ffb5cd517925130ac5eb2f39d8c2f01c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-build-verified.txt",
+          "summary": "最终代码和测试的npm run build退出0，包含类型检查和生产构建。",
+          "sha256": "c30d585fb75503c754ecc73b62223790f833afdb5500978d40c0d28582ff9e7d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖显式分类、二合一、收费候选分类独立、空范围、失效航班移除、新增/删除和分组切换，原无覆盖改回原推断值清草稿。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-functional.txt",
+          "summary": "完整检查保留实际失败：类型及18项工具链通过，2668项功能通过、1项旧帮助文案断言失败；后续仅更新该断言并定向复验，未冒充完整全绿。",
+          "sha256": "bb22cba446173113e63e8e59a0b3a5f1ffb5cd517925130ac5eb2f39d8c2f01c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-scope.txt",
+          "summary": "需求、UI/编辑事实源、无变化命令门槛、其他路径、不适用范围和长期规约；完整检查的旧文案断言已按最终交互更新并定向复验。",
+          "sha256": "f18880d7da26d1b2bc63e424ebdaa7903d230684f83c7728f4cf04545f326659"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "model重绘/折叠/保存与切组后类别保持，撤销覆盖恢复原类别；原app会话的保存/放弃和失败保留回归保持。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-functional.txt",
+          "summary": "完整检查保留实际失败：类型及18项工具链通过，2668项功能通过、1项旧帮助文案断言失败；后续仅更新该断言并定向复验，未冒充完整全绿。",
+          "sha256": "bb22cba446173113e63e8e59a0b3a5f1ffb5cd517925130ac5eb2f39d8c2f01c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-ui.html",
+          "summary": "自动组件产物，保存并切组切回的普通类别下拉；不是现场验收。",
+          "sha256": "3850547ac1eee59dca21cd52b8b8c2579ddf72c62d8a71464a7f128dce2eeccf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "同值change前比较阻止命令；真实挂载app断言命令列表为空、模型不变及hasUnsavedRules=false。未改领域硬规则/assignments，不新增安全守卫。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-scope.txt",
+          "summary": "需求、UI/编辑事实源、无变化命令门槛、其他路径、不适用范围和长期规约；完整检查的旧文案断言已按最终交互更新并定向复验。",
+          "sha256": "f18880d7da26d1b2bc63e424ebdaa7903d230684f83c7728f4cf04545f326659"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "范围/类别/另一组与原规则保持；帮助与README/spec同步普通下拉，协作规约加入查看不修改和原生选择优先。无存储或协议变更。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-functional.txt",
+          "summary": "完整检查保留实际失败：类型及18项工具链通过，2668项功能通过、1项旧帮助文案断言失败；后续仅更新该断言并定向复验，未冒充完整全绿。",
+          "sha256": "bb22cba446173113e63e8e59a0b3a5f1ffb5cd517925130ac5eb2f39d8c2f01c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-scope.txt",
+          "summary": "需求、UI/编辑事实源、无变化命令门槛、其他路径、不适用范围和长期规约；完整检查的旧文案断言已按最终交互更新并定向复验。",
+          "sha256": "f18880d7da26d1b2bc63e424ebdaa7903d230684f83c7728f4cf04545f326659"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "最终暂存代码完整自动检查通过；owner仍需在真实页面核对原生下拉与默认选项及修改状态。开发提交不代表现场验收或发布，保持unverified。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-functional.txt",
+          "summary": "完整检查保留实际失败：类型及18项工具链通过，2668项功能通过、1项旧帮助文案断言失败；后续仅更新该断言并定向复验，未冒充完整全绿。",
+          "sha256": "bb22cba446173113e63e8e59a0b3a5f1ffb5cd517925130ac5eb2f39d8c2f01c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-rechecked.txt",
+          "summary": "更新旧帮助断言后最终6文件58项通过，包括打开/保持当前项无命令、改回原项清草稿及原保存/切组。",
+          "sha256": "435181c451c1544edc1465340e32cd788708a85c1734a57217ac04182bc70d31"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-role-select-noop-build-verified.txt",
+          "summary": "最终代码和测试的npm run build退出0，包含类型检查和生产构建。",
+          "sha256": "c30d585fb75503c754ecc73b62223790f833afdb5500978d40c0d28582ff9e7d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-ui.html",
+          "summary": "自动组件产物，保存并切组切回的普通类别下拉；不是现场验收。",
+          "sha256": "3850547ac1eee59dca21cd52b8b8c2579ddf72c62d8a71464a7f128dce2eeccf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-commit-verify.txt",
+          "summary": "最终暂存代码verify:commit退出0：类型、18项工具链、2669项功能及生产构建通过；普通UI未运行性能。",
+          "sha256": "822f3b5bc3721024df91be8b40811038088677efe7fb6c823cdff514da07ba89"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "owner反馈额外取消按钮与错误默认项；red保留缺少原生下拉失败，final覆盖默认当前值和无变化不写入。",
+    "laterChanges": "重绘、折叠、切组、保存及撤销覆盖可能改变选项，6文件58项及完整功能验证上述路径；原规则编辑会话仍为唯一提交路径。",
+    "finalArtifact": "role-select-noop-commit-verify为最终暂存代码完整检查产物；原失败/定向复验与组件HTML保留。真实页面尚未确认，finalArtifact保持待验收。"
+  },
+  "review": {
+    "missedScope": "上轮只检查打开无Store写入，却忽略是否出现取消编辑及默认选项是否为实际类别；本轮增加无额外取消、默认selectedOptions、同值无命令/无草稿、原值恢复，并核对帮助和协作要求。现场仍待owner。",
+    "rootCause": "把普通查看选项建模成editingRoleFor会话，默认绑定显式覆盖而非实际类别，导致无覆盖时选中按岗位备注。删除编辑态，默认实际value，相同change直接忽略。",
+    "earlyDetection": "以后表单改前先列打开/关闭/保持原项/真正改值/改回原值五种操作；优先原生控件，每项核对实际默认值、业务命令和未保存状态。通用纪律已写AGENTS.md，本案细节合并history。"
+  }
+}

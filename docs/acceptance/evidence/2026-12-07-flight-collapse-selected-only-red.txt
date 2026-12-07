@@ -1,0 +1,38 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/late-priority-position-scope.test.ts (7 tests | 1 failed) 1053ms
+     × shows only selected positions and actual categories until adding or editing 42ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  17:52:41
+   Duration  4.57s (transform 2.46s, setup 0ms, import 2.92s, tests 1.05s, environment 396ms)
+
+stderr | tests/ui/late-priority-position-scope.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/late-priority-position-scope.test.ts > 末班重点岗位选择与统计联动 > shows only selected positions and actual categories until adding or editing
+AssertionError: expected  to have a length of 2 but got +0
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/ui/late-priority-position-scope.test.ts:47:68
+     45|     const flight = scope.querySelector<HTMLDetailsElement>('[data-late…
+     46|     flight.querySelector("summary")!.click();
+     47|     expect(flight.querySelectorAll('[data-late-selected="true"]')).toH…
+       |                                                                    ^
+     48|     expect(flight.querySelector('[data-late-position="H03"]')).toBeNul…
+     49|     expect(flight.querySelector('[data-late-position="收费/引导"]')).toBeN…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1
