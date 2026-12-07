@@ -1,0 +1,9 @@
+{
+  "file": "src/ui/components/late-priority-position-scope.ts",
+  "compilerPrintedTreesEqual": true,
+  "sha256": "bde3138ddcd166b859411e8414a1f6350656ad78e3ef524238662eb60d90b757",
+  "functionalTestsAfterFormatting": 2665,
+  "implementationCommit": "3062cda5a0586ef4b32a1b11b73192195f8389b2",
+  "reason": "Pre-commit Prettier changed indentation inside TypeScript template expressions; compiler-printed trees equal. Full 2665 functional tests passed after formatting. Domain/performance/Worker code unchanged from full verify.",
+  "preHookVerify": "2026-12-07-position-roles-verify.txt"
+}

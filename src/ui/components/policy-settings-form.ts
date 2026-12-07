@@ -180,6 +180,8 @@ export class PolicySettingsFormElement extends LightDomElement {
       this.draft.lateShiftEndTime,
       this.draft.latePriorityFlightNumbers,
       this.model.settings.latePriorityPositions,
+      "统一识别 岗位分类 收费引导 自动识别",
+      this.model.settings.priorityPositionRoles,
       this.model.positionRules.map((rule) => [
         rule.flightNo,
         rule.name,

@@ -1,0 +1,24 @@
+{
+  "source": "docs/acceptance/evidence/2026-12-07-position-roles-worker.json",
+  "sourceSha256": "0e8a435e08406af518b031e073b261e0d0776a93bd7c2b868f67b3e843d7a8a7",
+  "method": "Independent Python count of anonymous raw events using the explicit role mapping, no product imports.",
+  "month": "2026-12",
+  "chargeGuideActualEvents": {
+    "1": 4,
+    "2": 0
+  },
+  "rotationCreditsOnly": {
+    "1": 2,
+    "2": 0
+  },
+  "finalActualDeliveryCounts": {
+    "1": 0,
+    "2": 2
+  },
+  "matchesProductActualCounts": true,
+  "selectedWorker": 2,
+  "originalRemarkPreserved": true,
+  "unfilled": 0,
+  "safetyPhase": "final",
+  "scope": "Automated Worker/WASM fixture only. Owner page/private data/cloud remain unverified."
+}

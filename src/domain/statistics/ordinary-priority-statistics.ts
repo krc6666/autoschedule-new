@@ -40,7 +40,8 @@ export function buildOrdinaryPriorityStatistics(
     month,
     state.activeScheduleDate?.startsWith(month) && state.assignments.length
       ? { date: state.activeScheduleDate, assignments: state.assignments }
-      : undefined
+      : undefined,
+    state
   );
   for (const item of state.settings.ordinaryPriorityPositions) {
     const configuredKey = ordinaryPriorityConfigurationKey(

@@ -6,6 +6,7 @@ import {
 } from "./structured-policy-settings";
 import { normalizeLatePriorityFlightNumbers } from "../statistics/late-priority-flight-scope";
 import { normalizeLatePriorityPositions } from "../reviews/late-priority-policy";
+import { normalizePriorityPositionRoles } from "./priority-position-roles";
 import { normalizeRelaxedShiftFlights } from "../statistics/relaxed-shift-flight-scope";
 
 export type ScalarScheduleSettingKey = Exclude<
@@ -23,6 +24,7 @@ export type ScalarScheduleSettingKey = Exclude<
   | "crossFlightPriorityPolicies"
   | "latePriorityFlightNumbers"
   | "latePriorityPositions"
+  | "priorityPositionRoles"
   | "relaxedShiftFlightNumbers"
   | "ordinaryPriorityPositions"
   | "sameFlightStaffExclusions"
@@ -403,6 +405,7 @@ function scalarDefaults(): Omit<
   | "crossFlightPriorityPolicies"
   | "latePriorityFlightNumbers"
   | "latePriorityPositions"
+  | "priorityPositionRoles"
   | "relaxedShiftFlightNumbers"
   | "ordinaryPriorityPositions"
   | "sameFlightStaffExclusions"
@@ -423,6 +426,7 @@ export function createDefaultScheduleSettings(): ScheduleSettings {
     flightLeaderRequirements: [],
     latePriorityFlightNumbers: [],
     latePriorityPositions: null,
+    priorityPositionRoles: [],
     relaxedShiftFlightNumbers: null,
     ordinaryPriorityPositions: [],
     ...createDefaultStructuredPolicies(),
@@ -494,6 +498,11 @@ export function normalizeScheduleSettings(
       : Array.isArray(input.latePriorityPositions)
         ? normalizeLatePriorityPositions(input.latePriorityPositions)
         : structuredClone(fallback.latePriorityPositions);
+  result.priorityPositionRoles = normalizePriorityPositionRoles(
+    Array.isArray(input.priorityPositionRoles)
+      ? input.priorityPositionRoles
+      : fallback.priorityPositionRoles
+  );
   if (result.latePriorityPositions !== null)
     result.latePriorityFlightNumbers = normalizeLatePriorityFlightNumbers(
       result.latePriorityPositions.map((item) => item.flightNo)

@@ -48,6 +48,11 @@ function contextFingerprint(context: ScheduleGuardContext): string {
   const sameFlightStaffExclusion = context.sameFlightStaffExclusionFacts;
   return fingerprint({
     phase: context.phase,
+    priorityPositionRoleContexts: [
+      latePriorityFrequency,
+      latePriorityAggregateRotation,
+      positionFrequency,
+    ].map((facts) => facts?.state.settings.priorityPositionRoles),
     trChargeGuideCreditFacts: [
       latePriorityFrequency,
       latePriorityAggregateRotation,

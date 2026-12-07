@@ -63,6 +63,7 @@ export async function prepareWorkbookImport(
       latePriorityOnly: true,
       latePriorityFlightNumbers: state.settings.latePriorityFlightNumbers,
       latePriorityPositions: state.settings.latePriorityPositions,
+      priorityPositionRoles: state.settings.priorityPositionRoles,
       flightIdentities: state.shared.flightIdentities,
       positionRules: state.positionRules,
       lateShiftEndTime: state.settings.lateShiftEndTime,

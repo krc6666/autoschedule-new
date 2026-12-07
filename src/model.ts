@@ -184,6 +184,20 @@ export interface LatePriorityPosition {
   position: string;
 }
 
+export type PriorityPositionRole =
+  | "supervisor"
+  | "number-one"
+  | "declaration"
+  | "delivery"
+  | "charge-guide"
+  | "separate";
+
+export interface PriorityPositionRoleOverride {
+  flightNo: string;
+  position: string;
+  role: PriorityPositionRole;
+}
+
 export interface OrdinaryPriorityFrequencyAdjustment {
   month: string;
   staffId: string;
@@ -222,6 +236,8 @@ export interface ScheduleSettings {
   latePriorityFlightNumbers: string[];
   /** null preserves the old flight scope; an explicit list owns the exact jobs. */
   latePriorityPositions: LatePriorityPosition[] | null;
+  /** Explicit statistical/rotation role; original remarks and recovery stay intact. */
+  priorityPositionRoles: PriorityPositionRoleOverride[];
   /** Display scope only; null selects available MF/CX flights, [] clears it. */
   relaxedShiftFlightNumbers: string[] | null;
   lateShiftRecoveryEnabled: boolean;

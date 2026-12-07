@@ -1,0 +1,5 @@
+验收材料检查失败：
+验收记录不是合法 JSON：docs\acceptance\2026-12-07-priority-position-roles.json
+
+Actual exit code: 1
+Elapsed seconds: 0.62

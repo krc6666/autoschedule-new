@@ -12,6 +12,10 @@ import {
 import { timeToMinutes } from "../shared/time";
 import { isCombinedDeclarationDeliveryPosition } from "../rules/priority-position-semantics";
 import { isPriorityRotationPosition } from "./position-rotation-policy";
+import {
+  priorityPositionRole,
+  type PriorityPositionRoleFacts,
+} from "../rules/priority-position-roles";
 
 const NEXT_DAY_EARLY_HOUR_CUTOFF_MINUTES = 6 * 60;
 
@@ -49,7 +53,7 @@ export type LatePriorityFrequencyKind =
 export type LatePriorityKindLabel =
   LatePriorityKindDefinition["label"] | `${string} / ${string}`;
 
-export type LatePriorityScopeFacts = FlightIdentityFacts & {
+export type LatePriorityScopeFacts = PriorityPositionRoleFacts & {
   settings: Pick<
     ScheduleSettings,
     "latePriorityPositions" | "latePriorityFlightNumbers"
@@ -103,6 +107,11 @@ export function latePriorityKinds(
         normalizeLatePriorityPositionReference(item.position) ===
           normalizeLatePriorityPositionReference(rule.name)
     );
+    const role = priorityPositionRole(
+      { flightNo: item.flightNo, name: item.position },
+      scope
+    );
+    if (role) return role === "separate" || role === "charge-guide";
     return !rule || latePriorityFrequencyKinds(rule).length === 0;
   });
   return [
@@ -251,11 +260,21 @@ export function isLatePriorityPosition(
   thresholdTime: string,
   scope?: LatePriorityScopeFacts
 ): boolean {
+  const explicitRole =
+    scope && rule.flightNo
+      ? priorityPositionRole(
+          { flightNo: rule.flightNo, name: rule.name },
+          scope
+        )
+      : undefined;
   return (
     (scope?.settings.latePriorityPositions != null
       ? canSelectLatePriorityPosition(rule) &&
         latePriorityFrequencyKinds(rule, scope).length > 0
-      : isPriorityRotationPosition(rule)) &&
+      : explicitRole
+        ? rule.category === "常规" &&
+          latePriorityFrequencyKinds(rule, scope).length > 0
+        : isPriorityRotationPosition(rule)) &&
     endsAfterLateShiftThreshold(target, thresholdTime)
   );
 }
@@ -283,6 +302,15 @@ export function latePriorityFrequencyKinds(
         normalizeLatePriorityPositionReference(target.name)
   );
   if (selection != null && !selected) return [];
+  const role =
+    flightNo && scope
+      ? priorityPositionRole({ ...target, flightNo }, scope, date)
+      : undefined;
+  if (role) {
+    if (role === "separate" || role === "charge-guide")
+      return selected ? [positionKind(scope!, selected)] : [];
+    return [role];
+  }
   const searchable = `${target.name} ${target.remark}`;
   const kinds = LATE_PRIORITY_KIND_DEFINITIONS.flatMap((definition) =>
     searchable.includes(definition.keyword) ? [definition.kind] : []

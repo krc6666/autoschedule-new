@@ -47,6 +47,26 @@ const articles = (root: ParentNode) => [
 ];
 
 describe("设置选项帮助", () => {
+  it("searches manual role selection and explains remarks, old records and independent scope", async () => {
+    const { root, store } = await openHelp();
+    const original = structuredClone(store.getState().model);
+    await search(root, "备注不标准");
+    const article = root.querySelector(
+      '[data-help-id="priority-position-role"]'
+    );
+    expect(article).not.toBeNull();
+    for (const text of [
+      "一号",
+      "收费/引导",
+      "显式选择优先",
+      "同岗位已有历史",
+      "自动识别",
+      "恢复保护仍需单独设置",
+      "原人工次数留在原分类账本",
+    ])
+      expect(article!.textContent).toContain(text);
+    expect(store.getState().model).toEqual(original);
+  });
   it("searches the TR charge credit exception and explains month boundaries, actual counts and fallback", async () => {
     const { root, store } = await openHelp();
     const before = structuredClone(store.getState().model);

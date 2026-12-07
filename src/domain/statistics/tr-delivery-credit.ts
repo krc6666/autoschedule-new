@@ -4,10 +4,11 @@ import {
   normalizedRotationPosition,
 } from "../rules/airline-rotation";
 import { normalizedPolicyValue } from "../reviews/schedule-protection";
+import { flightIdentities } from "../flights/flight-identities";
 import {
-  flightIdentities,
-  type FlightIdentityFacts,
-} from "../flights/flight-identities";
+  priorityPositionRole,
+  type PriorityPositionRoleFacts,
+} from "../rules/priority-position-roles";
 
 export interface TrChargeGuideMonth {
   dates: readonly string[];
@@ -16,8 +17,9 @@ export interface TrChargeGuideMonth {
 
 export function isTrDeliveryTarget(
   target: { flightNo: string; name: string; remark: string },
-  context: FlightIdentityFacts = {}
+  context: PriorityPositionRoleFacts = {}
 ): boolean {
+  const role = priorityPositionRole(target, context);
   const isTr =
     airlineCode(target.flightNo) === "TR" ||
     (target.flightNo.startsWith("@") &&
@@ -27,7 +29,10 @@ export function isTrDeliveryTarget(
           identity.aliases.some((alias) => airlineCode(alias.flightNo) === "TR")
       ));
   return (
-    isTr && normalizedRotationPosition(target.name, target.remark) === "送资料"
+    isTr &&
+    (role === "delivery" ||
+      (!role &&
+        normalizedRotationPosition(target.name, target.remark) === "送资料"))
   );
 }
 
@@ -37,7 +42,8 @@ export function isTrDeliveryTarget(
 export function trChargeGuideMonthFacts(
   history: readonly HistoryRecord[],
   month: string,
-  current?: { date: string; assignments: readonly Assignment[] }
+  current?: { date: string; assignments: readonly Assignment[] },
+  context: PriorityPositionRoleFacts = {}
 ): ReadonlyMap<string, TrChargeGuideMonth> {
   const byStaff = new Map<string, Map<string, string>>();
   const add = (record: {
@@ -46,12 +52,19 @@ export function trChargeGuideMonthFacts(
     position: string;
     staffId: string | null;
   }) => {
+    const role = priorityPositionRole(
+      { flightNo: record.flightNo, name: record.position },
+      context,
+      record.date
+    );
     if (
       !record.staffId ||
       record.date.slice(0, 7) !== month ||
       airlineCode(record.flightNo) !== "TR" ||
-      normalizedPolicyValue(record.position).replaceAll(/\s+/g, "") !==
-        "收费/引导"
+      (role
+        ? role !== "charge-guide"
+        : normalizedPolicyValue(record.position).replaceAll(/\s+/g, "") !==
+          "收费/引导")
     )
       return;
     const events = byStaff.get(record.staffId) ?? new Map<string, string>();
@@ -59,7 +72,7 @@ export function trChargeGuideMonthFacts(
       [
         record.date,
         normalizedPolicyValue(record.flightNo).replaceAll(/\s+/g, ""),
-        "收费/引导",
+        normalizedPolicyValue(record.position).replaceAll(/\s+/g, ""),
       ].join("\u0000"),
       record.date
     );
@@ -87,13 +100,19 @@ export function trDeliveryRotationCredit(
   facts: ReadonlyMap<string, TrChargeGuideMonth>,
   staffId: string,
   date: string,
-  assignments?: readonly Assignment[]
+  assignments?: readonly Assignment[],
+  context: PriorityPositionRoleFacts = {}
 ): number {
   if (!assignments?.length) return facts.get(staffId)?.credit ?? 0;
-  const current = trChargeGuideMonthFacts([], date.slice(0, 7), {
-    date,
-    assignments,
-  });
+  const current = trChargeGuideMonthFacts(
+    [],
+    date.slice(0, 7),
+    {
+      date,
+      assignments,
+    },
+    context
+  );
   return Math.floor(
     ((facts.get(staffId)?.dates.length ?? 0) +
       (current.get(staffId)?.dates.length ?? 0)) /

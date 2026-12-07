@@ -120,7 +120,8 @@ export function buildMonthlyLatePriorityStatistics(
     state.activeScheduleDate?.startsWith(date.slice(0, 7)) &&
       state.assignments.length
       ? { date: state.activeScheduleDate, assignments: state.assignments }
-      : undefined
+      : undefined,
+    state
   );
   const annotateChargeDates = () => {
     for (const row of source.rows) {

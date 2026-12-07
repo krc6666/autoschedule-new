@@ -1,0 +1,147 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/priority-position-roles.test.ts (6 tests | 6 failed) 38ms
+     × 显式number-one覆盖不同备注并进入统计一号，保留原备注 14ms
+     × 显式declaration覆盖不同备注并进入统计申报，保留原备注 2ms
+     × 显式delivery覆盖不同备注并进入统计送资料，保留原备注 2ms
+     × 显式supervisor覆盖不同备注并进入统计督导，保留原备注 2ms
+     × 显式独立岗位覆盖备注，不混入原四类，自动识别可恢复 3ms
+     × 不加入末班的收费引导覆盖也参与已有本月抵扣，普通送资料目标共用覆盖 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 显式number-one覆盖不同备注并进入统计一号，保留原备注
+AssertionError: expected [ 'position:TR121:H05' ] to deeply equal [ 'number-one' ]
+
+- Expected
++ Received
+
+  [
+-   "number-one",
++   "position:TR121:H05",
+  ]
+
+ ❯ tests/domain/priority-position-roles.test.ts:20:53
+     18|     state.history = [trCreditHistory(state.staff[0]!.id, "2026-12-01",…
+     19|     const original = JSON.stringify(state);
+     20|     expect(latePriorityFrequencyKinds(rule, state)).toEqual([role]);
+       |                                                     ^
+     21|     const result = buildMonthlyLatePriorityStatistics(state, DATE);
+     22|     const own = result.rows.find(r => r.staff.id === state.staff[0]!.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 显式declaration覆盖不同备注并进入统计申报，保留原备注
+AssertionError: expected [ 'position:TR121:H05' ] to deeply equal [ 'declaration' ]
+
+- Expected
++ Received
+
+  [
+-   "declaration",
++   "position:TR121:H05",
+  ]
+
+ ❯ tests/domain/priority-position-roles.test.ts:20:53
+     18|     state.history = [trCreditHistory(state.staff[0]!.id, "2026-12-01",…
+     19|     const original = JSON.stringify(state);
+     20|     expect(latePriorityFrequencyKinds(rule, state)).toEqual([role]);
+       |                                                     ^
+     21|     const result = buildMonthlyLatePriorityStatistics(state, DATE);
+     22|     const own = result.rows.find(r => r.staff.id === state.staff[0]!.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 显式delivery覆盖不同备注并进入统计送资料，保留原备注
+AssertionError: expected [ 'position:TR121:H05' ] to deeply equal [ 'delivery' ]
+
+- Expected
++ Received
+
+  [
+-   "delivery",
++   "position:TR121:H05",
+  ]
+
+ ❯ tests/domain/priority-position-roles.test.ts:20:53
+     18|     state.history = [trCreditHistory(state.staff[0]!.id, "2026-12-01",…
+     19|     const original = JSON.stringify(state);
+     20|     expect(latePriorityFrequencyKinds(rule, state)).toEqual([role]);
+       |                                                     ^
+     21|     const result = buildMonthlyLatePriorityStatistics(state, DATE);
+     22|     const own = result.rows.find(r => r.staff.id === state.staff[0]!.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 显式supervisor覆盖不同备注并进入统计督导，保留原备注
+AssertionError: expected [ 'position:TR121:H05' ] to deeply equal [ 'supervisor' ]
+
+- Expected
++ Received
+
+  [
+-   "supervisor",
++   "position:TR121:H05",
+  ]
+
+ ❯ tests/domain/priority-position-roles.test.ts:20:53
+     18|     state.history = [trCreditHistory(state.staff[0]!.id, "2026-12-01",…
+     19|     const original = JSON.stringify(state);
+     20|     expect(latePriorityFrequencyKinds(rule, state)).toEqual([role]);
+       |                                                     ^
+     21|     const result = buildMonthlyLatePriorityStatistics(state, DATE);
+     22|     const own = result.rows.find(r => r.staff.id === state.staff[0]!.i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 显式独立岗位覆盖备注，不混入原四类，自动识别可恢复
+AssertionError: expected [ 'number-one', 'delivery' ] to deeply equal [ 'position:TR121:H05' ]
+
+- Expected
++ Received
+
+  [
+-   "position:TR121:H05",
++   "number-one",
++   "delivery",
+  ]
+
+ ❯ tests/domain/priority-position-roles.test.ts:33:53
+     31|     const rule = state.positionRules[0]!;
+     32|     rule.remark = "一号、申报、送资料";
+     33|     expect(latePriorityFrequencyKinds(rule, state)).toEqual(["position…
+       |                                                     ^
+     34|     Object.assign(state.settings, { priorityPositionRoles: [] });
+     35|     expect(latePriorityFrequencyKinds(rule, state)).toEqual(["number-o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/domain/priority-position-roles.test.ts > 岗位统一识别 > 不加入末班的收费引导覆盖也参与已有本月抵扣，普通送资料目标共用覆盖
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/domain/priority-position-roles.test.ts:47:130
+     45|     ] });
+     46|     state.history = ["01", "03", "05", "07"].map(d => trCreditHistory(…
+     47|     expect(positionFrequencyProfileForRule(state, state.staff[0]!.id, …
+       |                                                                                                                                  ^
+     48|     expect(buildMonthlyLatePriorityStatistics(state, DATE).rows.find(r…
+     49|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  13:29:11
+   Duration  661ms (transform 317ms, setup 0ms, import 378ms, tests 38ms, environment 0ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 2.38

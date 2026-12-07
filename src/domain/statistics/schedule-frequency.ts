@@ -165,7 +165,9 @@ export function createScheduleFrequencyFacts(
     date,
     trChargeGuideCredits: trChargeGuideMonthFacts(
       state.history.filter((r) => r.date < date),
-      date.slice(0, 7)
+      date.slice(0, 7),
+      undefined,
+      state
     ),
     recentArchivedWorkdayDates,
     recentConsecutiveWorkdays: [
@@ -302,7 +304,8 @@ export function positionFrequencyProfileForRule(
         scheduleFacts.trChargeGuideCredits,
         staffId,
         date,
-        assignments
+        assignments,
+        state
       )
     : 0;
   return {

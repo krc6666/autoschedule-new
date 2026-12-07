@@ -3,6 +3,7 @@ import { html } from "lit";
 import type { ApplicationDialog } from "../../app/application-view-state";
 import type { AppState } from "../../model";
 import { previewFlightIdentityChange } from "../../domain/flights/flight-identity-change";
+import { PRIORITY_POSITION_ROLES } from "../../domain/rules/priority-position-roles";
 import { weekdayLabel } from "../../domain/flights/weekly-flight-plan";
 import { dispatchUiCommand } from "../events/ui-command";
 import { LightDomElement } from "./light-dom-element";
@@ -283,6 +284,9 @@ export class WorkbookImportDialogElement extends LightDomElement {
             }
           </div>
           ${settings.latePriorityPositions != null ? html`<div class="small text-secondary mt-1">指定岗位：${settings.latePriorityPositions.map((item) => `${item.flightNo} / ${item.position}`).join("、") || "空范围：停用统计和轮换"}；恢复保护按独立规则。</div>` : ""}
+          <div class="small text-secondary mt-1">
+            岗位统一识别：${settings.priorityPositionRoles.map((item) => `${item.flightNo} / ${item.position} → ${PRIORITY_POSITION_ROLES.find((role) => role.value === item.role)?.label}`).join("；") || "自动识别（沿用岗位及备注）"}
+          </div>
         </div>
         ${(this.dialog.restoreErrors?.length ? [] : this.dialog.warnings).map(
           (message) =>

@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-15",
+  "roles": [
+    {
+      "flightNo": "TR121",
+      "position": "H05",
+      "role": "delivery"
+    },
+    {
+      "flightNo": "TR121",
+      "position": "H08",
+      "role": "charge-guide"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "flightNo": "TR121",
+      "position": "H05",
+      "worker": 2
+    },
+    {
+      "date": "2026-12-03",
+      "flightNo": "TR121",
+      "position": "H08",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-05",
+      "flightNo": "TR121",
+      "position": "H08",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-07",
+      "flightNo": "TR121",
+      "position": "H08",
+      "worker": 1
+    },
+    {
+      "date": "2026-12-09",
+      "flightNo": "TR121",
+      "position": "H08",
+      "worker": 1
+    }
+  ],
+  "assignments": [
+    {
+      "flightNo": "TR121",
+      "position": "H05",
+      "remark": "资料交接，原备注原样保留",
+      "worker": 2
+    }
+  ],
+  "actualCounts": [
+    {
+      "worker": 1,
+      "count": 0
+    },
+    {
+      "worker": 2,
+      "count": 2
+    }
+  ],
+  "safetyPhase": "final",
+  "unfilled": 0,
+  "postProcessingRepaired": true
+}

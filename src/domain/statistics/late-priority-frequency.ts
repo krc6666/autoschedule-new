@@ -292,6 +292,7 @@ function historyCache(
   const configuration = JSON.stringify([
     latePriorityScopeFlights(state),
     state.settings.latePriorityPositions,
+    state.settings.priorityPositionRoles,
     state.settings.lateShiftEndTime,
     state.positionRules.map((rule) => [
       rule.category,
@@ -450,7 +451,8 @@ function categoryBoundaryExcess(
             facts.trChargeGuideCredits,
             id,
             date,
-            assignments
+            assignments,
+            state
           )
         : 0;
     const counts = eligibleIds.map(
@@ -521,7 +523,8 @@ export function latePriorityFrequencyProfileForRule(
         scheduleFacts.trChargeGuideCredits,
         staffId,
         date,
-        assignments
+        assignments,
+        state
       )
     : 0;
   const counts = credit

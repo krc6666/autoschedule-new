@@ -42,6 +42,7 @@ export interface LegacyScheduleParseOptions extends FlightIdentityFacts {
   latePriorityOnly?: boolean;
   latePriorityFlightNumbers?: readonly string[];
   latePriorityPositions?: LatePriorityPosition[] | null;
+  priorityPositionRoles?: import("../model").PriorityPositionRoleOverride[];
   positionRules?: readonly PositionRule[];
   lateShiftEndTime?: string;
 }
@@ -185,6 +186,7 @@ function latePriorityRuleFor(
           ...options,
           settings: {
             latePriorityPositions: options.latePriorityPositions ?? null,
+            priorityPositionRoles: options.priorityPositionRoles ?? [],
             latePriorityFlightNumbers: [...options.latePriorityFlightNumbers!],
           },
         },

@@ -57,6 +57,7 @@ describe("schedule settings module", () => {
       "airlineMixPolicies",
       "latePriorityFlightNumbers",
       "latePriorityPositions",
+      "priorityPositionRoles",
       "relaxedShiftFlightNumbers",
       "ordinaryPriorityPositions",
     ]);

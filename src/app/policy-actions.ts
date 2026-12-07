@@ -72,6 +72,7 @@ export interface SchedulePolicyInput {
   tr121H02CooldownWorkdays?: number;
   latePriorityFlightNumbers: string[];
   latePriorityPositions?: ScheduleSettings["latePriorityPositions"];
+  priorityPositionRoles?: ScheduleSettings["priorityPositionRoles"];
   lateShiftRecoveryEnabled: boolean;
   nextWorkdayRecoveryMode?: "prefer" | "forbid";
   lateShiftEndTime: string;

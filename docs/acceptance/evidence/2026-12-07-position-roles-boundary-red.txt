@@ -1,0 +1,59 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+stderr | tests/ui/priority-position-roles.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/priority-position-roles.test.ts (1 test | 1 failed) 190ms
+     × 原规则页选择后统一保存，选择分类不改变末班范围、原备注和恢复，A/B隔离 189ms
+ ❯ tests/infrastructure/priority-position-roles.test.ts (1 test | 1 failed) 58ms
+     × JSON与实际XLSX保留分类，缺表不覆盖局部导入、空表清空 57ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/infrastructure/priority-position-roles.test.ts > 岗位统一识别配置往返 > JSON与实际XLSX保留分类，缺表不覆盖局部导入、空表清空
+AssertionError: expected undefined to deeply equal [ { flightNo: 'TR121', …(2) } ]
+
+- Expected:
+[
+  {
+    "flightNo": "TR121",
+    "position": "H05",
+    "role": "delivery",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/infrastructure/priority-position-roles.test.ts:17:80
+     15|     const book = buildConfigWorkbook(state);
+     16|     const actual = XLSX.read(XLSX.write(book, { type: "buffer", bookTy…
+     17|     expect(parseWorkbook(actual, state.staff).settings?.priorityPositi…
+       |                                                                                ^
+     18|     expect(actual.SheetNames).toContain("岗位统一识别");
+     19|     actual.Sheets["岗位统一识别"] = XLSX.utils.aoa_to_sheet([["航班号", "岗位名称",…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/ui/priority-position-roles.test.ts > 岗位旁统一识别选择 > 原规则页选择后统一保存，选择分类不改变末班范围、原备注和恢复，A/B隔离
+AssertionError: expected null not to be null
+ ❯ tests/ui/priority-position-roles.test.ts:24:26
+     22|       const original = structuredClone(store.getState().model);
+     23|       const select = root.querySelector<HTMLSelectElement>('select[ari…
+     24|       expect(select).not.toBeNull();
+       |                          ^
+     25|       expect([...select!.options].map(o => o.text)).toEqual(expect.arr…
+     26|       select!.value = "delivery";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed (2)
+   Start at  13:31:53
+   Duration  5.26s (transform 3.49s, setup 0ms, import 4.22s, tests 248ms, environment 375ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 6.89

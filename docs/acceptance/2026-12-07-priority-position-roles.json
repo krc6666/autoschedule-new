@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-priority-position-roles",
+  "title": "按航班岗位手动统一识别重点职责，保留原备注",
+  "startedFrom": "13ba7af9169951c51cf3482851d0b272d48de8fa",
+  "expectation": {
+    "example": "TR/H07原备注为不标准的实际说明，手动选择送资料后，选入末班范围即归送资料统计及轮换；TR/H08选择收费/引导后，本月实际历史按每两次抵送资料一轮。岗位原名、备注不改写。",
+    "expected": "规则页岗位旁提供自动识别、督导、一号、申报、送资料、收费/引导、独立岗位的选择；按航班和完整岗位保存，只有一个领域识别来源；普通TR送资料抵扣、末班统计/轮换/后置及原明细共用。当前选择也覆盖同岗位已有记录的分类，不造新实际承担。",
+    "unchanged": "普通重点范围和原航司+岗位账本独立，末班是否选入与分类分开；恢复保护仍独立匹配原设置；原岗位名、备注、工时、疲劳、资质、锁定、安全要求和其他航班岗位不变。没有设置继续原识别。",
+    "fallback": "自动识别通过删除覆盖恢复原规则；独立岗位不按备注自动归四类。配置缺省为空，导入缺表保留当前设置、完整旧配置恢复清空为自动；无安全替代沿原完整安排兜底；真实页面未验保持未验。"
+  },
+  "testedVersion": "95e10390a5ab5371bc998ea1cea6b7eca2cc4c44faaa1fbe678686abe359e98f",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "6项初始分类测试失败，另有2项UI/XLSX边界失败；查漏捕获不同收费岗位被误合并，修复后全量通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-red.txt",
+          "summary": "原分类统计与抵扣缺失的6项失败",
+          "sha256": "761291b43843d2fa7e8657d09c0c4e2d9b9e08ee719ece57dc44d59ba0192ae8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-boundary-red.txt",
+          "summary": "原规则页选择与实际XLSX往返缺失",
+          "sha256": "010ad662ab2d413976058909138b8501aad938624be284b05f40d82e3b178ef0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-multiple-charge-red.txt",
+          "summary": "不同收费岗位误合并的1项失败",
+          "sha256": "b80213c1e4104cbf2c0a81efc7343e4e9fb5f0571acc2559ebb60ae7ccf0bfcb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-verify.txt",
+          "summary": "最终verify退出0：2665项功能、21项性能、类型与构建通过",
+          "sha256": "a29fba99b0bbb25cbbc44cda71ec9dabeb1b860dda4f962b184b707f044f7a23"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "规则页选择、草稿与统一保存、A/B切回和自动回退；分类进入普通TR抵扣与末班统计/轮换，原备注保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-final-focused.txt",
+          "summary": "最终相关6文件52项通过",
+          "sha256": "df617290a9dba028853982ec5c1838c7dcc3f848fc9aadf2ff93360cf0d63dcb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-worker.json",
+          "summary": "Node宿主真实Worker模块/HiGHS WASM最终岗位与原备注、实际统计、final凭证及后置修复",
+          "sha256": "0e8a435e08406af518b031e073b261e0d0776a93bd7c2b868f67b3e843d7a8a7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-independent.json",
+          "summary": "独立Python不调用产品函数，甲收费4抵2而实际0，乙实际2",
+          "sha256": "ba98e2c660739821ee0b932a65b040dc8089208a004bb025bbcb5449d2417edf"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "精确原号优先档案、不猜相似岗位、四类与独立岗位；旧本月、跨月奇数、最终收费人员替代同日历史及去重；改号删除、JSON与真实XLSX、缺空非法表/完整旧恢复、模板原28表保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-verify.txt",
+          "summary": "最终verify退出0：2665项功能、21项性能、类型与构建通过",
+          "sha256": "a29fba99b0bbb25cbbc44cda71ec9dabeb1b860dda4f962b184b707f044f7a23"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-final-focused.txt",
+          "summary": "最终相关6文件52项通过",
+          "sha256": "df617290a9dba028853982ec5c1838c7dcc3f848fc9aadf2ff93360cf0d63dcb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-template.json",
+          "summary": "模板只追加空分类表，原28表单元格独立比对不变",
+          "sha256": "07937209c1534f141b46c24605826828c0b294692add3329d02e21afbacb8afd"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "保持型重排拒绝换回高抵扣者，故意改坏后真实末班复核修复，普通同岗复核不排回；自选分类且无人有替代资质时完整生成仍安排合格者。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-worker.json",
+          "summary": "Node宿主真实Worker模块/HiGHS WASM最终岗位与原备注、实际统计、final凭证及后置修复",
+          "sha256": "0e8a435e08406af518b031e073b261e0d0776a93bd7c2b868f67b3e843d7a8a7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-final-focused.txt",
+          "summary": "最终相关6文件52项通过",
+          "sha256": "df617290a9dba028853982ec5c1838c7dcc3f848fc9aadf2ff93360cf0d63dcb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-verify.txt",
+          "summary": "最终verify退出0：2665项功能、21项性能、类型与构建通过",
+          "sha256": "a29fba99b0bbb25cbbc44cda71ec9dabeb1b860dda4f962b184b707f044f7a23"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "三类原安全上下文的材料指纹绑定分类；真实Worker最终final凭证无空岗。分类只改变原统计和轮换输入，未新增硬限制，原安全要求保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-verify.txt",
+          "summary": "最终verify退出0：2665项功能、21项性能、类型与构建通过",
+          "sha256": "a29fba99b0bbb25cbbc44cda71ec9dabeb1b860dda4f962b184b707f044f7a23"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-worker.json",
+          "summary": "Node宿主真实Worker模块/HiGHS WASM最终岗位与原备注、实际统计、final凭证及后置修复",
+          "sha256": "0e8a435e08406af518b031e073b261e0d0776a93bd7c2b868f67b3e843d7a8a7"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "原岗位/备注、末班范围、恢复配置、普通航司岗位账本及B组不被选择动作改写；实际次数不混抵扣，原资格/锁定/时间与工时疲劳回归通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-verify.txt",
+          "summary": "最终verify退出0：2665项功能、21项性能、类型与构建通过",
+          "sha256": "a29fba99b0bbb25cbbc44cda71ec9dabeb1b860dda4f962b184b707f044f7a23"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-final-focused.txt",
+          "summary": "最终相关6文件52项通过",
+          "sha256": "df617290a9dba028853982ec5c1838c7dcc3f848fc9aadf2ff93360cf0d63dcb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-independent.json",
+          "summary": "独立Python不调用产品函数，甲收费4抵2而实际0，乙实际2",
+          "sha256": "ba98e2c660739821ee0b932a65b040dc8089208a004bb025bbcb5449d2417edf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-final-format.json",
+          "summary": "提交工具仅改页面事件表达式缩进，编译器打印语法树相同；最终格式化后2665项功能通过。",
+          "sha256": "38b86cffa34fa509ecfbbee819d16d505ce2cf3debccbdb875184b6af2eff255"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "真实页面按仓库边界由owner操作，尚无现场证据；自动组件选择/保存与真实Node宿主Worker/WASM只能证明机器路径，不替代私人历史、浏览器或云端现场验收。开发提交不等于发布放行。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-worker.json",
+          "summary": "Node宿主真实Worker模块/HiGHS WASM最终岗位与原备注、实际统计、final凭证及后置修复",
+          "sha256": "0e8a435e08406af518b031e073b261e0d0776a93bd7c2b868f67b3e843d7a8a7"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-independent.json",
+          "summary": "独立Python不调用产品函数，甲收费4抵2而实际0，乙实际2",
+          "sha256": "ba98e2c660739821ee0b932a65b040dc8089208a004bb025bbcb5449d2417edf"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-position-roles-ui.html",
+          "summary": "匿名自动组件选择控件产物，非现场页面",
+          "sha256": "93b95d1f9c45d62fcd3c13b4ca92114a84da4fd1c29d7ef0faa3c369b5207614"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "position-roles-red.txt和boundary-red.txt保存原缺失的失败，multiple-charge-red.txt捕获新分类多岗位去重遗漏；final-focused.txt及verify.txt证明最终修复。",
+    "laterChanges": "普通与末班频率复核、保持型重排、历史/当前收费换人和设置修改缓存都可能改坏结果。worker.json及全量回归证明后置拒绝/修复、分类凭证失效、当前事实替代和资格兜底。",
+    "finalArtifact": "worker.json与independent.json证明显式分类下最终安排/实际统计/原备注/抵扣一致；ui.html仅是自动组件证据。owner真实页面和私人历史未验，因此最终现场保持未验收。"
+  },
+  "review": {
+    "missedScope": "已检查分类的默认/草稿/保存、两类轮换与后置、凭证/缓存、统计、引用、A/B、JSON/XLSX/模板/帮助；查漏补上同航班不同收费岗位分计。真实页面及私人历史、真实云端尚无证据，明确未验。",
+    "rootCause": "原职责依赖名称/备注，没有按具体航班岗位保存的显式覆盖；仅改备注会耦合恢复及安全，沿用单一规范收费岗位的去重键又会误合并多个显式收费岗位。",
+    "earlyDetection": "改前列唯一分类源和全消费者，先写非标准备注四类与TR抵扣失败回归；在事实层先核对每条事件键包含实际岗位，再用完整Worker后置和独立原事件重算，最后保留现场验收边界。"
+  },
+  "unattendedDecision": {
+    "authorization": "沿用owner确认岗位手动分类及当前会话unattended委托、完成后commit授权；不push/发布。",
+    "decision": "分类单独保存，不依附末班勾选；收费引导可指定但不必加入末班；按精确航班岗位识别，仅覆盖统计和轮换职责，不改原备注或恢复来源。",
+    "reason": "避免为了抵扣被迫增加末班统计，也避免改备注连带改变恢复和其他安全规则。",
+    "reversal": "选回自动识别删除覆盖，不改写历史和两本人工账。",
+    "validation": "最终verify退出0：2665功能/21性能/类型/构建；独立重算通过；真实页面/私人历史/云端未验，不push/发布。"
+  },
+  "automaticVerification": {
+    "command": "npm.cmd run verify",
+    "exitCode": 0,
+    "functionalTests": 2665,
+    "performanceTests": 21,
+    "elapsedSeconds": 1026.27,
+    "environment": "Windows PowerShell, VITEST_MAX_WORKERS=1",
+    "scope": "Machine validation only; owner browser/private records/cloud remain unverified."
+  },
+  "postCommitVerification": {
+    "file": "src/ui/components/late-priority-position-scope.ts",
+    "compilerPrintedTreesEqual": true,
+    "sha256": "bde3138ddcd166b859411e8414a1f6350656ad78e3ef524238662eb60d90b757",
+    "functionalTestsAfterFormatting": 2665,
+    "implementationCommit": "3062cda5a0586ef4b32a1b11b73192195f8389b2",
+    "reason": "Pre-commit Prettier changed indentation inside TypeScript template expressions; compiler-printed trees equal. Full 2665 functional tests passed after formatting. Domain/performance/Worker code unchanged from full verify.",
+    "preHookVerify": "2026-12-07-position-roles-verify.txt"
+  }
+}

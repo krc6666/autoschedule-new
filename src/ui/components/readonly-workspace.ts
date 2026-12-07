@@ -3,6 +3,7 @@ import type { AppState } from "../../model";
 import { LightDomElement } from "./light-dom-element";
 import { SCHEDULE_SETTING_DEFINITIONS } from "../../domain/rules/schedule-settings";
 import { STRUCTURED_POLICY_DEFINITIONS } from "../../domain/rules/structured-policy-settings";
+import { PRIORITY_POSITION_ROLES } from "../../domain/rules/priority-position-roles";
 import "./help-page";
 
 const fieldLabels: Record<string, string> = {
@@ -242,6 +243,9 @@ export class ReadonlyWorkspaceElement extends LightDomElement {
         </p>
         <p>
           普通重点岗位：${m.settings.ordinaryPriorityPositions.map((p) => `${p.airlineCode} ${p.position}`).join("、") || "未设置"}
+        </p>
+        <p>
+          岗位统一识别：${m.settings.priorityPositionRoles.map((item) => `${item.flightNo} / ${item.position} → ${PRIORITY_POSITION_ROLES.find((role) => role.value === item.role)?.label}`).join("；") || "自动识别（沿用岗位及备注）"}
         </p>
         <p>
           航班负责人人数：${(m.settings.flightLeaderRequirements ?? []).map((p) => `${p.flightNo} 至少${p.minimum}人`).join("、") || "沿用默认人数"}

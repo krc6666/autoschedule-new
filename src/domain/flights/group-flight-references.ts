@@ -6,6 +6,7 @@ import { normalizeWeeklyFlightNo } from "./weekly-flight-plan";
 export const FLIGHT_RULE_REFERENCE_FIELDS = {
   flightLeaderRequirements: ["flightNo"],
   latePriorityPositions: ["flightNo"],
+  priorityPositionRoles: ["flightNo"],
   positionTransitionPolicies: ["sourceFlightNo", "targetFlightNo"],
   dutyPositionPriorities: ["flightNo"],
   nextWorkdayRecoveryTargets: ["flightNo"],
@@ -93,6 +94,13 @@ function collections(settings: ScheduleSettings) {
       (rows) => {
         if (settings.latePriorityPositions !== null)
           settings.latePriorityPositions = rows;
+      }
+    ),
+    ruleCollection(
+      settings.priorityPositionRoles ?? [],
+      ["flightNo"],
+      (rows) => {
+        settings.priorityPositionRoles = rows;
       }
     ),
     ruleCollection(

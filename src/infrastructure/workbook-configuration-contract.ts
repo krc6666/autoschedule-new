@@ -102,6 +102,12 @@ export function compileWorkbookConfigurationRestore(input: WorkbookImport): {
 } {
   const imported = { ...input, settings: { ...input.settings } };
   const restoreDefaults: string[] = [];
+  if (imported.settings.priorityPositionRoles === undefined) {
+    imported.settings.priorityPositionRoles = [];
+    restoreDefaults.push(
+      "岗位统一识别：旧文件未指定，沿用原岗位及备注自动识别"
+    );
+  }
   if (imported.settings.latePriorityPositions === undefined) {
     imported.settings.latePriorityPositions = null;
     restoreDefaults.push("末班重点岗位范围：旧文件沿用原已选航班和四类职责");

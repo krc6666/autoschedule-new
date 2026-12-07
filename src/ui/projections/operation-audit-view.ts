@@ -85,6 +85,7 @@ const FIELDS: Record<string, string> = {
   dutyPositionPriorities: "值班岗位优先项",
   latePriorityFlightNumbers: "末班重点航班",
   latePriorityPositions: "末班重点航班岗位范围",
+  priorityPositionRoles: "岗位统一识别分类",
   relaxedShiftFlightNumbers: "轻松班次统计航班",
   ordinaryPriorityPositions: "普通重点岗位",
   lateShiftRecoveryPositionRules: "晚班恢复岗位",
