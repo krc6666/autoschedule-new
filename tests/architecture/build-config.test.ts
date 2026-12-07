@@ -47,7 +47,7 @@ describe("生产 Worker 构建合同", () => {
     expect(runner).toContain('import("./solver/highs-solver")');
   });
 
-  it("把功能回归和压力基准串行纳入完整门禁", () => {
+  it("功能独立执行，完整门禁仍包含压力基准", () => {
     const packageJson = JSON.parse(
       readFileSync(join(process.cwd(), "package.json"), "utf8")
     ) as { scripts: Record<string, string> };
@@ -58,9 +58,16 @@ describe("生产 Worker 构建合同", () => {
     expect(packageJson.scripts["test:performance"]).toBe(
       "vitest run tests/performance"
     );
-    expect(packageJson.scripts.verify).toBe(
-      "npm run typecheck && npm test && npm run test:performance && npm run build"
+    expect(packageJson.scripts.test).toContain(
+      "node --test tests/tooling/verification.test.mjs"
     );
+    expect(packageJson.scripts["verify:functional"]).toBe(
+      "node scripts/verify.mjs functional"
+    );
+    expect(packageJson.scripts["verify:commit"]).toBe(
+      "node scripts/verify.mjs commit"
+    );
+    expect(packageJson.scripts.verify).toBe("node scripts/verify.mjs full");
   });
 
   it("不再安装或同步已删除的图片识别资源", () => {

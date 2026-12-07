@@ -1,0 +1,20 @@
+{
+  "savedWorkspaceCommit": "df30e963c9ca90563fcac67c881a3b3613ba69a5",
+  "previousFullValidation": {
+    "record": "docs/acceptance/2026-12-07-priority-position-roles.json",
+    "fingerprint": "95e10390a5ab5371bc998ea1cea6b7eca2cc4c44faaa1fbe678686abe359e98f",
+    "hashVerified": true,
+    "result": "Actual exit code: 0",
+    "functionalSeconds": 419.53,
+    "performanceSeconds": 570.34
+  },
+  "originalCommitHook": {
+    "passed": true,
+    "functionalTests": 2665,
+    "files": 291,
+    "durationSeconds": 411.69
+  },
+  "authorization": "先提交原工作区，再依据离席委托优化验证；未授权推送或发布。",
+  "backupDirectories": "backups/作为本地历史副本保留，未纳入提交",
+  "redundantStartedValidation": "确认完整版本指纹一致后停止，保留原日志；不把中断当作通过。"
+}

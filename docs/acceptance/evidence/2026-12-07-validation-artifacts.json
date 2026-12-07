@@ -1,0 +1,24 @@
+{
+  "baselineFiles": 1169,
+  "restoredToRunStart": [
+    "2026-11-17-history-time-final.json",
+    "2026-11-17-latest-view.html",
+    "2026-11-17-ordinary-dates.html",
+    "2026-11-17-versions-final-database.json",
+    "2026-11-18-session-approval-rejected.html",
+    "2026-11-20-history-temporary-final.json",
+    "2026-11-21-late-airline-final.json",
+    "2026-11-22-flight-leader-by-flight-final.json",
+    "2026-11-22-flight-leader-by-flight-result.xlsx",
+    "2026-11-22-flight-leader-performance.json",
+    "2026-12-02-afternoon-free-evening.html",
+    "2026-12-02-afternoon-free-evening.json",
+    "2026-12-02-afternoon-free-morning.html",
+    "2026-12-02-afternoon-free-morning.json",
+    "2026-12-02-duty-standby-final.json",
+    "2026-12-05-schedule-timeout-result.txt",
+    "2026-12-07-position-roles-ui.html",
+    "2026-12-07-tr-credit-ui.html"
+  ],
+  "allExistingEvidencePreserved": true
+}

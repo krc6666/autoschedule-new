@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-validation-streamline",
+  "title": "按风险分层并复用同版验证，减少无关和重复测试",
+  "startedFrom": "df30e963c9ca90563fcac67c881a3b3613ba69a5",
+  "expectation": {
+    "example": "普通统计页面编辑仅跑相关测试；定稿后完整功能一次。相同代码与环境提交不重跑；修改排班算法加性能；main发布、定时与手动完整检查仍跑全部性能。",
+    "expected": "唯一验证策略同时服务本地、提交钩子和CI；功能与性能分开，同版成功步骤可复用，失败或输入改变不产生成功记录；规约消除冲突。",
+    "unchanged": "不删除或放宽现有功能断言、性能阈值、排班业务规则、数据合同、发布验收记录；不改远端保护、不push或部署。",
+    "fallback": "未知改动或基准无法读取时保守跑全部性能；记录缺失、损坏或输入改变时重新验证；npm run verify -- --force可强制完整重验。"
+  },
+  "testedVersion": "9c65ed8e9a9ad734c6bbccf1149aa3b83220752e0a6e9722e661e9cc0536df3c",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "初始入口缺失失败、路径格式及NODE_EXE重复启动变量的失败回归均保留；最终同版真实hook复用证明问题修复。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-red.txt",
+          "summary": "新验证入口缺失的失败。",
+          "sha256": "33cc4801dcf805cc60fc36b4dde95d77802b0fef6046b345f989e1543d9644ad"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-path-red.txt",
+          "summary": "同一npm路径写法不同导致6次执行而应3次。",
+          "sha256": "59fc69c7282a2658c7bb987bcc714edd726dd4314a5dfafdc9bc555582fa2b15"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-node-exe-red.txt",
+          "summary": "NODE_EXE启动变量有无造成错误重跑。",
+          "sha256": "070dacb90db7c5d43a1eb1155f7bcebd6176c4b789c6c401b650adad5811fb8f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook.txt",
+          "summary": "真实Git Bash pre-commit退出0，9.252秒，复用4步，未重跑测试。",
+          "sha256": "35bc4cd9739fda6e9271511c6c32d1ebcd8b234edb2314f2cbbe7fee6dec5070"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "实际npm全套及真实提交钩子通过；功能、性能分开，普通页面定稿不触发排班压力，发布仍全部。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook.txt",
+          "summary": "真实Git Bash pre-commit退出0，9.252秒，复用4步，未重跑测试。",
+          "sha256": "35bc4cd9739fda6e9271511c6c32d1ebcd8b234edb2314f2cbbe7fee6dec5070"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "18项CLI回归覆盖普通UI/历史显示/领域/依赖/未知、PR/非main/main/手动/定时/缺失基准、损坏记录与环境改变；Windows跨shell真实调用通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-wrapper-green.txt",
+          "summary": "路径表示、NODE_EXE和真实cmd到Git Bash三项定向通过。",
+          "sha256": "3b06e0dad600a35f3debb3cee4888e9bd0679c58a93bc3fa65af87d11926e19c"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "格式化先于验证；验证中输入变化拒绝成功记录，部分暂存拒绝，失败步骤需重验。原两次真实hook抓到误失效后修复并新增长期回归。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook.txt",
+          "summary": "真实Git Bash pre-commit退出0，9.252秒，复用4步，未重跑测试。",
+          "sha256": "35bc4cd9739fda6e9271511c6c32d1ebcd8b234edb2314f2cbbe7fee6dec5070"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook-first-interrupted.txt",
+          "summary": "第一次实际hook复用遗漏被捕获，主动停止重复计算。",
+          "sha256": "28bb01ae539744cc528e55220f14242ee3850e0c7724ce77a266059b226988f9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook-second-failed.txt",
+          "summary": "第二次实际hook因启动环境差异复用遗漏失败，保持真实状态。",
+          "sha256": "79f79c72837de115489bb47a4ccf45e9e1b40045186ce5763eec9e35efc77271"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "每步前后绑定输入与环境，只有相同版本成功记录可复用；全套覆盖子集、缺失基准回退全套；原发布验收门禁保留且未改旧任务状态。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook.txt",
+          "summary": "真实Git Bash pre-commit退出0，9.252秒，复用4步，未重跑测试。",
+          "sha256": "35bc4cd9739fda6e9271511c6c32d1ebcd8b234edb2314f2cbbe7fee6dec5070"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "应用业务源码、模板、性能用例与阈值未修改；1169份原证据按运行前字节核对，18份生成变化保留本地后恢复，规约7处链接有效。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-independent.json",
+          "summary": "独立核对业务源码与阈值未改变及UTF-8，远端未验。",
+          "sha256": "9b6b7abf2a75bcf3b5c8cafa4ef898563fe7cd208d7791ac5249b84033b1f9a6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-artifacts.json",
+          "summary": "1169份旧证据逐字节保留，18份生成变化恢复。",
+          "sha256": "ea5b2ac8ac2964f54fde688cc26b450acdc2ab3ad2dc045776e1969962c0257f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-links.json",
+          "summary": "7处当前验证文档链接均存在。",
+          "sha256": "1734ff4afa046fca7dd87c103434293cd5d2b860f15e2a4f24f67968dfe7df6c"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "verified",
+      "reason": "本任务真实入口是npm验证及Git Bash pre-commit，最终四步完整验证通过后真实hook9.252秒/复用4步/执行0步。远端Actions未运行，未声称线上生效。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-verify.txt",
+          "summary": "最终完整verify退出0：18项工具链、2665项应用功能、21项性能、类型与构建，Windows Node24单worker。",
+          "sha256": "c80e4d1de762079957ba742ddccd6c6c6067e614da861ef8f88346f866ace4b0"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-hook.txt",
+          "summary": "真实Git Bash pre-commit退出0，9.252秒，复用4步，未重跑测试。",
+          "sha256": "35bc4cd9739fda6e9271511c6c32d1ebcd8b234edb2314f2cbbe7fee6dec5070"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-reuse.json",
+          "summary": "实际钩子退出码、耗时、复用与执行次数。",
+          "sha256": "3f053bd1123fb2a10258ed9769ad66a80f6be11353d77dcbdc96a772f0f15bea"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-validation-baseline.json",
+          "summary": "原工作区保存提交、原verify指纹与钩子411.69秒基线。",
+          "sha256": "58dd9ba9ef2183255675ee4887172d3937b8bde599bbb1563e2ddc69bf469475"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "validation-red、path-red、node-exe-red保留缺失/错误复用失败，最终validation-verify与真实validation-hook证明通过；原钩子411.69秒，最终9.252秒且执行0步。",
+    "laterChanges": "格式化后代码变化、部分暂存、不同Node/环境、损坏记录、失败步骤、执行期间输入改变及CI缺失基准均可能导致错误复用或漏测；真实CLI隔离Git回归及架构工作流回归覆盖这些边界，跨shell路径失败有长期回归。",
+    "finalArtifact": "最终validation-verify.txt完整退出0、validation-hook.txt真实提交钩子退出0及reuse.json独立计时/计数共同证明本次CLI入口验收；不宣称远端Actions或页面已运行。"
+  },
+  "review": {
+    "missedScope": "重点查漏实际提交入口与手工npm启动差异：首轮全套通过仍在真实hook抓到路径格式误失效，补真实cmd与Git Bash回归。核对本地钩子、CI的PR/非main/main/定时/手动与缺失基准、开发规约全部消费者；未验证远端分支保护及Actions运行。",
+    "rootCause": "原完整脚本混合功能与性能，钩子不消费已通过结果；多份规约存在无条件完整验证要求。新复用机制查漏发现Windows npm路径表示及npm.cmd额外NODE_EXE变量造成等价环境误判；分别统一路径、去除已由实际Node路径绑定的重复启动变量。",
+    "earlyDetection": "在改验证机制时先用隔离Git实际执行脚本，覆盖失败和输入变化，再在同版本通过后立即用实际hook与跨shell启动做一次复用核对；观察执行次数和耗时，而不是只检查脚本文本或调用stub。"
+  },
+  "delegatedDecisions": [
+    {
+      "question": "如何减少提交前重复检查",
+      "choice": "依据本次离席委托代选：按代码、工具与环境指纹复用成功步骤；提交钩子仍确保完整功能与相关性能已通过",
+      "reason": "保留本地保护，不依赖尚未核实的远端分支保护；部分暂存代码不采用不相符结果",
+      "rollback": "恢复原pre-commit及verify脚本"
+    },
+    {
+      "question": "性能何时运行",
+      "choice": "普通页面不跑排班压力；历史展示跑历史性能；排班、共享模型、工具链及未知路径保守跑全套；main发布、定时与手动全套",
+      "reason": "按实际计算路径取舍，原阈值和功能断言保持",
+      "rollback": "npm run verify -- --force；还原CI性能选择步骤"
+    }
+  ],
+  "progress": {
+    "status": "complete_local",
+    "baselineCommit": "df30e963c9ca90563fcac67c881a3b3613ba69a5",
+    "finalValidation": "18工具链、2665功能、21性能、类型/构建通过；真实pre-commit9.252秒，复用4步。",
+    "external": "本次流程优化未另行提交，未push、部署或修改远端保护；原备份目录留本地。",
+    "remaining": "远端Actions和分支保护未验证，属外部状态，未授权推送。"
+  }
+}

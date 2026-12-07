@@ -1,5 +1,7 @@
 # autoschedule 开发测试策略调研
 
+> 2026-12-07落地更新：当前执行流程以[开发验证](../development-validation.md)及仓库脚本为准。下文保留2026-08-15的研究基线，不代表今天的文件数、CI或提交规则。当前已有push/PR验证；本地保留完整功能保护，通过同版记录消除重复，性能按影响选择，main发布及定时/手动全套。远端是否配置必需检查尚未核实。
+
 - 调研日期：2026-08-15
 - 调研目标：在不降低回归保护的前提下，减少局部开发中反复运行无关测试的时间
 - 资料范围：Google Testing Blog、Microsoft Learn、ISTQB、Vitest、GitHub Docs、Google Benchmark 的官方或一手资料，以及当前仓库的真实脚本、Git Hook、工作流和测试结构

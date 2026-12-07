@@ -1,0 +1,11 @@
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3403.84ms)
+✔ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (3473.8743ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (4811.8267ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11824.9526

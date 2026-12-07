@@ -32,7 +32,7 @@ description: 审查或实现 autoschedule 新排班规则时，检查旧规则�
 - 规则实现放在所属 domain/规则模块；不要把特例堆进 kernel、入口或 UI，不创建第二套统计/规则副本。
 - 修改后核对最小影响清单：默认值、迁移、归档、导入导出、统计、后置复核、最终 assignments、反馈和页面展示。
 - 动态 import、Worker/WASM、Excel/localStorage 和最终班表证据必须显式验证，不能只依赖静态 related 测试。
-- 验证按风险升级；实现改动交付前必须运行仓库要求的 `npm.cmd run verify`，并如实报告未运行或失败项目。
+- 验证按[开发验证](../../../docs/development-validation.md)分层：开发中相关回归，定稿完整功能及相关性能，发布全套；同版成功步骤由执行入口复用，如实报告未运行或失败项目。
 
 ## 停止条件
 

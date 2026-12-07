@@ -1,0 +1,22 @@
+{
+  "purpose": "Current verification instructions point to one maintained execution policy; no conflicting unconditional verify instructions remain in active skills.",
+  "documents": [
+    {
+      "file": ".agents/skills/autoschedule-dev/SKILL.md",
+      "sha256": "8ab79ac232d111c3b9160e53992f76ffa0568ebb425a0ad15034d7fe0f673158"
+    },
+    {
+      "file": ".agents/skills/autoschedule-rule-evolution/SKILL.md",
+      "sha256": "c811cf0e1811982be329c84cbae0e6430bc9e2fcce4c3adedffdd794b91cd663"
+    },
+    {
+      "file": "docs/development-validation.md",
+      "sha256": "c94d34f9bff2ada1d7a130dde5c6bcfb8afaf584a51f916c4f06034b9bf8298f"
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "dc0776b1d2f110056da822cdbc06d6e19cc5ad59b4275dfd0cb3c7514a87b872"
+    }
+  ],
+  "oldResearchBaselineExplicit": true
+}

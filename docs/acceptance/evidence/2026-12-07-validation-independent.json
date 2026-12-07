@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "checks": {
+    "noProductSourceChanges": true,
+    "allActiveDocumentsUtf8": true,
+    "localHookRetainsFormat": true,
+    "performanceThresholdsUnchanged": true,
+    "remoteActionsRun": false,
+    "remoteBranchProtectionInspected": false
+  },
+  "notes": [
+    "CLI本地检查不代表远端Actions已运行。",
+    "保留旧待验收任务，未修改其状态。"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "checked": [
+    {
+      "file": "AGENTS.md",
+      "target": "docs/development-validation.md"
+    },
+    {
+      "file": "README.md",
+      "target": "docs/development-validation.md"
+    },
+    {
+      "file": ".agents/skills/autoschedule-dev/SKILL.md",
+      "target": "../../../docs/development-validation.md"
+    },
+    {
+      "file": ".agents/skills/autoschedule-rule-evolution/SKILL.md",
+      "target": "../../../docs/development-validation.md"
+    },
+    {
+      "file": ".agents/skills/autoschedule-dev/references/scheduling-maintenance.md",
+      "target": "../../../../docs/development-validation.md"
+    },
+    {
+      "file": ".agents/skills/autoschedule-dev/references/development-lessons.md",
+      "target": "../../../../docs/development-validation.md"
+    },
+    {
+      "file": "docs/research/development-testing-strategy.md",
+      "target": "../development-validation.md"
+    }
+  ]
+}

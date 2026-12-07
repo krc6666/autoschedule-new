@@ -1,0 +1,9 @@
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3404.2801ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3531.621

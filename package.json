@@ -8,10 +8,13 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
-    "test": "vitest run --exclude tests/performance/**",
+    "test": "node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**",
     "test:performance": "vitest run tests/performance",
     "test:watch": "vitest --exclude tests/performance/**",
-    "verify": "npm run typecheck && npm test && npm run test:performance && npm run build",
+    "verify:functional": "node scripts/verify.mjs functional",
+    "verify:performance": "node scripts/verify.mjs performance",
+    "verify:commit": "node scripts/verify.mjs commit",
+    "verify": "node scripts/verify.mjs full",
     "prepare": "husky"
   },
   "dependencies": {

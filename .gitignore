@@ -17,6 +17,7 @@ dist/
 /coverage/
 *.tsbuildinfo
 .browser-profile/
+/.tmp/
 
 # The autoschedule HiGHS fork is a checked-in local package.
 !/vendor/highs-ts/dist/

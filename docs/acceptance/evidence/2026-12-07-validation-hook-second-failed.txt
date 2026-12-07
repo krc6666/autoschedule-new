@@ -1,0 +1,83 @@
+⋯ Backing up original state…
+✔ Done backing up original state (4106f9e)!
+⋯ Hiding unstaged changes to partially staged files…
+✔ Done hiding unstaged changes to partially staged files!
+⋯ Running tasks for staged files…
+    * — 21 files
+      ⋯ prettier --ignore-unknown --write
+
+✔ prettier --ignore-unknown --write
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Restoring unstaged changes…
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+
+> autoschedule@1.0.0 verify:commit
+> node scripts/verify.mjs commit
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.935ms)
+✔ 历史显示只跑历史性能 (0.3137ms)
+✔ 排班规则保留全部压力 (0.1648ms)
+✔ 共享数据保留全部压力 (0.2136ms)
+✔ 依赖保留全部压力 (0.2397ms)
+✔ 验证工具自改保留全部压力 (0.1964ms)
+✔ 普通测试不强制压力 (0.1493ms)
+✔ 修改性能夹具跑全部压力 (0.1585ms)
+✔ 未知路径保守全套 (0.2729ms)
+✔ 协作文档不跑压力 (0.2282ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.1736ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3323.8087ms)
+✖ Windows实际cmd验证后Git Bash提交入口复用同版结果 (2949.9097ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (12433.69ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (8799.7612ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (4859.8736ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (2759.0711ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35264.0755
+
+✖ failing tests:
+
+test at tests\tooling\verification.test.mjs:157:1
+✖ Windows实际cmd验证后Git Bash提交入口复用同版结果 (2949.9097ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 0
+
+      at pass (file:///D:/autoschedule-migrate/autoschedule/tests/tooling/verification.test.mjs:142:10)
+      at TestContext.<anonymous> (file:///D:/autoschedule-migrate/autoschedule/tests/tooling/verification.test.mjs:179:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+验证失败：run test（退出 1）
+
+Actual hook result: {"code":1,"elapsedSeconds":55.078,"reused":0,"executed":2}

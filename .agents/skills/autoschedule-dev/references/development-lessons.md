@@ -317,5 +317,5 @@ Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*vite*' }
 - [ ] 新配置完成存储、迁移和 Excel 往返闭环。
 - [ ] 搜索或递归有明确终止边界。
 - [ ] `spec.md`、README 和中央合同没有互相矛盾。
-- [ ] typecheck、全部测试、build、verify、diff check 均真实通过。
+- [ ] 按[开发验证](../../../../docs/development-validation.md)完成当前范围；失败与未验证项如实报告，同版已覆盖步骤不重复执行。
 - [ ] 未经授权没有 commit、push、部署或发布。

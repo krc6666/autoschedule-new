@@ -1,0 +1,30 @@
+✖ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (4757.0245ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4896.9994
+
+✖ failing tests:
+
+test at tests\tooling\verification.test.mjs:157:1
+✖ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (4757.0245ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  6 !== 3
+
+      at TestContext.<anonymous> (file:///D:/autoschedule-migrate/autoschedule/tests/tooling/verification.test.mjs:162:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

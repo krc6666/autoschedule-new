@@ -1,0 +1,108 @@
+
+> autoschedule@1.0.0 verify
+> node scripts/verify.mjs full --force
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.8643ms)
+✔ 历史显示只跑历史性能 (0.3052ms)
+✔ 排班规则保留全部压力 (0.1796ms)
+✔ 共享数据保留全部压力 (0.197ms)
+✔ 依赖保留全部压力 (0.2073ms)
+✔ 验证工具自改保留全部压力 (0.2026ms)
+✔ 普通测试不强制压力 (0.2174ms)
+✔ 修改性能夹具跑全部压力 (0.3983ms)
+✔ 未知路径保守全套 (0.2003ms)
+✔ 协作文档不跑压力 (0.2127ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.2882ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3504.9382ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (4849.6515ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (13765.5908ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (10142.3945ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5492.9312ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (3189.5996ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41089.7694
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  291 passed (291)
+      Tests  2665 passed (2665)
+   Start at  15:19:02
+   Duration  406.43s (transform 10.03s, setup 0ms, import 68.37s, tests 256.81s, environment 22.79s)
+
+[验证执行] build
+
+> autoschedule@1.0.0 build
+> tsc -b && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedule-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 443 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         0.55 kB │ gzip:     0.37 kB
+dist/assets/highs-D6GEllx-.js                          42.30 kB
+dist/assets/highs-Sh-6yUPw.js                          42.97 kB
+dist/assets/bootstrap-icons-mSm7cUeB.woff2            134.04 kB
+dist/assets/bootstrap-icons-BeopsB42.woff             180.29 kB
+dist/assets/schedule.worker-BtXojaJT.js               481.08 kB
+dist/assets/highs-D01W9kFF.wasm                     3,651.47 kB │ gzip: 1,097.46 kB
+dist/assets/highs-DEeTqoGR.wasm                     3,674.43 kB │ gzip: 1,092.08 kB
+dist/assets/style-DlnrorKP.css                        379.24 kB │ gzip:    57.73 kB
+dist/assets/__vite-browser-external-D7Ct-6yo.js         0.19 kB │ gzip:     0.18 kB │ map:     0.21 kB
+dist/assets/excel-worksheet-COC8OlGS.js                 0.64 kB │ gzip:     0.41 kB │ map:     2.59 kB
+dist/assets/readonly-workbook-Djuyw3Ow.js               0.79 kB │ gzip:     0.51 kB │ map:     2.02 kB
+dist/assets/late-priority-counts-excel-DzdgL_qJ.js      3.17 kB │ gzip:     1.75 kB │ map:    12.85 kB
+dist/assets/duty-roster-excel-PUkHTOeV.js               6.91 kB │ gzip:     3.23 kB │ map:    25.21 kB
+dist/assets/highs-solver-C5Cran-w.js                   26.88 kB │ gzip:     6.89 kB │ map:   149.59 kB
+dist/assets/highs-CUztXuBd.js                          42.42 kB │ gzip:    15.10 kB │ map:   207.57 kB
+dist/assets/highs-CLGtWMv9.js                          43.09 kB │ gzip:    15.33 kB │ map:   211.51 kB
+dist/assets/excel-yUqv5RyE.js                          52.21 kB │ gzip:    17.33 kB │ map:   209.10 kB
+dist/assets/cloud-application-By2dYGzD.js              67.51 kB │ gzip:    19.88 kB │ map:   170.89 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js               201.09 kB │ gzip:    47.47 kB │ map:   602.72 kB
+dist/assets/supabase-backend-D-sMDPAt.js              243.43 kB │ gzip:    65.54 kB │ map: 1,294.47 kB
+dist/assets/xlsx.min-orhn6o_l.js                      869.59 kB │ gzip:   322.61 kB │ map: 1,678.38 kB
+dist/assets/index-Bluu-vUW.js                       1,122.42 kB │ gzip:   315.04 kB │ map: 3,831.47 kB
+
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.17s
+[验证执行] performance:all
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  8 passed (8)
+      Tests  21 passed (21)
+   Start at  15:26:11
+   Duration  567.18s (transform 2.00s, setup 0ms, import 3.54s, tests 561.53s, environment 425ms)
+
+[验证完成] 当前所需检查全部通过。
+
+Actual verification result: {"code":0,"elapsedSeconds":1050.417,"node":"v24.21.0","platform":"win32","workers":1}

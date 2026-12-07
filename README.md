@@ -259,11 +259,19 @@ python dev.py
 python dev.py --preview
 ```
 
-完整验证：
+定稿后的完整功能验证（不含性能）：
+
+```powershell
+npm.cmd run verify:functional
+```
+
+提交钩子按改动范围检查，并复用同版同环境已通过的结果。发布或明确要求完整验收时运行全部功能与性能：
 
 ```powershell
 npm.cmd run verify
 ```
+
+开发中选测、相关性能范围、强制重验和复用边界见[开发验证](docs/development-validation.md)。排班规则和现有测试阈值不因验证流程调整而改变。
 
 行为或发布机制修改的任务验收与发布材料检查见 [任务验收记录](docs/acceptance/README.md)。GitHub Pages 上传前还会检查当前版本证据，缺材料的任务会阻止发布。
 

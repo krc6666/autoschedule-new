@@ -1,0 +1,56 @@
+⋯ Backing up original state…
+✔ Done backing up original state (583e0b7)!
+⋯ Running tasks for staged files…
+    * — 21 files
+      ⋯ prettier --ignore-unknown --write
+
+✔ prettier --ignore-unknown --write
+
+✔ Done running tasks for staged files!
+⋯ Staging changes from tasks…
+✔ Done staging changes from tasks!
+⋯ Cleaning up temporary files…
+✔ Done cleaning up temporary files!
+
+> autoschedule@1.0.0 verify:commit
+> node scripts/verify.mjs commit
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.9627ms)
+✔ 历史显示只跑历史性能 (0.301ms)
+✔ 排班规则保留全部压力 (0.1717ms)
+✔ 共享数据保留全部压力 (0.1983ms)
+✔ 依赖保留全部压力 (0.2295ms)
+✔ 验证工具自改保留全部压力 (0.1893ms)
+✔ 普通测试不强制压力 (0.1677ms)
+✔ 修改性能夹具跑全部压力 (0.2156ms)
+✔ 未知路径保守全套 (0.3192ms)
+✔ 协作文档不跑压力 (0.9372ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.3324ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (12454.4922ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (9146.0586ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5040.1606ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (2866.2354ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29665.666
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+
+Actual hook result: {"code":1,"elapsedSeconds":70.081,"reused":0,"executed":2}
