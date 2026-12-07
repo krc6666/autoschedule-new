@@ -1,0 +1,37 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/priority-position-roles.test.ts (1 test | 1 failed) 411ms
+     × 原规则页选择后统一保存，选择分类不改变末班范围、原备注和恢复，A/B隔离 409ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 6 passed (7)
+   Start at  17:03:45
+   Duration  5.98s (transform 2.51s, setup 0ms, import 3.36s, tests 1.40s, environment 777ms)
+
+stderr | tests/ui/priority-position-roles.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/priority-position-roles.test.ts > 岗位旁统一识别选择 > 原规则页选择后统一保存，选择分类不改变末班范围、原备注和恢复，A/B隔离
+AssertionError: expected '' to be 'delivery' // Object.is equality
+
+- Expected
++ Received
+
+- delivery
+
+ ❯ tests/ui/priority-position-roles.test.ts:69:36
+     67|         'select[aria-label^="统一识别 "]'
+     68|       )!;
+     69|       expect(restoredSelect.value).toBe("delivery");
+       |                                    ^
+     70|       writeFileSync(
+     71|         "docs/acceptance/evidence/2026-12-07-position-roles-ui.html",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+exit=1

@@ -313,6 +313,7 @@ export class PolicySettingsFormElement extends LightDomElement {
       <legend><strong>末班重点岗位航班范围</strong></legend>
       <autoschedule-late-priority-position-scope
         .model=${this.model}
+        .query=${this.query}
       ></autoschedule-late-priority-position-scope>
       ${this.model.settings.latePriorityPositions == null ? renderPolicyDiagnostics(diagnoseLatePriorityScope(this.model, this.draft.latePriorityFlightNumbers), "latePriorityFlightNumbers") : nothing}
     </fieldset>`;

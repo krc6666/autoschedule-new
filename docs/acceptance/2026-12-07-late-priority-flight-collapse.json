@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-late-priority-flight-collapse",
+  "title": "末班重点岗位按航班折叠",
+  "startedFrom": "5073f490cbedb6c3964e4dc300bec7feb9913a57",
+  "expectation": {
+    "example": "规则→重点岗位→末班重点岗位中，TR121等航班目前把全部岗位和统一识别选项直接展开。owner已确认每个航班默认收起，标题显示航班及已选岗位数。",
+    "expected": "点击航班标题独立展开/收起；勾选及分类修改后仍保持该航班展开，收起再打开保留草稿；数量按该航班已选的不同岗位独立核对；搜索沿用展开匹配规则的操作。",
+    "unchanged": "只改UI展示。原岗位、备注、分类、统一保存/放弃、分组隔离、统计和排班规则不变；不增加持久化字段或业务命令。",
+    "fallback": "开合不写入正式模型或触发保存。保存失败沿用原草稿保留机制；清空选择仍可新增航班；现场未取得证据保持待验收。"
+  },
+  "testedVersion": "7b07f7e9aa8daae5741a19a107874aed35a14f2f53a6f320307fff969bf91258",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "原缺少折叠入口有3项失败，定稿对应行为已通过；分类回显过程回归也保留。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-red.txt",
+          "summary": "实现前3项失败，原组件无航班折叠入口。",
+          "sha256": "07f5060e55e7363b8bb93871fc117893a5b907b4c049f84e160bf1e9b490a72b"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-focused.txt",
+          "summary": "节点重建后原分类切组回显测试失败，保留过程证据。",
+          "sha256": "adc6dad2215a2163e2a55511d2ccbaa701238d7766c818e11b12cc664d1a2d8c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "原生航班标题开合、默认收起、数量更新、草稿保留与原统一保存经组件/挂载入口自动验证。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format-typecheck.txt",
+          "summary": "最终格式整理后类型检查退出0。",
+          "sha256": "3c696c094e2a1323fa00cf0974a861af0cd6824b1672248c1d12791a70a61e4e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format-build.txt",
+          "summary": "最终格式整理后生产构建退出0，保留既有警告。",
+          "sha256": "3170de6d112051685c8eb43700e9aa4e63127d16405ac19ecc4eb927c0478f8a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-functional.txt",
+          "summary": "仅缩进整理前完整功能入口退出0：18项工具链、2667项功能、类型和构建；不含性能。此后受影响部分另行复验，未修改同版缓存。",
+          "sha256": "b4143bc126f87d424bcade6f65d8da3677f9b5d0b5e6f61b3aed6c589075c3de"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-commit-verify.txt",
+          "summary": "最终暂存代码的提交前验证退出0：类型、18项工具链、2667项功能与生产构建通过；本次普通UI变更不跑性能。",
+          "sha256": "d8ebc4355f14108edecebf23a214ab394963a5e78ec64428b4b3cd1402f4cee2"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖新航班0岗位、重复岗位2/1独立期望、长期航班名称、列表删除、搜索及分组切换。无持久化或大规模算法变化，无需无关压力。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-scope.txt",
+          "summary": "确认需求、事实源、UI与原编辑路径、影响边界、历史教训及独立数量核对。",
+          "sha256": "adc1f84aa6cfe5863edeffa96f2353989c8983e208f058652df684b756a2ca22"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "编辑后的model重绘保持开合；删除前序节点后后序航班不串状态，切组回显分类正确；原保存/放弃/失败重试自动测试通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-focused-fixed.txt",
+          "summary": "5文件46项通过，覆盖原规则编辑、保存、放弃与失败重试。",
+          "sha256": "1a4e8bd4267b588fa6a764f0e2df0f05d1e4990ef3180d22e4bcbcf50d096a40"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-functional.txt",
+          "summary": "仅缩进整理前完整功能入口退出0：18项工具链、2667项功能、类型和构建；不含性能。此后受影响部分另行复验，未修改同版缓存。",
+          "sha256": "b4143bc126f87d424bcade6f65d8da3677f9b5d0b5e6f61b3aed6c589075c3de"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-commit-verify.txt",
+          "summary": "最终暂存代码的提交前验证退出0：类型、18项工具链、2667项功能与生产构建通过；本次普通UI变更不跑性能。",
+          "sha256": "d8ebc4355f14108edecebf23a214ab394963a5e78ec64428b4b3cd1402f4cee2"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "开合无命令无模型变化，实际编辑保持原草稿/统一保存合同；未修改领域硬规则，无assignments后置不变量新增项。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-functional.txt",
+          "summary": "仅缩进整理前完整功能入口退出0：18项工具链、2667项功能、类型和构建；不含性能。此后受影响部分另行复验，未修改同版缓存。",
+          "sha256": "b4143bc126f87d424bcade6f65d8da3677f9b5d0b5e6f61b3aed6c589075c3de"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-scope.txt",
+          "summary": "确认需求、事实源、UI与原编辑路径、影响边界、历史教训及独立数量核对。",
+          "sha256": "adc1f84aa6cfe5863edeffa96f2353989c8983e208f058652df684b756a2ca22"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-commit-verify.txt",
+          "summary": "最终暂存代码的提交前验证退出0：类型、18项工具链、2667项功能与生产构建通过；本次普通UI变更不跑性能。",
+          "sha256": "d8ebc4355f14108edecebf23a214ab394963a5e78ec64428b4b3cd1402f4cee2"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "最终暂存代码已重新通过完整verify:commit：18项工具链、2667项功能、类型与生产构建，普通UI不涉及性能路径。分类、原岗位备注、恢复/普通重点、另一组配置及数据协议保持；真实页面尚未验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-functional.txt",
+          "summary": "仅缩进整理前完整功能入口退出0：18项工具链、2667项功能、类型和构建；不含性能。此后受影响部分另行复验，未修改同版缓存。",
+          "sha256": "b4143bc126f87d424bcade6f65d8da3677f9b5d0b5e6f61b3aed6c589075c3de"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format-typecheck.txt",
+          "summary": "最终格式整理后类型检查退出0。",
+          "sha256": "3c696c094e2a1323fa00cf0974a861af0cd6824b1672248c1d12791a70a61e4e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format-build.txt",
+          "summary": "最终格式整理后生产构建退出0，保留既有警告。",
+          "sha256": "3170de6d112051685c8eb43700e9aa4e63127d16405ac19ecc4eb927c0478f8a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-scope.txt",
+          "summary": "确认需求、事实源、UI与原编辑路径、影响边界、历史教训及独立数量核对。",
+          "sha256": "adc1f84aa6cfe5863edeffa96f2353989c8983e208f058652df684b756a2ca22"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-commit-verify.txt",
+          "summary": "最终暂存代码的提交前验证退出0：类型、18项工具链、2667项功能与生产构建通过；本次普通UI变更不跑性能。",
+          "sha256": "d8ebc4355f14108edecebf23a214ab394963a5e78ec64428b4b3cd1402f4cee2"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动组件与构建检查完成；owner尚未在实际页面确认默认收起、标题、开合及未保存选择保留。按授权不主动打开浏览器，不能以测试替代现场验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-functional.txt",
+          "summary": "仅缩进整理前完整功能入口退出0：18项工具链、2667项功能、类型和构建；不含性能。此后受影响部分另行复验，未修改同版缓存。",
+          "sha256": "b4143bc126f87d424bcade6f65d8da3677f9b5d0b5e6f61b3aed6c589075c3de"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format.txt",
+          "summary": "最终格式整理后5文件46项通过，含数量独立断言、草稿、分类、长期航班、新增0岗位、搜索和编辑会话。",
+          "sha256": "3c734e99d037ac7719ae121e77bf16bc63c5f7ff74e2d2873a85967a8fda04b2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-post-format-build.txt",
+          "summary": "最终格式整理后生产构建退出0，保留既有警告。",
+          "sha256": "3170de6d112051685c8eb43700e9aa4e63127d16405ac19ecc4eb927c0478f8a"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-flight-collapse-commit-verify.txt",
+          "summary": "最终暂存代码的提交前验证退出0：类型、18项工具链、2667项功能与生产构建通过；本次普通UI变更不跑性能。",
+          "sha256": "d8ebc4355f14108edecebf23a214ab394963a5e78ec64428b4b3cd1402f4cee2"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red保留3项缺少details失败；focused和final-focused分别保留分类切组回显回归及修复后的通过。",
+    "laterChanges": "model重绘、航班列表增删、切组和搜索可能重置或串开合，定稿自动用例覆盖；原保存与放弃仍由唯一编辑会话负责。详见scope及functional。",
+    "finalArtifact": "commit-verify为最终暂存代码完整自动验证产物，原各阶段证据保留。真实页面最终效果仍未取得owner证据，finalArtifact保持unverified。"
+  },
+  "review": {
+    "missedScope": "沿组件→父表单query→规则编辑会话核对消费者；只改展示，数量用独立明确期望核对。尚缺owner真实浏览器布局与操作验收，未宣称完成现场闭环。",
+    "rootCause": "航班原为固定展开fieldset；稳定区分航班节点后会在切组重建select，初次value早于动态options导致已有分类回显空值，已复用现有异步select值同步。",
+    "earlyDetection": "修改前先检查航班身份和规则草稿归属，失败测试覆盖默认收起；定向验证加入节点增删/切组/分类回显，完整功能定稿一次，现场由owner确认，避免反复无关性能测试。"
+  }
+}

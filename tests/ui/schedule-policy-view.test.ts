@@ -122,6 +122,14 @@ describe("rules page", () => {
         "autoschedule-policy-settings details"
       )?.open
     ).toBe(true);
+    search.value = "TR121";
+    search.dispatchEvent(new Event("input", { bubbles: true }));
+    await settleLit();
+    expect(
+      element.querySelector<HTMLDetailsElement>(
+        'autoschedule-late-priority-position-scope details[data-late-flight="TR121"]'
+      )?.open
+    ).toBe(true);
     search.value = "";
     search.dispatchEvent(new Event("input", { bubbles: true }));
     await settleLit();

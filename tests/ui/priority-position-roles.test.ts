@@ -28,6 +28,11 @@ describe("岗位旁统一识别选择", () => {
         'select[aria-label^="统一识别 "]'
       );
       expect(select).not.toBeNull();
+      const flight = select!.closest<HTMLDetailsElement>(
+        "details[data-late-flight]"
+      )!;
+      expect(flight.open).toBe(false);
+      flight.querySelector("summary")!.click();
       expect([...select!.options].map((o) => o.text)).toEqual(
         expect.arrayContaining([
           "自动识别（沿用岗位及备注）",
@@ -42,6 +47,13 @@ describe("岗位旁统一识别选择", () => {
       await settleLit();
       expect(mounted.hasUnsavedRules()).toBe(true);
       expect(store.getState().model).toEqual(original);
+      expect(flight.open).toBe(true);
+      flight.querySelector("summary")!.click();
+      await settleLit();
+      expect(flight.open).toBe(false);
+      flight.querySelector("summary")!.click();
+      await settleLit();
+      expect(select!.value).toBe("delivery");
       await app.commandHandler.handle({ type: "save-policy" });
       await settleLit();
       const after = store.getState().model;

@@ -1,4 +1,5 @@
 import { html, nothing, type PropertyValues } from "lit";
+import { repeat } from "lit/directives/repeat.js";
 import type { AppState, LatePriorityPosition } from "../../model";
 import {
   flightIdentityKey,
@@ -19,15 +20,19 @@ import {
   isPriorityPositionRole,
 } from "../../domain/rules/priority-position-roles";
 import { dispatchUiCommand } from "../events/ui-command";
+import { normalizePolicySearchQuery } from "../projections/policy-search";
 import { LightDomElement } from "./light-dom-element";
+import { dynamicSelectValue } from "./dynamic-select";
 
 export class LatePriorityPositionScopeElement extends LightDomElement {
   static override properties = {
     model: { attribute: false },
+    query: { type: String },
     addedFlights: { state: true },
     adding: { state: true },
   };
   model!: AppState;
+  query = "";
   private addedFlights: string[] = [];
   private adding = false;
 
@@ -137,128 +142,158 @@ export class LatePriorityPositionScopeElement extends LightDomElement {
             </select>`
           : nothing
       }
-      ${flights.map((no) => {
-        const rules = this.model.positionRules.filter(
-          (rule) =>
-            canSelectLatePriorityPosition(rule) &&
-            flightRuleMatches(this.model, no, rule.flightNo)
-        );
-        const names = [
-          ...new Set([
-            ...rules.map((rule) => rule.name),
-            ...selected
-              .filter((item) =>
-                flightRuleMatches(this.model, item.flightNo, no)
-              )
-              .map((item) => item.position),
-            ...this.model.settings.priorityPositionRoles
-              .filter((item) =>
-                flightRuleMatches(this.model, item.flightNo, no)
-              )
-              .map((item) => item.position),
-          ]),
-        ];
-        return html`<fieldset
-          class="border rounded p-2 mb-2"
-          data-late-flight=${no}
-        >
-          <legend class="float-none w-auto fs-6 mb-1">
-            ${flightIdentityLabel(this.model, no)}
-          </legend>
-          <button
-            type="button"
-            class="btn btn-sm btn-outline-danger mb-2"
-            aria-label=${`移除末班重点航班 ${flightIdentityLabel(this.model, no)}`}
-            @click=${() => {
-              this.addedFlights = this.addedFlights.filter(
-                (item) => item !== no
-              );
-              this.save(
-                selected.filter(
-                  (item) => !flightRuleMatches(this.model, item.flightNo, no)
+      ${repeat(
+        flights,
+        (no) => `${this.model.activeGroupId}:${no}`,
+        (no) => {
+          const rules = this.model.positionRules.filter(
+            (rule) =>
+              canSelectLatePriorityPosition(rule) &&
+              flightRuleMatches(this.model, no, rule.flightNo)
+          );
+          const names = [
+            ...new Set([
+              ...rules.map((rule) => rule.name),
+              ...selected
+                .filter((item) =>
+                  flightRuleMatches(this.model, item.flightNo, no)
                 )
-              );
-            }}
+                .map((item) => item.position),
+              ...this.model.settings.priorityPositionRoles
+                .filter((item) =>
+                  flightRuleMatches(this.model, item.flightNo, no)
+                )
+                .map((item) => item.position),
+            ]),
+          ];
+          const selectedCount = new Set(
+            selected
+              .filter((item) =>
+                flightRuleMatches(this.model, item.flightNo, no)
+              )
+              .map((item) => item.position)
+          ).size;
+          return html`<details
+            class="border rounded p-2 mb-2"
+            data-late-flight=${no}
+            ?open=${Boolean(normalizePolicySearchQuery(this.query))}
           >
-            移除本航班
-          </button>
-          ${!names.length && this.model.settings.latePriorityPositions == null ? html`<label class="form-check"><input class="form-check-input" type="checkbox" .checked=${true} @change=${() => this.save(selected.filter((item) => !flightRuleMatches(this.model, item.flightNo, no)))} /><span>${no}（原已选航班，当前无匹配岗位）</span></label>` : nothing}
-          <div class="d-flex flex-wrap gap-3">
-            ${names.map((name) => {
-              const rule = rules.find((item) => item.name === name);
-              const checked = selected.some(
-                (item) =>
-                  flightRuleMatches(this.model, item.flightNo, no) &&
-                  item.position === name
-              );
-              const role =
-                priorityPositionRole({ flightNo: no, name }, this.model) ?? "";
-              return html`<div class="d-flex flex-column gap-1">
-                <label class="form-check"
-                  ><input
-                    class="form-check-input"
-                    type="checkbox"
-                    aria-label=${`末班重点岗位 ${flightIdentityLabel(this.model, no)} / ${name}`}
-                    .checked=${checked}
-                    @change=${(event: Event) => {
-                      this.addedFlights = [
-                        ...new Set([...this.addedFlights, no]),
-                      ];
-                      const kept = selected.filter(
-                        (item) =>
-                          !(
-                            flightRuleMatches(this.model, item.flightNo, no) &&
-                            item.position === name
-                          )
-                      );
-                      this.save(
-                        (event.currentTarget as HTMLInputElement).checked
-                          ? [...kept, { flightNo: no, position: name }]
-                          : kept
-                      );
-                    }}
-                  /><span
-                    >${name}${rule?.remark ? `（${rule.remark}）` : ""}${rule?.manual ? "（人工安排保留）" : ""}${rule ? "" : "（当前岗位配置不存在，请核对）"}</span
-                  ></label
-                ><select
-                  class="form-select form-select-sm"
-                  aria-label=${`统一识别 ${flightIdentityLabel(this.model, no)} / ${name}`}
-                  .value=${role}
-                  @change=${(event: Event) => {
-                    const value = (event.currentTarget as HTMLSelectElement)
-                      .value;
-                    const kept =
-                      this.model.settings.priorityPositionRoles.filter(
-                        (item) =>
-                          !(
-                            flightRuleMatches(this.model, item.flightNo, no) &&
-                            item.position === name
-                          )
-                      );
-                    dispatchUiCommand(this, {
-                      type: "edit-policy-input",
-                      input: {
-                        priorityPositionRoles: normalizePriorityPositionRoles(
-                          isPriorityPositionRole(value)
-                            ? [
-                                ...kept,
-                                { flightNo: no, position: name, role: value },
-                              ]
-                            : kept
-                        ),
-                      },
-                    });
-                  }}
-                >
-                  <option value="">自动识别（沿用岗位及备注）</option>
-                  ${PRIORITY_POSITION_ROLES.map((item) => html`<option value=${item.value}>${item.label}</option>`)}
-                </select>
-              </div>`;
-            })}
-          </div>
-          ${names.length ? nothing : html`<small>当前没有可选岗位，请先检查岗位配置。</small>`}
-        </fieldset>`;
-      })}
+            <summary class="fw-semibold">
+              ${flightIdentityLabel(this.model, no)}
+              <span class="small text-muted ms-2"
+                >已选 ${selectedCount} 个岗位</span
+              >
+            </summary>
+            <div class="mt-2">
+              <button
+                type="button"
+                class="btn btn-sm btn-outline-danger mb-2"
+                aria-label=${`移除末班重点航班 ${flightIdentityLabel(this.model, no)}`}
+                @click=${() => {
+                  this.addedFlights = this.addedFlights.filter(
+                    (item) => item !== no
+                  );
+                  this.save(
+                    selected.filter(
+                      (item) =>
+                        !flightRuleMatches(this.model, item.flightNo, no)
+                    )
+                  );
+                }}
+              >
+                移除本航班
+              </button>
+              ${!names.length && this.model.settings.latePriorityPositions == null ? html`<label class="form-check"><input class="form-check-input" type="checkbox" .checked=${true} @change=${() => this.save(selected.filter((item) => !flightRuleMatches(this.model, item.flightNo, no)))} /><span>${no}（原已选航班，当前无匹配岗位）</span></label>` : nothing}
+              <div class="d-flex flex-wrap gap-3">
+                ${names.map((name) => {
+                  const rule = rules.find((item) => item.name === name);
+                  const checked = selected.some(
+                    (item) =>
+                      flightRuleMatches(this.model, item.flightNo, no) &&
+                      item.position === name
+                  );
+                  const role =
+                    priorityPositionRole({ flightNo: no, name }, this.model) ??
+                    "";
+                  return html`<div class="d-flex flex-column gap-1">
+                    <label class="form-check"
+                      ><input
+                        class="form-check-input"
+                        type="checkbox"
+                        aria-label=${`末班重点岗位 ${flightIdentityLabel(this.model, no)} / ${name}`}
+                        .checked=${checked}
+                        @change=${(event: Event) => {
+                          this.addedFlights = [
+                            ...new Set([...this.addedFlights, no]),
+                          ];
+                          const kept = selected.filter(
+                            (item) =>
+                              !(
+                                flightRuleMatches(
+                                  this.model,
+                                  item.flightNo,
+                                  no
+                                ) && item.position === name
+                              )
+                          );
+                          this.save(
+                            (event.currentTarget as HTMLInputElement).checked
+                              ? [...kept, { flightNo: no, position: name }]
+                              : kept
+                          );
+                        }}
+                      /><span
+                        >${name}${rule?.remark ? `（${rule.remark}）` : ""}${rule?.manual ? "（人工安排保留）" : ""}${rule ? "" : "（当前岗位配置不存在，请核对）"}</span
+                      ></label
+                    ><select
+                      class="form-select form-select-sm"
+                      aria-label=${`统一识别 ${flightIdentityLabel(this.model, no)} / ${name}`}
+                      ${dynamicSelectValue(role)}
+                      @change=${(event: Event) => {
+                        const value = (event.currentTarget as HTMLSelectElement)
+                          .value;
+                        const kept =
+                          this.model.settings.priorityPositionRoles.filter(
+                            (item) =>
+                              !(
+                                flightRuleMatches(
+                                  this.model,
+                                  item.flightNo,
+                                  no
+                                ) && item.position === name
+                              )
+                          );
+                        dispatchUiCommand(this, {
+                          type: "edit-policy-input",
+                          input: {
+                            priorityPositionRoles:
+                              normalizePriorityPositionRoles(
+                                isPriorityPositionRole(value)
+                                  ? [
+                                      ...kept,
+                                      {
+                                        flightNo: no,
+                                        position: name,
+                                        role: value,
+                                      },
+                                    ]
+                                  : kept
+                              ),
+                          },
+                        });
+                      }}
+                    >
+                      <option value="">自动识别（沿用岗位及备注）</option>
+                      ${PRIORITY_POSITION_ROLES.map((item) => html`<option value=${item.value}>${item.label}</option>`)}
+                    </select>
+                  </div>`;
+                })}
+              </div>
+              ${names.length ? nothing : html`<small>当前没有可选岗位，请先检查岗位配置。</small>`}
+            </div>
+          </details>`;
+        }
+      )}
       ${flights.length ? nothing : html`<small class="text-muted">未选择航班和岗位，末班重点统计和轮换已停用；可点击“新增航班”选择。</small>`}
     </div>`;
   }

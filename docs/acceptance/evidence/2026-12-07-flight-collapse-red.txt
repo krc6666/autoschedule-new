@@ -1,0 +1,57 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/ui/late-priority-position-scope.test.ts (6 tests | 3 failed) 893ms
+     × collapses each flight by default and summarizes distinct selected jobs 42ms
+     × keeps expansion attached to its flight through list changes, search, and group switching 18ms
+     × saves exact positions through the mounted rules page and keeps the other group unchanged 206ms
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed (6)
+   Start at  17:03:19
+   Duration  4.52s (transform 2.54s, setup 0ms, import 2.99s, tests 893ms, environment 404ms)
+
+stderr | tests/ui/late-priority-position-scope.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/late-priority-position-scope.test.ts > 末班重点岗位选择与统计联动 > collapses each flight by default and summarizes distinct selected jobs
+AssertionError: expected null not to be null
+ ❯ tests/ui/late-priority-position-scope.test.ts:39:20
+     37|       'details[data-late-flight="KE166"]'
+     38|     )!;
+     39|     expect(tr).not.toBeNull();
+       |                    ^
+     40|     expect(ke).not.toBeNull();
+     41|     expect(tr.open).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/ui/late-priority-position-scope.test.ts > 末班重点岗位选择与统计联动 > keeps expansion attached to its flight through list changes, search, and group switching
+AssertionError: expected null not to be null
+ ❯ tests/ui/late-priority-position-scope.test.ts:68:20
+     66|       'details[data-late-flight="KE166"]'
+     67|     )!;
+     68|     expect(ke).not.toBeNull();
+       |                    ^
+     69|     ke.querySelector("summary")!.click();
+     70|     scope.model = {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/ui/late-priority-position-scope.test.ts > 末班重点岗位选择与统计联动 > saves exact positions through the mounted rules page and keeps the other group unchanged
+AssertionError: expected null not to be null
+ ❯ tests/ui/late-priority-position-scope.test.ts:117:26
+    115|       const original = structuredClone(store.getState().model);
+    116|       const flight = scope.querySelector<HTMLDetailsElement>("details[…
+    117|       expect(flight).not.toBeNull();
+       |                          ^
+    118|       flight.querySelector("summary")!.click();
+    119|       await settleLit();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+exit=1
