@@ -24,7 +24,7 @@ import {
   assessLatePriorityFrequencyBalance,
 } from "../reviews/late-priority-frequency-balance";
 import {
-  LATE_PRIORITY_FREQUENCY_ORDER,
+  latePriorityKinds,
   latePriorityKindLabel,
 } from "../reviews/late-priority-policy";
 import {
@@ -591,7 +591,7 @@ export function createLatePriorityFrequencyScheduleGuard(): ScheduleGuard {
       const violations: ScheduleGuardViolation[] = [];
       for (const assignment of assignments) {
         if (assignment.status !== "assigned" || !assignment.staffId) continue;
-        for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
+        for (const kind of latePriorityKinds(facts.state)) {
           const assessment = assessLatePriorityFrequencyBalance(
             facts.state,
             assignment,

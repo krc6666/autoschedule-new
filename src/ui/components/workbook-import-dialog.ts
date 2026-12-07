@@ -282,6 +282,7 @@ export class WorkbookImportDialogElement extends LightDomElement {
                 : "当前为空，导入后停用这组范围保护"
             }
           </div>
+          ${settings.latePriorityPositions != null ? html`<div class="small text-secondary mt-1">指定岗位：${settings.latePriorityPositions.map((item) => `${item.flightNo} / ${item.position}`).join("、") || "空范围：停用统计和轮换"}；恢复保护按独立规则。</div>` : ""}
         </div>
         ${(this.dialog.restoreErrors?.length ? [] : this.dialog.warnings).map(
           (message) =>

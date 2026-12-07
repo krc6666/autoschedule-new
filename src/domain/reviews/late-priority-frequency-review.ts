@@ -24,8 +24,8 @@ import {
   latePriorityFrequencyKinds,
   latePriorityKindLabel,
   latePriorityMonthlyLabel,
-  LATE_PRIORITY_ALLOWED_DIFFERENCE,
-  LATE_PRIORITY_FREQUENCY_ORDER,
+  latePriorityAllowedDifference,
+  latePriorityKinds,
   type LatePriorityFrequencyKind,
 } from "./late-priority-policy";
 import { assignmentRule } from "../flights/schedule-position-rules";
@@ -85,7 +85,7 @@ function monthlyTargetCount(
   profile: LatePriorityFrequencyProfile,
   kind: LatePriorityFrequencyKind
 ): number {
-  return profile.counts[kind].currentMonthCount;
+  return profile.counts[kind]!.currentMonthCount;
 }
 
 function lowestFrequencyReason(kind: LatePriorityFrequencyKind): string {
@@ -102,9 +102,7 @@ function warningFact(
   }[]
 ): string {
   const relevant = periods
-    .filter(
-      (period) => period.difference > LATE_PRIORITY_ALLOWED_DIFFERENCE[kind]
-    )
+    .filter((period) => period.difference > latePriorityAllowedDifference(kind))
     .map(
       (period) =>
         `${period.label}承担${period.assignedCount}次、最高与最低相差${period.difference}次`
@@ -304,7 +302,7 @@ export async function reviewLatePriorityFrequency(
     .flatMap((assignment) => {
       const rule = assignmentRule(state, assignment);
       return rule
-        ? latePriorityFrequencyKinds(rule).map((kind) => ({
+        ? latePriorityFrequencyKinds(rule, state).map((kind) => ({
             assignment,
             kind,
             assessment: assessLatePriorityFrequencyBalance(
@@ -321,8 +319,8 @@ export async function reviewLatePriorityFrequency(
     .filter((item) => item.assessment?.needsAttention)
     .sort(
       (left, right) =>
-        LATE_PRIORITY_FREQUENCY_ORDER.indexOf(left.kind) -
-          LATE_PRIORITY_FREQUENCY_ORDER.indexOf(right.kind) ||
+        latePriorityKinds(state).indexOf(left.kind) -
+          latePriorityKinds(state).indexOf(right.kind) ||
         right.assessment!.maximumDifference -
           left.assessment!.maximumDifference ||
         left.assignment.startTime.localeCompare(right.assignment.startTime) ||
@@ -460,27 +458,29 @@ export async function reviewLatePriorityFrequency(
   for (const assignment of assignments) {
     const rule = assignmentRule(state, assignment);
     const assessment = rule
-      ? (LATE_PRIORITY_FREQUENCY_ORDER.flatMap((kind) =>
-          latePriorityFrequencyKinds(rule).includes(kind)
-            ? [
-                assessLatePriorityFrequencyBalance(
-                  state,
-                  assignment,
-                  assignments,
-                  date,
-                  frequencyFacts,
-                  kind
-                ),
-              ]
-            : []
-        ).find((item) => item?.needsAttention) ??
+      ? (latePriorityKinds(state)
+          .flatMap((kind) =>
+            latePriorityFrequencyKinds(rule, state).includes(kind)
+              ? [
+                  assessLatePriorityFrequencyBalance(
+                    state,
+                    assignment,
+                    assignments,
+                    date,
+                    frequencyFacts,
+                    kind
+                  ),
+                ]
+              : []
+          )
+          .find((item) => item?.needsAttention) ??
         assessLatePriorityFrequencyBalance(
           state,
           assignment,
           assignments,
           date,
           frequencyFacts,
-          latePriorityFrequencyKinds(rule)[0]
+          latePriorityFrequencyKinds(rule, state)[0]
         ))
       : null;
     if (!assessment) continue;

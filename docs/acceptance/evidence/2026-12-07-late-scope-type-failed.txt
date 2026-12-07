@@ -1,0 +1,13 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+src/infrastructure/legacy-schedule-excel.ts(240,54): error TS2345: Argument of type '{ flightNo: string; position: string; startTime: string; endTime: string; }' is not assignable to parameter of type 'Pick<LegacyScheduleRecord, "position" | "flightNo" | "startTime" | "endTime" | "date">'.
+  Property 'date' is missing in type '{ flightNo: string; position: string; startTime: string; endTime: string; }' but required in type 'Pick<LegacyScheduleRecord, "position" | "flightNo" | "startTime" | "endTime" | "date">'.
+
+Actual exit code: 1
+Elapsed seconds: 11.03

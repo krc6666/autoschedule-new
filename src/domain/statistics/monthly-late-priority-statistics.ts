@@ -20,7 +20,10 @@ import {
   latePriorityKindForLabel,
   latePriorityKindLabel,
   latePriorityFrequencyKinds,
-  LATE_PRIORITY_ALLOWED_DIFFERENCE,
+  latePriorityAllowedDifference,
+  canonicalLatePriorityKind,
+  latePriorityKinds,
+  latePriorityScopeFlights,
   LATE_PRIORITY_FREQUENCY_ORDER,
   normalizeLatePriorityFlightNumber,
   type LatePriorityKindLabel,
@@ -32,7 +35,13 @@ import {
 
 export type LatePriorityStatisticsCategory = LatePriorityKindLabel;
 export const LATE_PRIORITY_STATISTICS_CATEGORIES: readonly LatePriorityStatisticsCategory[] =
-  LATE_PRIORITY_FREQUENCY_ORDER.map(latePriorityKindLabel);
+  LATE_PRIORITY_FREQUENCY_ORDER.map((kind) => latePriorityKindLabel(kind));
+
+export function latePriorityStatisticsCategories(
+  state: SchedulingFacts
+): readonly LatePriorityStatisticsCategory[] {
+  return latePriorityKinds(state).map((kind) => latePriorityKindLabel(kind));
+}
 
 export interface LatePriorityStatisticsDetail {
   date: string;
@@ -121,7 +130,7 @@ export function buildMonthlyLatePriorityStatistics(
         totalCount: 0,
         qualificationOverrideCount: 0,
         qualificationUnrecordedCount: 0,
-        categories: emptyCategories(),
+        categories: emptyCategories(state),
         flights: {},
       });
   }
@@ -132,7 +141,7 @@ export function buildMonthlyLatePriorityStatistics(
         flightNo: key,
         totalCount: 0,
         applicableCategories: [],
-        categories: emptyCategories(),
+        categories: emptyCategories(state),
       });
     for (const original of Object.values(row.flights)) {
       const eventKeys = new Set(
@@ -165,9 +174,9 @@ export function buildMonthlyLatePriorityStatistics(
             ...original.applicableCategories,
           ]),
         ];
-        for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
-          const before = original.categories[category],
-            cell = target.categories[category];
+        for (const category of latePriorityStatisticsCategories(state)) {
+          const before = original.categories[category]!,
+            cell = target.categories[category]!;
           const details =
             eventKeys.size === 1
               ? before.details
@@ -194,15 +203,16 @@ export function buildMonthlyLatePriorityStatistics(
     }
     for (const key of numbers) {
       const flight = ensure(key);
-      for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
-        const cell = flight.categories[category];
+      for (const category of latePriorityStatisticsCategories(state)) {
+        const cell = flight.categories[category]!;
         const adjustments = state.latePriorityFrequencyAdjustments.filter(
           (a) =>
             a.month === source.month &&
             a.staffId === row.staff.id &&
             a.flightNo.startsWith("@") &&
             flightIdentityKey(state, a.flightNo) === key &&
-            a.kind === latePriorityKindForLabel(category)
+            canonicalLatePriorityKind(state, a.kind) ===
+              latePriorityKindForLabel(category)
         );
         if (adjustments.length) {
           const reset = adjustments.reduce(
@@ -223,15 +233,15 @@ export function buildMonthlyLatePriorityStatistics(
         cell.details = sortedDetails(cell.details);
         cell.visibleDetails = sortedDetails(cell.visibleDetails);
       }
-      flight.totalCount = LATE_PRIORITY_STATISTICS_CATEGORIES.reduce(
-        (sum, c) => sum + flight.categories[c].effectiveCount,
+      flight.totalCount = latePriorityStatisticsCategories(state).reduce(
+        (sum, c) => sum + flight.categories[c]!.effectiveCount,
         0
       );
     }
     row.flights = grouped;
-    for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
-      const cells = Object.values(grouped).map((f) => f.categories[category]);
-      row.categories[category] = {
+    for (const category of latePriorityStatisticsCategories(state)) {
+      const cells = Object.values(grouped).map((f) => f.categories[category]!);
+      row.categories[category]! = {
         qualified: cells.some((c) => c.qualified),
         details: sortedDetails(cells.flatMap((c) => c.details)),
         visibleDetails: sortedDetails(cells.flatMap((c) => c.visibleDetails)),
@@ -252,7 +262,7 @@ export function buildMonthlyLatePriorityStatistics(
         flightNo: key,
         totalCount: 0,
         applicableCategories: [],
-        categories: emptyCategories(),
+        categories: emptyCategories(state),
       };
   return {
     month: source.month,
@@ -260,7 +270,7 @@ export function buildMonthlyLatePriorityStatistics(
     rows,
     warnings: [...new Set(warnings)],
     ranges: Object.fromEntries(
-      LATE_PRIORITY_STATISTICS_CATEGORIES.map((category) => [
+      latePriorityStatisticsCategories(state).map((category) => [
         category,
         statisticsRange(rows, category),
       ])
@@ -269,10 +279,18 @@ export function buildMonthlyLatePriorityStatistics(
 }
 
 function categoryKinds(
-  target: Pick<PositionRule, "name" | "remark">
+  target: Pick<PositionRule, "name" | "remark"> &
+    Partial<Pick<PositionRule, "flightNo">>,
+  state: SchedulingFacts,
+  date?: string
 ): LatePriorityStatisticsCategory[] {
-  const kinds = latePriorityFrequencyKinds(target);
-  return LATE_PRIORITY_STATISTICS_CATEGORIES.filter((category) =>
+  const kinds = latePriorityFrequencyKinds(
+    target,
+    state,
+    target.flightNo,
+    date
+  );
+  return latePriorityStatisticsCategories(state).filter((category) =>
     kinds.includes(latePriorityKindForLabel(category))
   );
 }
@@ -282,11 +300,11 @@ function flightCategories(
   flightNo: string,
   state: SchedulingFacts
 ): LatePriorityStatisticsCategory[] {
-  return LATE_PRIORITY_STATISTICS_CATEGORIES.filter((category) =>
+  return latePriorityStatisticsCategories(state).filter((category) =>
     rules.some(
       (rule) =>
         flightRuleMatches(state, rule.flightNo, flightNo) &&
-        categoryKinds(rule).includes(category)
+        categoryKinds(rule, state).includes(category)
     )
   );
 }
@@ -295,16 +313,18 @@ function scopedRules(state: SchedulingFacts): PositionRule[] {
   return state.positionRules.filter(
     (rule) =>
       latePriorityFlightInScope(
-        state.settings.latePriorityFlightNumbers,
+        latePriorityScopeFlights(state),
         rule.flightNo,
         state
-      ) && categoryKinds(rule).length > 0
+      ) && categoryKinds(rule, state).length > 0
   );
 }
 
-function emptyCategories(): MonthlyLatePriorityStatisticsRow["categories"] {
+function emptyCategories(
+  state: SchedulingFacts
+): MonthlyLatePriorityStatisticsRow["categories"] {
   return Object.fromEntries(
-    LATE_PRIORITY_STATISTICS_CATEGORIES.map((category) => [
+    latePriorityStatisticsCategories(state).map((category) => [
       category,
       {
         qualified: false,
@@ -347,22 +367,23 @@ function statisticsRange(
   category: LatePriorityStatisticsCategory
 ): MonthlyLatePriorityStatistics["ranges"][LatePriorityStatisticsCategory] {
   const counts = rows
-    .filter((row) => row.categories[category].qualified)
-    .map((row) => row.categories[category].effectiveCount);
+    .filter((row) => row.categories[category]!.qualified)
+    .map((row) => row.categories[category]!.effectiveCount);
   const min = counts.length ? Math.min(...counts) : 0;
   const max = counts.length ? Math.max(...counts) : 0;
   return {
     min,
     max,
     difference: max - min,
-    allowedDifference:
-      LATE_PRIORITY_ALLOWED_DIFFERENCE[latePriorityKindForLabel(category)],
+    allowedDifference: latePriorityAllowedDifference(
+      latePriorityKindForLabel(category)
+    ),
   };
 }
 
 function actualTotalCount(row: MonthlyLatePriorityStatisticsRow): number {
-  return LATE_PRIORITY_STATISTICS_CATEGORIES.reduce(
-    (sum, category) => sum + row.categories[category].details.length,
+  return Object.values(row.categories).reduce(
+    (sum, category) => sum + category.details.length,
     0
   );
 }
@@ -371,9 +392,7 @@ export function latePriorityStatisticsFlightNumbers(
   state: SchedulingFacts
 ): string[] {
   return normalizeLatePriorityFlightNumbers(
-    state.settings.latePriorityFlightNumbers.map((no) =>
-      flightIdentityKey(state, no)
-    )
+    latePriorityScopeFlights(state).map((no) => flightIdentityKey(state, no))
   );
 }
 
@@ -383,11 +402,14 @@ function buildSourceMonthlyLatePriorityStatistics(
 ): MonthlyLatePriorityStatistics {
   const month = date.slice(0, 7);
   const flightNumbers = normalizeLatePriorityFlightNumbers([
-    ...flightRuleSettings(state).latePriorityFlightNumbers,
+    ...latePriorityScopeFlights({
+      ...state,
+      settings: flightRuleSettings(state),
+    }),
     ...state.history
       .filter((r) =>
         latePriorityFlightInScope(
-          state.settings.latePriorityFlightNumbers,
+          latePriorityScopeFlights(state),
           r.flightNo,
           state,
           r.date
@@ -401,16 +423,21 @@ function buildSourceMonthlyLatePriorityStatistics(
     countRecords.map((record) => [
       record,
       latePriorityFlightInScope(
-        state.settings.latePriorityFlightNumbers,
+        latePriorityScopeFlights(state),
         record.flightNo,
         state,
         record.date
       ) && endsAfterLateShiftThreshold(record, state.settings.lateShiftEndTime)
         ? categoryKinds(
-            latePriorityRecordSemantics(
-              record,
-              latePriorityHistoryRule(state, state.positionRules, record)
-            )
+            {
+              ...latePriorityRecordSemantics(
+                record,
+                latePriorityHistoryRule(state, state.positionRules, record)
+              ),
+              flightNo: record.flightNo,
+            },
+            state,
+            record.date
           )
         : [],
     ])
@@ -420,7 +447,7 @@ function buildSourceMonthlyLatePriorityStatistics(
       const configuredCategories = flightCategories(rules, flightNo, state);
       return [
         flightNo,
-        LATE_PRIORITY_STATISTICS_CATEGORIES.filter(
+        latePriorityStatisticsCategories(state).filter(
           (category) =>
             configuredCategories.includes(category) ||
             countRecords.some(
@@ -459,18 +486,18 @@ function buildSourceMonthlyLatePriorityStatistics(
         totalCount: 0,
         qualificationOverrideCount: 0,
         qualificationUnrecordedCount: 0,
-        categories: emptyCategories(),
+        categories: emptyCategories(state),
         flights: {},
       },
     ])
   );
   for (const row of rowByStaffId.values()) {
-    for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
-      row.categories[category].qualified =
+    for (const category of latePriorityStatisticsCategories(state)) {
+      row.categories[category]!.qualified =
         row.staff.status === "正常" &&
         rules.some(
           (rule) =>
-            categoryKinds(rule).includes(category) &&
+            categoryKinds(rule, state).includes(category) &&
             rule.qualifiedStaffIds.includes(row.staff.id)
         );
     }
@@ -486,7 +513,7 @@ function buildSourceMonthlyLatePriorityStatistics(
     const key = detailKey(staffId, category, detail);
     if (seen.has(key)) return;
     seen.add(key);
-    row.categories[category].details.push(detail);
+    row.categories[category]!.details.push(detail);
   };
   const baselineDetails = new Map<string, Set<string>>();
   const qualificationEvidence = new Map<
@@ -546,9 +573,9 @@ function buildSourceMonthlyLatePriorityStatistics(
   );
   const rows = [...rowByStaffId.values()]
     .map((row) => {
-      for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
-        row.categories[category].details = sortedDetails(
-          row.categories[category].details
+      for (const category of latePriorityStatisticsCategories(state)) {
+        row.categories[category]!.details = sortedDetails(
+          row.categories[category]!.details
         );
         const kind = latePriorityKindForLabel(category);
         const remainingBaseline = new Map<string, number>();
@@ -556,7 +583,7 @@ function buildSourceMonthlyLatePriorityStatistics(
           if (
             adjustment.month !== month ||
             adjustment.staffId !== row.staff.id ||
-            adjustment.kind !== kind ||
+            canonicalLatePriorityKind(state, adjustment.kind) !== kind ||
             !flightNumbers.includes(
               normalizeLatePriorityFlightNumber(adjustment.flightNo)
             )
@@ -571,9 +598,9 @@ function buildSourceMonthlyLatePriorityStatistics(
               (adjustment.resetBaseline ?? 0)
           );
         }
-        row.categories[category].visibleDetails = row.categories[
+        row.categories[category]!.visibleDetails = row.categories[
           category
-        ].details.filter((detail) => {
+        ]!.details.filter((detail) => {
           const flightNo = normalizeLatePriorityFlightNumber(detail.flightNo);
           const remaining = remainingBaseline.get(flightNo) ?? 0;
           if (remaining <= 0) return true;
@@ -586,15 +613,15 @@ function buildSourceMonthlyLatePriorityStatistics(
           const applicableCategories =
             applicableCategoriesByFlight.get(flightNo)!;
           const categories = Object.fromEntries(
-            LATE_PRIORITY_STATISTICS_CATEGORIES.map((category) => {
-              const categoryStatistics = row.categories[category];
+            latePriorityStatisticsCategories(state).map((category) => {
+              const categoryStatistics = row.categories[category]!;
               const kind = latePriorityKindForLabel(category);
               const qualified =
                 row.staff.status === "正常" &&
                 rules.some(
                   (rule) =>
                     flightRuleMatches(state, rule.flightNo, flightNo) &&
-                    categoryKinds(rule).includes(category) &&
+                    categoryKinds(rule, state).includes(category) &&
                     rule.qualifiedStaffIds.includes(row.staff.id)
                 );
               const details = categoryStatistics.details.filter(
@@ -613,7 +640,7 @@ function buildSourceMonthlyLatePriorityStatistics(
                       (item) =>
                         item.month === month &&
                         item.staffId === row.staff.id &&
-                        item.kind === kind &&
+                        canonicalLatePriorityKind(state, item.kind) === kind &&
                         normalizeLatePriorityFlightNumber(item.flightNo) ===
                           flightNo
                     )
@@ -628,7 +655,7 @@ function buildSourceMonthlyLatePriorityStatistics(
                   (a) =>
                     a.month === month &&
                     a.staffId === row.staff.id &&
-                    a.kind === kind &&
+                    canonicalLatePriorityKind(state, a.kind) === kind &&
                     normalizeLatePriorityFlightNumber(a.flightNo) === flightNo
                 )
                 .reduce((sum, a) => sum + (a.resetBaseline ?? 0), 0);
@@ -659,33 +686,33 @@ function buildSourceMonthlyLatePriorityStatistics(
               flightNo,
               applicableCategories,
               categories,
-              totalCount: LATE_PRIORITY_STATISTICS_CATEGORIES.reduce(
-                (sum, category) => sum + categories[category].effectiveCount,
+              totalCount: latePriorityStatisticsCategories(state).reduce(
+                (sum, category) => sum + categories[category]!.effectiveCount,
                 0
               ),
             },
           ];
         })
       ) as Record<string, MonthlyLatePriorityFlightStatistics>;
-      for (const category of LATE_PRIORITY_STATISTICS_CATEGORIES) {
+      for (const category of latePriorityStatisticsCategories(state)) {
         const cells = Object.values(row.flights).map(
-          (f) => f.categories[category]
+          (f) => f.categories[category]!
         );
-        row.categories[category].baseCount = cells.reduce(
+        row.categories[category]!.baseCount = cells.reduce(
           (s, c) => s + c.baseCount,
           0
         );
-        row.categories[category].manualCorrection = cells.reduce(
+        row.categories[category]!.manualCorrection = cells.reduce(
           (s, c) => s + c.manualCorrection,
           0
         );
-        row.categories[category].effectiveCount = cells.reduce(
+        row.categories[category]!.effectiveCount = cells.reduce(
           (s, c) => s + c.effectiveCount,
           0
         );
       }
-      row.totalCount = LATE_PRIORITY_STATISTICS_CATEGORIES.reduce(
-        (sum, category) => sum + row.categories[category].effectiveCount,
+      row.totalCount = latePriorityStatisticsCategories(state).reduce(
+        (sum, category) => sum + row.categories[category]!.effectiveCount,
         0
       );
       return row;
@@ -701,7 +728,7 @@ function buildSourceMonthlyLatePriorityStatistics(
     flightNumbers,
     rows,
     ranges: Object.fromEntries(
-      LATE_PRIORITY_STATISTICS_CATEGORIES.map((category) => [
+      latePriorityStatisticsCategories(state).map((category) => [
         category,
         statisticsRange(rows, category),
       ])

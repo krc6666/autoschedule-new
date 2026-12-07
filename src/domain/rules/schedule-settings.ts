@@ -5,6 +5,7 @@ import {
   normalizeStructuredPolicies,
 } from "./structured-policy-settings";
 import { normalizeLatePriorityFlightNumbers } from "../statistics/late-priority-flight-scope";
+import { normalizeLatePriorityPositions } from "../reviews/late-priority-policy";
 import { normalizeRelaxedShiftFlights } from "../statistics/relaxed-shift-flight-scope";
 
 export type ScalarScheduleSettingKey = Exclude<
@@ -21,6 +22,7 @@ export type ScalarScheduleSettingKey = Exclude<
   | "crossWorkdayQualificationReservations"
   | "crossFlightPriorityPolicies"
   | "latePriorityFlightNumbers"
+  | "latePriorityPositions"
   | "relaxedShiftFlightNumbers"
   | "ordinaryPriorityPositions"
   | "sameFlightStaffExclusions"
@@ -400,6 +402,7 @@ function scalarDefaults(): Omit<
   | "crossWorkdayQualificationReservations"
   | "crossFlightPriorityPolicies"
   | "latePriorityFlightNumbers"
+  | "latePriorityPositions"
   | "relaxedShiftFlightNumbers"
   | "ordinaryPriorityPositions"
   | "sameFlightStaffExclusions"
@@ -419,6 +422,7 @@ export function createDefaultScheduleSettings(): ScheduleSettings {
     adminSupportEnabled: false,
     flightLeaderRequirements: [],
     latePriorityFlightNumbers: [],
+    latePriorityPositions: null,
     relaxedShiftFlightNumbers: null,
     ordinaryPriorityPositions: [],
     ...createDefaultStructuredPolicies(),
@@ -484,6 +488,16 @@ export function normalizeScheduleSettings(
       : Array.isArray(input.relaxedShiftFlightNumbers)
         ? normalizeRelaxedShiftFlights(input.relaxedShiftFlightNumbers)
         : structuredClone(fallback.relaxedShiftFlightNumbers);
+  result.latePriorityPositions =
+    input.latePriorityPositions === null
+      ? null
+      : Array.isArray(input.latePriorityPositions)
+        ? normalizeLatePriorityPositions(input.latePriorityPositions)
+        : structuredClone(fallback.latePriorityPositions);
+  if (result.latePriorityPositions !== null)
+    result.latePriorityFlightNumbers = normalizeLatePriorityFlightNumbers(
+      result.latePriorityPositions.map((item) => item.flightNo)
+    );
   result.ordinaryPriorityPositions = Array.isArray(
     input.ordinaryPriorityPositions
   )

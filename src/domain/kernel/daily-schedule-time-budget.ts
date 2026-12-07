@@ -1,3 +1,4 @@
+import { latePriorityScopeFlights } from "../reviews/late-priority-policy";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import { latePriorityFlightInScope } from "../statistics/late-priority-flight-scope";
 
@@ -15,7 +16,7 @@ export function dailyScheduleTimeoutMs(
     (adjustment) =>
       adjustment.month === month &&
       latePriorityFlightInScope(
-        state.settings.latePriorityFlightNumbers,
+        latePriorityScopeFlights(state),
         adjustment.flightNo,
         state
       ) &&

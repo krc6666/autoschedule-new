@@ -102,6 +102,10 @@ export function compileWorkbookConfigurationRestore(input: WorkbookImport): {
 } {
   const imported = { ...input, settings: { ...input.settings } };
   const restoreDefaults: string[] = [];
+  if (imported.settings.latePriorityPositions === undefined) {
+    imported.settings.latePriorityPositions = null;
+    restoreDefaults.push("末班重点岗位范围：旧文件沿用原已选航班和四类职责");
+  }
   if (imported.settings.flightLeaderRequirements === undefined) {
     imported.settings.flightLeaderRequirements = [];
     restoreDefaults.push("航班负责人人数：旧文件未记录单独设置，沿用默认人数");

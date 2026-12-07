@@ -236,7 +236,7 @@ export function previewFlightIdentityChange(
     )) {
       for (const row of workspace.settings[
         collection as keyof typeof FLIGHT_RULE_REFERENCE_FIELDS
-      ]) {
+      ] ?? []) {
         const ref = row as unknown as Record<string, unknown>;
         for (const field of fields) {
           const raw = String(ref[field] ?? "");

@@ -1,3 +1,4 @@
+import type { LatePriorityPosition } from "../model";
 import * as XLSX from "xlsx-js-style";
 
 import type { HistoryRecord, PositionRule, Staff } from "../model";
@@ -7,10 +8,13 @@ import { rows, normalizePosition } from "./excel-worksheet";
 import {
   endsAfterLateShiftThreshold,
   latePriorityFrequencyKinds,
-  normalizeLatePriorityFlightNumber,
   normalizeLatePriorityPositionReference,
 } from "../domain/reviews/late-priority-policy";
 import { latePriorityFlightInScope } from "../domain/statistics/late-priority-flight-scope";
+import {
+  flightRuleMatches,
+  type FlightIdentityFacts,
+} from "../domain/flights/flight-identities";
 
 export type LegacyRecordStatus = "ready" | "review";
 
@@ -32,11 +36,12 @@ export interface LegacyScheduleImportPreview {
   warnings: string[];
 }
 
-export interface LegacyScheduleParseOptions {
+export interface LegacyScheduleParseOptions extends FlightIdentityFacts {
   year?: number;
   targetDate?: string;
   latePriorityOnly?: boolean;
   latePriorityFlightNumbers?: readonly string[];
+  latePriorityPositions?: LatePriorityPosition[] | null;
   positionRules?: readonly PositionRule[];
   lateShiftEndTime?: string;
 }
@@ -148,7 +153,7 @@ function cellAddress(column: number, row: number): string {
 function latePriorityRuleFor(
   record: Pick<
     LegacyScheduleRecord,
-    "flightNo" | "position" | "startTime" | "endTime"
+    "flightNo" | "position" | "startTime" | "endTime" | "date"
   >,
   options: LegacyScheduleParseOptions
 ): PositionRule | undefined {
@@ -158,21 +163,34 @@ function latePriorityRuleFor(
     !options.latePriorityFlightNumbers ||
     !options.lateShiftEndTime ||
     !latePriorityFlightInScope(
-      options.latePriorityFlightNumbers,
-      record.flightNo
+      options.latePriorityPositions?.map((item) => item.flightNo) ??
+        options.latePriorityFlightNumbers,
+      record.flightNo,
+      options,
+      record.date
     )
   )
     return undefined;
-  const normalizedFlight = normalizeLatePriorityFlightNumber(record.flightNo);
   const normalizedPosition = normalizeLatePriorityPositionReference(
     record.position
   );
   return options.positionRules.find(
     (rule) =>
-      normalizeLatePriorityFlightNumber(rule.flightNo) === normalizedFlight &&
+      flightRuleMatches(options, rule.flightNo, record.flightNo, record.date) &&
       normalizeLatePriorityPositionReference(rule.name) ===
         normalizedPosition &&
-      latePriorityFrequencyKinds(rule).length > 0 &&
+      latePriorityFrequencyKinds(
+        rule,
+        {
+          ...options,
+          settings: {
+            latePriorityPositions: options.latePriorityPositions ?? null,
+            latePriorityFlightNumbers: [...options.latePriorityFlightNumbers!],
+          },
+        },
+        record.flightNo,
+        record.date
+      ).length > 0 &&
       endsAfterLateShiftThreshold(record, options.lateShiftEndTime!)
   );
 }
@@ -219,7 +237,10 @@ export function parseLegacyScheduleWorkbook(
           startTime: flight.startTime,
           endTime: flight.endTime,
         };
-        const latePriorityRule = latePriorityRuleFor(candidate, options);
+        const latePriorityRule = latePriorityRuleFor(
+          { ...candidate, date },
+          options
+        );
         if (options.latePriorityOnly && !latePriorityRule) {
           ignoredRecords += 1;
           continue;

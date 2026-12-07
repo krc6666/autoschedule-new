@@ -14,8 +14,8 @@ import type { ScheduleFrequencyFacts } from "../statistics/schedule-frequency";
 import {
   latePriorityKindLabel,
   latePriorityFrequencyKinds,
-  LATE_PRIORITY_ALLOWED_DIFFERENCE,
-  LATE_PRIORITY_FREQUENCY_ORDER,
+  latePriorityAllowedDifference,
+  latePriorityKinds,
   type LatePriorityFrequencyKind,
 } from "./late-priority-policy";
 
@@ -116,7 +116,7 @@ export function assessLatePriorityFrequencyBalance(
     return null;
   const rule = assignmentRule(state, assignment);
   if (!rule) return null;
-  const targetKinds = latePriorityFrequencyKinds(rule);
+  const targetKinds = latePriorityFrequencyKinds(rule, state);
   const kind = requestedKind ?? targetKinds[0];
   if (!kind || !targetKinds.includes(kind)) return null;
   const currentProfiles = eligibleProfiles(
@@ -139,12 +139,14 @@ export function assessLatePriorityFrequencyBalance(
   if (!assigned || !currentProfiles.length || !beforeProfiles.length)
     return null;
   const minimumCount = Math.min(
-    ...beforeProfiles.map((item) => item.profile.counts[kind].currentMonthCount)
+    ...beforeProfiles.map(
+      (item) => item.profile.counts[kind]!.currentMonthCount
+    )
   );
   const lowestStaffIds = new Set(
     beforeProfiles
       .filter(
-        (item) => item.profile.counts[kind].currentMonthCount === minimumCount
+        (item) => item.profile.counts[kind]!.currentMonthCount === minimumCount
       )
       .map((item) => item.person.id)
   );
@@ -171,7 +173,7 @@ export function assessLatePriorityFrequencyBalance(
     periods,
     maximumDifference,
     needsAttention:
-      maximumDifference > LATE_PRIORITY_ALLOWED_DIFFERENCE[kind] &&
+      maximumDifference > latePriorityAllowedDifference(kind) &&
       !lowestStaffIds.has(assignment.staffId),
   };
 }
@@ -336,8 +338,8 @@ function assignmentSpreads(
   ).map((item) => item.profile);
   const rule = assignmentRule(state, assignment);
   if (!profiles.length || !rule) return [];
-  const targetKinds = latePriorityFrequencyKinds(rule);
-  return LATE_PRIORITY_FREQUENCY_ORDER.flatMap((kind) =>
+  const targetKinds = latePriorityFrequencyKinds(rule, state);
+  return latePriorityKinds(state).flatMap((kind) =>
     targetKinds.includes(kind)
       ? [
           spread(
@@ -398,14 +400,14 @@ export function latePriorityFrequencyRegressionReasons(
       const leftRule = assignmentRule(state, left);
       const rightRule = assignmentRule(state, right);
       const leftKind = leftRule
-        ? latePriorityFrequencyKinds(leftRule)[0]
+        ? latePriorityFrequencyKinds(leftRule, state)[0]
         : undefined;
       const rightKind = rightRule
-        ? latePriorityFrequencyKinds(rightRule)[0]
+        ? latePriorityFrequencyKinds(rightRule, state)[0]
         : undefined;
       return (
-        (leftKind ? LATE_PRIORITY_FREQUENCY_ORDER.indexOf(leftKind) : 99) -
-          (rightKind ? LATE_PRIORITY_FREQUENCY_ORDER.indexOf(rightKind) : 99) ||
+        (leftKind ? latePriorityKinds(state).indexOf(leftKind) : 99) -
+          (rightKind ? latePriorityKinds(state).indexOf(rightKind) : 99) ||
         left.id.localeCompare(right.id)
       );
     });

@@ -1,3 +1,7 @@
+import {
+  latePriorityKindForLabel,
+  latePriorityKindLabel,
+} from "../../domain/reviews/late-priority-policy";
 import { html } from "lit";
 import {
   flightIdentityKey,
@@ -7,7 +11,7 @@ import {
 import {
   buildMonthlyLatePriorityStatistics,
   canAdjustLatePriorityCategory,
-  LATE_PRIORITY_STATISTICS_CATEGORIES,
+  latePriorityStatisticsCategories,
   type LatePriorityStatisticsCategory,
   type MonthlyLatePriorityFlightStatistics,
   type MonthlyLatePriorityStatisticsRow,
@@ -42,6 +46,13 @@ export class StatisticsPageElement extends LightDomElement {
   private readonly expandedRelaxedCells = new Set<string>();
 
   protected override render() {
+    if (
+      this.selectedLatePriorityCategory !== "全部" &&
+      !latePriorityStatisticsCategories(this.model).includes(
+        this.selectedLatePriorityCategory
+      )
+    )
+      this.selectedLatePriorityCategory = "全部";
     return html`
       <autoschedule-staff-load-table
         .model=${this.model}
@@ -279,7 +290,9 @@ export class StatisticsPageElement extends LightDomElement {
             role="group"
             aria-label="末班重点岗位统计类别"
           >
-            ${(["全部", ...LATE_PRIORITY_STATISTICS_CATEGORIES] as const).map(
+            ${(
+              ["全部", ...latePriorityStatisticsCategories(this.model)] as const
+            ).map(
               (category) =>
                 html`<button
                   class=${`btn btn-sm ${
@@ -288,11 +301,11 @@ export class StatisticsPageElement extends LightDomElement {
                       : "btn-outline-secondary"
                   }`}
                   type="button"
-                  aria-label=${`末班重点岗位统计类别：${category}`}
+                  aria-label=${`末班重点岗位统计类别：${this.latePriorityCategoryLabel(category)}`}
                   aria-pressed=${this.selectedLatePriorityCategory === category}
                   @click=${() => this.selectLatePriorityCategory(category)}
                 >
-                  ${category}
+                  ${this.latePriorityCategoryLabel(category)}
                 </button>`
             )}
           </div>
@@ -684,13 +697,13 @@ export class StatisticsPageElement extends LightDomElement {
     >
   ) {
     return html`<div class="duty-balance-summary late-priority-range-summary">
-      ${LATE_PRIORITY_STATISTICS_CATEGORIES.map(
+      ${latePriorityStatisticsCategories(this.model).map(
         (category) =>
           html`<span
             class=${this.selectedLatePriorityCategory === category ? "statistics-position-selected" : ""}
-            >${category}最高 / 最低
-            <strong>${ranges[category].max} / ${ranges[category].min}</strong>
-            <small>允许差值 ${ranges[category].allowedDifference}</small></span
+            >${this.latePriorityCategoryLabel(category)}最高 / 最低
+            <strong>${ranges[category]!.max} / ${ranges[category]!.min}</strong>
+            <small>允许差值 ${ranges[category]!.allowedDifference}</small></span
           >`
       )}
     </div>`;
@@ -714,13 +727,13 @@ export class StatisticsPageElement extends LightDomElement {
       </summary>
       <div class="late-priority-flight-breakdown">
         ${flight.applicableCategories.map((category) => {
-          const own = flight.categories[category];
+          const own = flight.categories[category]!;
           return html`<div
             class=${`late-priority-adjustment-row${this.selectedLatePriorityCategory === category ? " statistics-position-selected" : ""}`}
             data-staff-id=${staffId}
             data-late-priority-category=${category}
           >
-            <strong>${category}</strong>
+            <strong>${this.latePriorityCategoryLabel(category)}</strong>
             ${
               canAdjustLatePriorityCategory(own)
                 ? html`${this.adjustmentButtons(
@@ -763,7 +776,7 @@ export class StatisticsPageElement extends LightDomElement {
     return rows
       .map((row, index) => ({ row, index }))
       .filter(({ row }) =>
-        canAdjustLatePriorityCategory(row.categories[category])
+        canAdjustLatePriorityCategory(row.categories[category]!)
       )
       .sort(
         (left, right) =>
@@ -777,7 +790,9 @@ export class StatisticsPageElement extends LightDomElement {
     flight: MonthlyLatePriorityFlightStatistics
   ): number {
     if (this.selectedLatePriorityCategory === "全部") return flight.totalCount;
-    return flight.categories[this.selectedLatePriorityCategory].effectiveCount;
+    return (
+      flight.categories[this.selectedLatePriorityCategory]?.effectiveCount ?? 0
+    );
   }
 
   private latePriorityStatisticsMonth(): string {
@@ -827,15 +842,25 @@ export class StatisticsPageElement extends LightDomElement {
 
   private latePriorityCategoryColumnLabel(): string {
     return this.selectedLatePriorityCategory === "全部"
-      ? "四类合计"
-      : this.selectedLatePriorityCategory;
+      ? latePriorityStatisticsCategories(this.model).length > 4
+        ? "重点合计"
+        : "四类合计"
+      : this.latePriorityCategoryLabel(this.selectedLatePriorityCategory);
+  }
+
+  private latePriorityCategoryLabel(
+    category: "全部" | LatePriorityStatisticsCategory
+  ): string {
+    return category === "全部"
+      ? category
+      : latePriorityKindLabel(latePriorityKindForLabel(category), this.model);
   }
 
   private latePriorityRowCount(row: MonthlyLatePriorityStatisticsRow): number {
     if (this.selectedLatePriorityCategory === "全部") return row.totalCount;
     const category = this.selectedLatePriorityCategory;
     return Object.values(row.flights).reduce(
-      (total, flight) => total + flight.categories[category].effectiveCount,
+      (total, flight) => total + flight.categories[category]!.effectiveCount,
       0
     );
   }
@@ -847,29 +872,23 @@ export class StatisticsPageElement extends LightDomElement {
     category: LatePriorityStatisticsCategory,
     count: number
   ) {
-    const kind = (
-      {
-        督导: "supervisor",
-        一号: "number-one",
-        申报: "declaration",
-        送资料: "delivery",
-      } as const
-    )[category];
+    const kind = latePriorityKindForLabel(category);
+    const label = `${flightIdentityLabel(this.model, flightNo)}${this.latePriorityCategoryLabel(category)}`;
     return html`<span class="late-priority-adjustments">
       <button
         type="button"
         class="btn btn-sm btn-outline-secondary"
-        aria-label="${flightNo}${category}减少一次"
+        aria-label="${label}减少一次"
         ?disabled=${count <= 0}
         @click=${() => dispatchUiCommand(this, { type: "adjust-late-priority-frequency", month, staffId, flightNo, kind, delta: -1 })}
       >
         −
       </button>
-      <output aria-label="${flightNo}${category}最终次数">${count}</output>
+      <output aria-label="${label}最终次数">${count}</output>
       <button
         type="button"
         class="btn btn-sm btn-outline-secondary"
-        aria-label="${flightNo}${category}增加一次"
+        aria-label="${label}增加一次"
         @click=${() => dispatchUiCommand(this, { type: "adjust-late-priority-frequency", month, staffId, flightNo, kind, delta: 1 })}
       >
         +

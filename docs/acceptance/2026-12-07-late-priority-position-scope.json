@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-07-late-priority-position-scope",
+  "title": "按航班与具体岗位设置末班重点范围并贯通统计和轮换",
+  "startedFrom": "45e184ee8052d536db3f5b058081172fd80ffcd1",
+  "expectation": {
+    "example": "Owner确认：规则→重点岗位→末班重点岗位中勾选TR121/H03等现有岗位；同航班未选岗位不参与，取消不删除历史；普通重点已有航司+岗位集合不能替代该范围。",
+    "expected": "唯一岗位范围驱动月度合计/类别/日期明细/筛选、人工修正与清零、次数和配置Excel、保存恢复、Worker排班/后置公平复核。原四类保留原计数，新职责按航班+岗位独立计数，不重复计。",
+    "unchanged": "恢复保护仍只认独立启用的来源规则；普通重点的航司+岗位集合及账本不改；实际结束严格晚于界线、资质/状态/时间/工时/锁定/覆盖及原规则优先级保留。",
+    "fallback": "保存/导入失败保留原配置与草稿；公平无合法完整替代时保留合法结果并反馈；显式空范围保留停用；旧配置缺新字段沿用原已选航班及四类口径。"
+  },
+  "testedVersion": "1dc3ef55ee6b12189266055751a4df1b01a2f1d0d086363c5f5759ee3ab63d2d",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "修改前4项新行为失败、原二合一旧分类通过；查漏另外捕获3项凭证/独立上限失败及1项横向旧班表档案失败，修补后当前完整验证通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-red.txt",
+          "summary": "初始4失败、1通过；已将原UTF-16日志无损转为UTF-8。",
+          "sha256": "4e5f575b048b2d9b55fcbef6891c61082e799d58d23a2d77d0aa5571332a191f"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-boundary-red.txt",
+          "summary": "新范围未进入两类安全凭证、取消选择误影响独立月上限，3项失败。",
+          "sha256": "6fa4f92dd5199014c03b25e3032887b9526815ac9f6761e6610e010396b9a8b6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-legacy-red.txt",
+          "summary": "横向旧表未识别稳定航班档案，1项失败。",
+          "sha256": "206b2a871c5e7525c340c71d65fdbd8c54df3f317ccdc36b3f74cd43a5afdf55"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "新增航班→岗位勾选→统一草稿保存→统计类别与次数命令，组间隔离；Worker真实计算也使用同一选择和历史次数。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-focused.txt",
+          "summary": "10文件106项：精确选择、页面保存/组隔离、统计命令、旧/新Excel、JSON、帮助搜索、Worker及后置安全；这是自动化模拟页面，不是owner现场。",
+          "sha256": "333d8c6c4a7e335f5abc98c7a65d86fb5f8497012bb534ce59565a653dc8c5b8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-worker-final.json",
+          "summary": "真实Worker处理入口与WASM求解：新岗位选低频人员、最终无空岗、安全凭证final；后续恢复换人拒绝，故意改坏后末班复核恢复。",
+          "sha256": "d39f2fd2fcdb43b510310e5f471fecdfd90e5f0e96153238c74eab400b354948"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-independent.json",
+          "summary": "独立按三条匿名历史与本次最终安排重算，人员1=3、人员2=1，与统计相同；未调用产品计数函数。",
+          "sha256": "677bfcdafdade9fb685cc93901e523bdacbe155e1996eed7c81dfa6a73c92c89"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "常规/分流/机动督导、旧null/空范围、取消重选、人工修正与清零、稳定航班档案、JSON恢复、真实XLSX配置及次数往返；大型原路径由完整性能套件验证。未运行真实云端写入。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-focused.txt",
+          "summary": "10文件106项：精确选择、页面保存/组隔离、统计命令、旧/新Excel、JSON、帮助搜索、Worker及后置安全；这是自动化模拟页面，不是owner现场。",
+          "sha256": "333d8c6c4a7e335f5abc98c7a65d86fb5f8497012bb534ce59565a653dc8c5b8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-template.json",
+          "summary": "同源补充下载模板新范围表，原27张表的单元格数据保持；保存原/新文件哈希。",
+          "sha256": "b1d261543d4ca3eaabd5ce0c6effbf967392d4c3386b001193e556ac836790ed"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "合法新岗位结果被恢复/舒适性换人改回高频人选时拒绝；将结果故意改坏后，真实末班后置复核恢复低频人选。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-worker-final.json",
+          "summary": "真实Worker处理入口与WASM求解：新岗位选低频人员、最终无空岗、安全凭证final；后续恢复换人拒绝，故意改坏后末班复核恢复。",
+          "sha256": "d39f2fd2fcdb43b510310e5f471fecdfd90e5f0e96153238c74eab400b354948"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-focused.txt",
+          "summary": "10文件106项：精确选择、页面保存/组隔离、统计命令、旧/新Excel、JSON、帮助搜索、Worker及后置安全；这是自动化模拟页面，不是owner现场。",
+          "sha256": "333d8c6c4a7e335f5abc98c7a65d86fb5f8497012bb534ce59565a653dc8c5b8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "最终分类/合计守卫消费精确选择，破坏后出现原规则警告；改选同航班不同岗位会改变两类凭证上下文及规则指纹。TR121原独立自动次数上限不随取消选择关闭。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-focused.txt",
+          "summary": "10文件106项：精确选择、页面保存/组隔离、统计命令、旧/新Excel、JSON、帮助搜索、Worker及后置安全；这是自动化模拟页面，不是owner现场。",
+          "sha256": "333d8c6c4a7e335f5abc98c7a65d86fb5f8497012bb534ce59565a653dc8c5b8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-worker-final.json",
+          "summary": "真实Worker处理入口与WASM求解：新岗位选低频人员、最终无空岗、安全凭证final；后续恢复换人拒绝，故意改坏后末班复核恢复。",
+          "sha256": "d39f2fd2fcdb43b510310e5f471fecdfd90e5f0e96153238c74eab400b354948"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "普通重点设置及账本、恢复来源规则独立；严格晚于界线、原四类与二合一去重、资质/锁定/覆盖/工时及原规则优先级按既有回归核对。未修改原测试时限或性能标准。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-focused.txt",
+          "summary": "10文件106项：精确选择、页面保存/组隔离、统计命令、旧/新Excel、JSON、帮助搜索、Worker及后置安全；这是自动化模拟页面，不是owner现场。",
+          "sha256": "333d8c6c4a7e335f5abc98c7a65d86fb5f8497012bb534ce59565a653dc8c5b8"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-template.json",
+          "summary": "同源补充下载模板新范围表，原27张表的单元格数据保持；保存原/新文件哈希。",
+          "sha256": "b1d261543d4ca3eaabd5ce0c6effbf967392d4c3386b001193e556ac836790ed"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "代码、自动化页面、Worker/WASM、XLSX与构建已验证，owner真实页面未操作，未按现场验收通过。待在规则→重点岗位中选择实际航班/岗位并保存，核对统计筛选/明细及重新排班后的实际结果；恢复保护仍需另外配置。owner随后明确授权开发commit；现场仍待验收，不push或发布。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-worker-final.json",
+          "summary": "真实Worker处理入口与WASM求解：新岗位选低频人员、最终无空岗、安全凭证final；后续恢复换人拒绝，故意改坏后末班复核恢复。",
+          "sha256": "d39f2fd2fcdb43b510310e5f471fecdfd90e5f0e96153238c74eab400b354948"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-independent.json",
+          "summary": "独立按三条匿名历史与本次最终安排重算，人员1=3、人员2=1，与统计相同；未调用产品计数函数。",
+          "sha256": "677bfcdafdade9fb685cc93901e523bdacbe155e1996eed7c81dfa6a73c92c89"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-07-late-scope-commit-verify.txt",
+          "summary": "提交前格式统一后完整verify：2618项功能、21项性能、类型与生产构建全部通过，Windows单worker，原限时不变。",
+          "sha256": "a53b608578a4adc115bd562b07daba5802d7dc65ca4164334bec77a75d79c19e"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "初始红灯、凭证/独立上限红灯、旧班表档案红灯与后续完整通过日志均保留；固定四类和仅航班范围无法表达临时具体岗位，不以普通重点入口代替。",
+    "laterChanges": "恢复、任务集中、普通轮岗、补缺及最终安装可能撤销末班公平；沿用原共享安全复核和守卫，保留后置真实拒绝/修复、精确选择进入凭证，以及原规则完整回归证据。",
+    "finalArtifact": "Worker最终产物及独立重算证明本次计算结果，配置/次数XLSX和下载模板证明边界接入；实际页面尚未取得owner证据，因此本任务仍待现场验收。"
+  },
+  "review": {
+    "missedScope": "逐一核对输入、统一保存、组隔离、归属、统计与人工账本、JSON/云恢复格式、两类Excel、旧横向班表、下载模板、Worker、后置复核、最终凭证和帮助搜索。自动验证闭合；真实页面、私人数据和真实云端写入未验证，保留未验状态。",
+    "rootCause": "旧末班范围只表达航班，类别、统计表与轮换消费者固定四类；普通重点拥有另一份航司岗位事实，不能承担末班范围。实现查漏暴露独立月上限与末班计数共用入口、手工列举凭证上下文、旧表缺航班目录及模板新字段漏接。",
+    "earlyDetection": "新增范围字段前列全传播矩阵；先以“同航班只选一个非四类岗位”驱动设置→计数→真实Worker→后置破坏→凭证检查；边界增加取消不关独立限制、稳定档案旧表、真实下载模板与A/B保存回归，最后完整验证。"
+  },
+  "unattendedDecision": {
+    "authorization": "owner明确要求本任务收尾后commit，并调用unattended离席执行技能。",
+    "decision": "依据本次离席委托代选：只提交本任务增量，保留其他未提交修改；现场未验状态不阻止开发提交。",
+    "reason": "完整verify已退出0；开发提交保存已验证实现，不等同于真实页面验收或发布。",
+    "impactAndReversal": "不改变既定业务方案；不push或发布。提交后仍可另行修正，其他工作区修改保留。",
+    "validation": "提交前核对暂存范围、原有修改与证据哈希；提交钩子照常运行。"
+  }
+}

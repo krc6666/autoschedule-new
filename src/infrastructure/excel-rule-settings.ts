@@ -1,3 +1,7 @@
+import {
+  parseLatePriorityPositions,
+  appendLatePriorityPositions,
+} from "./excel-late-priority-positions";
 import type * as XLSX from "xlsx-js-style";
 import {
   appendRelaxedShiftScope,
@@ -714,6 +718,7 @@ export function parseScheduleRuleSettings(
   const supervisorFill = parseSupervisorFillRules(workbook);
   const crossWorkdayReservations = parseCrossWorkdayReservations(workbook);
   const latePriorityFlightScope = parseLatePriorityFlightScope(workbook);
+  const latePriorityPositions = parseLatePriorityPositions(workbook);
   const relaxedShiftScope = parseRelaxedShiftScope(workbook);
   const crossFlightPriority = parseCrossFlightPriorityPolicies(workbook, staff);
   const sameFlightStaffExclusions = parseSameFlightStaffExclusions(
@@ -733,6 +738,7 @@ export function parseScheduleRuleSettings(
     supervisorFill.present ||
     crossWorkdayReservations.present ||
     latePriorityFlightScope.present ||
+    latePriorityPositions.present ||
     relaxedShiftScope.present ||
     crossFlightPriority.present ||
     sameFlightStaffExclusions.present ||
@@ -748,6 +754,7 @@ export function parseScheduleRuleSettings(
     supervisorFill.value !== undefined ||
     crossWorkdayReservations.value !== undefined ||
     latePriorityFlightScope.value !== undefined ||
+    latePriorityPositions.value !== undefined ||
     relaxedShiftScope.value !== undefined ||
     crossFlightPriority.value !== undefined ||
     sameFlightStaffExclusions.value !== undefined ||
@@ -784,6 +791,8 @@ export function parseScheduleRuleSettings(
       crossWorkdayReservations.value;
   if (settings && latePriorityFlightScope.value !== undefined)
     settings.latePriorityFlightNumbers = latePriorityFlightScope.value;
+  if (settings && latePriorityPositions.value !== undefined)
+    settings.latePriorityPositions = latePriorityPositions.value;
   if (settings && relaxedShiftScope.value !== undefined)
     settings.relaxedShiftFlightNumbers = relaxedShiftScope.value;
   if (settings && crossFlightPriority.value !== undefined)
@@ -807,6 +816,7 @@ export function parseScheduleRuleSettings(
       ...supervisorFill.warnings,
       ...crossWorkdayReservations.warnings,
       ...latePriorityFlightScope.warnings,
+      ...latePriorityPositions.warnings,
       ...relaxedShiftScope.warnings,
       ...crossFlightPriority.warnings,
       ...sameFlightStaffExclusions.warnings,
@@ -1016,6 +1026,7 @@ export function appendScheduleRuleSheets(
     ],
     [20]
   );
+  appendLatePriorityPositions(workbook, state.settings.latePriorityPositions);
   appendRelaxedShiftScope(workbook, state.settings.relaxedShiftFlightNumbers);
   append(
     workbook,

@@ -1,3 +1,4 @@
+import { isLatePriorityKind } from "../domain/reviews/late-priority-policy";
 import {
   appendFlightSeasonOverrides,
   parseFlightSeasonOverrides,
@@ -234,12 +235,6 @@ function parseLatePriorityFrequencyAdjustments(
   const index = (names: string[], fallback: number) =>
     headerIndex(header, names, fallback);
   const kindIndex = index(["类别", "岗位类别"], 3);
-  const kinds = new Set([
-    "supervisor",
-    "number-one",
-    "declaration",
-    "delivery",
-  ]);
   return mergeLatePriorityFrequencyAdjustments(
     data
       .slice(1)
@@ -255,7 +250,7 @@ function parseLatePriorityFrequencyAdjustments(
           !/^\d{4}-\d{2}$/.test(month) ||
           !staffId ||
           !flightNo ||
-          !kinds.has(kind) ||
+          !isLatePriorityKind(kind) ||
           !Number.isFinite(delta) ||
           !Number.isInteger(delta) ||
           (delta === 0 && resetBaseline <= 0) ||

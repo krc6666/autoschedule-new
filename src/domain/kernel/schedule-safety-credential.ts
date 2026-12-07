@@ -198,6 +198,8 @@ function contextFingerprint(context: ScheduleGuardContext): string {
             latePriorityFlightNumbers: [
               ...latePriorityFrequency.state.settings.latePriorityFlightNumbers,
             ].sort(),
+            latePriorityPositions:
+              latePriorityFrequency.state.settings.latePriorityPositions,
             nightStart: latePriorityFrequency.state.settings.nightStart,
             nightEnd: latePriorityFrequency.state.settings.nightEnd,
           },
@@ -282,6 +284,9 @@ function contextFingerprint(context: ScheduleGuardContext): string {
                 ...latePriorityAggregateRotation.state.settings
                   .latePriorityFlightNumbers,
               ].sort(),
+              latePriorityPositions:
+                latePriorityAggregateRotation.state.settings
+                  .latePriorityPositions,
             },
             staff: latePriorityAggregateRotation.state.staff
               .map((person) => ({

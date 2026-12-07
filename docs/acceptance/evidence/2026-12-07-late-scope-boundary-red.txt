@@ -1,0 +1,62 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/late-priority-position-scope.test.ts (15 tests | 3 failed) 76ms
+     × includes exact job selection in the final safety credential for latePriorityFrequencyFacts 23ms
+     × includes exact job selection in the final safety credential for latePriorityAggregateRotationFacts 3ms
+     × keeps the independent TR121 monthly automatic limit when its one-number job is not selected 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > includes exact job selection in the final safety credential for latePriorityFrequencyFacts
+AssertionError: expected 'credential-v1:483f65901c34610e' not to be 'credential-v1:483f65901c34610e' // Object.is equality
+ ❯ tests/domain/late-priority-position-scope.test.ts:79:49
+     77|     const before = credential();
+     78|     state.settings.latePriorityPositions = [{ flightNo: "TR121", posit…
+     79|     expect(credential().contextFingerprint).not.toBe(before.contextFin…
+       |                                                 ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > includes exact job selection in the final safety credential for latePriorityAggregateRotationFacts
+AssertionError: expected 'credential-v1:5474847eba431507' not to be 'credential-v1:5474847eba431507' // Object.is equality
+ ❯ tests/domain/late-priority-position-scope.test.ts:79:49
+     77|     const before = credential();
+     78|     state.settings.latePriorityPositions = [{ flightNo: "TR121", posit…
+     79|     expect(credential().contextFingerprint).not.toBe(before.contextFin…
+       |                                                 ^
+     80|   });
+     81|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > keeps the independent TR121 monthly automatic limit when its one-number job is not selected
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/domain/late-priority-position-scope.test.ts:87:105
+     85|     state.latePriorityFrequencyAdjustments = [{ month: "2026-12", staf…
+     86|     state.settings.latePriorityPositions = [];
+     87|     expect(exceedsTr121NumberOneAutomaticLimit(state, state.staff[0]!.…
+       |                                                                                                         ^
+     88|   });
+     89|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 12 passed (15)
+   Start at  11:05:54
+   Duration  1.36s (transform 899ms, setup 0ms, import 1.06s, tests 76ms, environment 0ms)
+
+
+Actual exit code: 1
+Elapsed seconds: 2.91

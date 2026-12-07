@@ -1,3 +1,4 @@
+import { isLatePriorityKind } from "../domain/reviews/late-priority-policy";
 import { normalizeFlightPlanConfirmations } from "../domain/flights/flight-plan-review";
 import {
   validateFlightIdentities,
@@ -70,12 +71,6 @@ type PersistedAppState = Record<string, unknown> & {
   version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 };
 
-const LATE_PRIORITY_KINDS = new Set([
-  "supervisor",
-  "number-one",
-  "declaration",
-  "delivery",
-]);
 function restoreLatePriorityFrequencyAdjustments(
   value: unknown
 ): LatePriorityFrequencyAdjustment[] {
@@ -88,7 +83,7 @@ function restoreLatePriorityFrequencyAdjustments(
           !/^\d{4}-\d{2}$/.test(String(item.month)) ||
           typeof item.staffId !== "string" ||
           typeof item.flightNo !== "string" ||
-          !LATE_PRIORITY_KINDS.has(String(item.kind)) ||
+          !isLatePriorityKind(String(item.kind)) ||
           typeof item.delta !== "number" ||
           !Number.isFinite(item.delta)
         )

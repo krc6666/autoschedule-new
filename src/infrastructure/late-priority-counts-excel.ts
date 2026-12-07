@@ -5,7 +5,7 @@ import {
 } from "../domain/flights/flight-identities";
 
 import {
-  LATE_PRIORITY_STATISTICS_CATEGORIES,
+  latePriorityStatisticsCategories,
   buildMonthlyLatePriorityStatistics,
   canAdjustLatePriorityCategory,
   type LatePriorityStatisticsCategory,
@@ -62,7 +62,7 @@ export function buildLatePriorityCountsWorkbook(
             row.staff.name,
             flightIdentityLabel(state, flightNo),
             category,
-            row.flights[flightNo]!.categories[category].effectiveCount,
+            row.flights[flightNo]!.categories[category]!.effectiveCount,
             flightNo.startsWith("@") ? flightNo : "",
           ])
         )
@@ -106,7 +106,7 @@ export function parseLatePriorityCountsWorkbook(
   );
   const allowedFlights = new Set(statistics.flightNumbers);
   const allowedCategories = new Set<string>(
-    LATE_PRIORITY_STATISTICS_CATEGORIES
+    latePriorityStatisticsCategories(state)
   );
   const expectedKeys = statistics.rows.flatMap((row) =>
     statistics.flightNumbers.flatMap((flightNo) =>

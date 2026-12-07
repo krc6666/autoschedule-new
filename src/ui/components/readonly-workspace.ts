@@ -238,7 +238,7 @@ export class ReadonlyWorkspaceElement extends LightDomElement {
             </details>`
         )}
         <p>
-          末班重点航班：${m.settings.latePriorityFlightNumbers.join("、") || "未设置"}；轻松班次航班：${m.settings.relaxedShiftFlightNumbers === null ? "沿用默认范围" : m.settings.relaxedShiftFlightNumbers.join("、") || "未设置"}
+          末班重点航班：${(m.settings.latePriorityPositions == null ? m.settings.latePriorityFlightNumbers : m.settings.latePriorityPositions.map((item) => `${item.flightNo} / ${item.position}`)).join("、") || "未设置"}；轻松班次航班：${m.settings.relaxedShiftFlightNumbers === null ? "沿用默认范围" : m.settings.relaxedShiftFlightNumbers.join("、") || "未设置"}
         </p>
         <p>
           普通重点岗位：${m.settings.ordinaryPriorityPositions.map((p) => `${p.airlineCode} ${p.position}`).join("、") || "未设置"}

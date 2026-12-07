@@ -12,8 +12,8 @@ import {
   type AssignmentTask,
 } from "../flights/schedule-tasks";
 import {
-  LATE_PRIORITY_ALLOWED_DIFFERENCE,
-  LATE_PRIORITY_FREQUENCY_ORDER,
+  latePriorityAllowedDifference,
+  latePriorityKinds,
 } from "../reviews/late-priority-policy";
 import {
   hasHighLoadTransition,
@@ -849,7 +849,7 @@ export function buildDailyCombinationModel(
     "candidate:late-priority-aggregate-rotation:category-boundary";
   if (enabledObjectiveIds.has(boundaryObjective)) {
     for (const [staffId, ownChoices] of choicesByStaffId) {
-      for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
+      for (const kind of latePriorityKinds(state)) {
         const applicable = ownChoices.filter(
           (choice) =>
             choice.priority.latePriorityFrequency.applies &&
@@ -858,7 +858,7 @@ export function buildDailyCombinationModel(
         );
         if (!applicable.length) continue;
         const baseCount =
-          applicable[0]!.priority.latePriorityFrequency.counts[kind]
+          applicable[0]!.priority.latePriorityFrequency.counts[kind]!
             .currentMonthCount;
         const taskMinimums = applicable.map((choice) =>
           Math.min(
@@ -870,7 +870,7 @@ export function buildDailyCombinationModel(
               )
               .map(
                 (candidate) =>
-                  candidate.priority.latePriorityFrequency.counts[kind]
+                  candidate.priority.latePriorityFrequency.counts[kind]!
                     .currentMonthCount
               )
           )
@@ -878,7 +878,7 @@ export function buildDailyCombinationModel(
         const allowedAdditional = Math.max(
           0,
           Math.min(...taskMinimums) +
-            LATE_PRIORITY_ALLOWED_DIFFERENCE[kind] -
+            latePriorityAllowedDifference(kind) -
             baseCount
         );
         const excessVariableId = `late-category-excess:${staffId}:${kind}`;

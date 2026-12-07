@@ -62,6 +62,8 @@ export async function prepareWorkbookImport(
       targetDate: dutyRosterReferenceDate,
       latePriorityOnly: true,
       latePriorityFlightNumbers: state.settings.latePriorityFlightNumbers,
+      latePriorityPositions: state.settings.latePriorityPositions,
+      flightIdentities: state.shared.flightIdentities,
       positionRules: state.positionRules,
       lateShiftEndTime: state.settings.lateShiftEndTime,
     },

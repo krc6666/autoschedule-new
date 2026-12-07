@@ -1,0 +1,89 @@
+
+> autoschedule@1.0.0 verify
+> npm run typecheck && npm test && npm run test:performance && npm run build
+
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+
+> autoschedule@1.0.0 test
+> vitest run --exclude tests/performance/**
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/infrastructure/excel.test.ts (46 tests | 1 failed) 7775ms
+     × ships a downloadable configuration template with current qualification and rule fields 28ms
+ ❯ tests/domain/schedule-settings.test.ts (8 tests | 1 failed) 20ms
+     × owns every scalar setting default and validation rule 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/schedule-settings.test.ts > schedule settings module > owns every scalar setting default and validation rule
+AssertionError: expected [ Array(41) ] to deeply equal [ Array(42) ]
+
+- Expected
++ Received
+
+@@ -17,11 +17,10 @@
+    "highLoadFatigueThreshold",
+    "highLoadProtectionEnabled",
+    "highLoadRecoveryMinutes",
+    "historyWindowDays",
+    "lateAirlineRotationEnabled",
+-   "latePriorityPositions",
+    "lateShiftEndTime",
+    "lateShiftRecoveryEnabled",
+    "maxDailyHours",
+    "maxTodayFatigueDifference",
+    "maxWorkHoursDifference",
+
+ ❯ tests/domain/schedule-settings.test.ts:67:7
+     65|     expect(
+     66|       SCHEDULE_SETTING_DEFINITIONS.map((definition) => definition.key)…
+     67|     ).toEqual(scalarKeys);
+       |       ^
+     68|     expect(
+     69|       SCHEDULE_SETTING_DEFINITIONS.find(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/infrastructure/excel.test.ts > workbook boundary > ships a downloadable configuration template with current qualification and rule fields
+AssertionError: expected { …(56) } to deeply equal { …(57) }
+
+- Expected
++ Received
+
+@@ -50,11 +50,10 @@
+      "CX937",
+      "FD573",
+      "CX931",
+      "TR121",
+    ],
+-   "latePriorityPositions": null,
+    "lateShiftEndTime": "23:00",
+    "lateShiftRecoveryEnabled": true,
+    "lateShiftRecoveryPositionRules": [
+      {
+        "enabled": true,
+
+ ❯ tests/infrastructure/excel.test.ts:1024:31
+    1022|       defaultState.settings;
+    1023|     expect(imported.warnings).toEqual([]);
+    1024|     expect(imported.settings).toEqual(defaultSettings);
+       |                               ^
+    1025|     expect(imported.weeklyFlightPlans).toEqual(defaultState.weeklyFlig…
+    1026|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 282 passed (284)
+      Tests  2 failed | 2616 passed (2618)
+   Start at  11:11:56
+   Duration  400.08s (transform 10.26s, setup 0ms, import 67.95s, tests 249.62s, environment 22.72s)
+
+
+Actual exit code: 1
+Elapsed seconds: 412.3

@@ -49,7 +49,7 @@ import {
   isDutyReliefPriorityPosition,
   isOrdinaryPriorityPosition,
 } from "../reviews/position-rotation-policy";
-import { LATE_PRIORITY_FREQUENCY_ORDER } from "../reviews/late-priority-policy";
+import { latePriorityKinds } from "../reviews/late-priority-policy";
 import {
   isLateEndingWork,
   isStrictNextWorkdayRecoveryTarget,
@@ -1452,7 +1452,7 @@ function candidateRuleObjectives(
             },
           ]
         : rule.id === "late-priority-frequency"
-          ? LATE_PRIORITY_FREQUENCY_ORDER.map((kind) => ({
+          ? latePriorityKinds(state).map((kind) => ({
               id: `candidate:${rule.id}:${kind}`,
               execute: (
                 left: DailyScheduleStaffChoice,

@@ -1,0 +1,91 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/late-priority-position-scope.test.ts (5 tests | 4 failed) 27ms
+     × counts a selected non-keyword job once and feeds that same count to rotation 13ms
+     × excludes an unchecked built-in job and an explicit empty selection without deleting history 4ms
+     × keeps ordinary scope and recovery sources independent and honors the strict late boundary 3ms
+     × round-trips manual correction and reset through the custom job ledger without touching ordinary counts 2ms
+npm.cmd :
+所在位置 行:2 字符: 1
++ npm.cmd exec vitest -- run tests/domain/late-priority-position-scope. ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > counts a selected non-keyword job once and feed
+s that same count to rotation
+AssertionError: expected undefined to be 1 // Object.is equality
+
+- Expected:
+1
+
++ Received:
+undefined
+
+ ❯ tests/domain/late-priority-position-scope.test.ts:31:29
+     29|     const statistics = buildMonthlyLatePriorityStatistics(state, "2026…
+     30|     const row = statistics.rows.find(r => r.staff.id === state.staff[0…
+     31|     expect(row?.totalCount).toBe(1);
+       |                             ^
+     32|     expect(row.flights.TR121!.applicableCategories).toContain("TR121 /…
+     33|     const profile = latePriorityFrequencyProfileForRule(state, state.s…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > excludes an unchecked built-in job and an expli
+cit empty selection without deleting history
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/domain/late-priority-position-scope.test.ts:43:105
+     41|     const { state, rule } = scenario("一号");
+     42|     state.settings.latePriorityPositions = [{ flightNo: "TR121", posit…
+     43|     expect(buildMonthlyLatePriorityStatistics(state, "2026-12-07").row…
+       |                                                                                                         ^
+     44|     expect(latePriorityFrequencyProfileForRule(state, state.staff[0]!.…
+     45|     state.settings.latePriorityPositions = [];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > keeps ordinary scope and recovery sources indep
+endent and honors the strict late boundary
+TypeError: Cannot read properties of undefined (reading 'totalCount')
+ ❯ tests/domain/late-priority-position-scope.test.ts:56:116
+     54|     state.settings.ordinaryPriorityPositions = [{ airlineCode: "TR", p…
+     55|     expect(buildOrdinaryPriorityStatistics(state, "2026-12-07").find(r…
+     56|     expect(buildMonthlyLatePriorityStatistics(state, "2026-12-07").row…
+       |
+     ^
+     57|     state.history[0]!.endTime = "23:00";
+     58|     expect(buildMonthlyLatePriorityStatistics(state, "2026-12-07").row…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/domain/late-priority-position-scope.test.ts > 末班重点航班岗位范围 > round-trips manual correction and reset through
+ the custom job ledger without touching ordinary counts
+TypeError: Cannot read properties of undefined (reading 'label')
+ ❯ latePriorityKindLabel src/domain/reviews/late-priority-policy.ts:77:41
+     75|   kind: LatePriorityFrequencyKind
+     76| ): LatePriorityKindLabel {
+     77|   return latePriorityKindDefinition(kind).label;
+       |                                         ^
+     78| }
+     79|
+ ❯ updateLatePriorityFrequencyAdjustment src/app/statistics-actions.ts:139:20
+ ❯ tests/domain/late-priority-position-scope.test.ts:74:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 1 passed (5)
+   Start at  10:43:16
+   Duration  1.47s (transform 1.02s, setup 0ms, import 1.19s, tests 27ms, environment 0ms)

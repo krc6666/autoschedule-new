@@ -1,3 +1,4 @@
+import { latePriorityScopeFlights } from "../reviews/late-priority-policy";
 import type {
   Assignment,
   Flight,
@@ -11,8 +12,11 @@ import {
 } from "./schedule-frequency";
 import {
   isLatePriorityPosition,
-  isSupervisorPosition,
-  LATE_PRIORITY_ALLOWED_DIFFERENCE,
+  latePriorityAllowedDifference,
+  canonicalLatePriorityKind,
+  latePriorityKinds,
+  latePriorityKindLabel,
+  canSelectLatePriorityPosition,
   latePriorityFrequencyKinds,
   LATE_PRIORITY_FREQUENCY_ORDER,
   normalizeLatePriorityFlightNumber,
@@ -41,25 +45,32 @@ function manualAdjustmentCount(
 ): number {
   const normalizedFlight =
     flightNo && normalizeLatePriorityFlightNumber(flightNo);
+  // An explicit flight serves the independent TR121 monthly limit. Its ledger
+  // remains effective when the user removes that job from late rotation.
+  const countState = normalizedFlight
+    ? { ...state, settings: { ...state.settings, latePriorityPositions: null } }
+    : state;
   return (state.latePriorityFrequencyAdjustments ?? [])
     .filter((item) => {
       const itemFlight = normalizeLatePriorityFlightNumber(item.flightNo);
       return (
         item.month === month &&
         item.staffId === staffId &&
-        item.kind === kind &&
+        canonicalLatePriorityKind(state, item.kind) === kind &&
         (normalizedFlight
           ? flightRuleMatches(state, normalizedFlight, itemFlight)
           : latePriorityFlightInScope(
-              state.settings.latePriorityFlightNumbers,
+              latePriorityScopeFlights(state),
               itemFlight,
               state
             )) &&
         (state.positionRules.some(
           (rule) =>
-            rule.category === "常规" &&
+            (countState.settings.latePriorityPositions == null
+              ? rule.category === "常规"
+              : canSelectLatePriorityPosition(rule)) &&
             normalizeLatePriorityFlightNumber(rule.flightNo) === itemFlight &&
-            latePriorityFrequencyKinds(rule).includes(kind)
+            latePriorityFrequencyKinds(rule, countState).includes(kind)
         ) ||
           state.history.some((record) => {
             if (
@@ -67,13 +78,21 @@ function manualAdjustmentCount(
               normalizeLatePriorityFlightNumber(record.flightNo) !== itemFlight
             )
               return false;
-            const projected = scopedLatePriorityHistoryRecord(state, record);
+            const projected = scopedLatePriorityHistoryRecord(
+              countState,
+              record
+            );
             return (
               projected &&
-              latePriorityFrequencyKinds({
-                name: projected.position,
-                remark: projected.remark,
-              }).includes(kind)
+              latePriorityFrequencyKinds(
+                {
+                  name: projected.position,
+                  remark: projected.remark,
+                },
+                countState,
+                record.flightNo,
+                record.date
+              ).includes(kind)
             );
           }))
       );
@@ -100,16 +119,14 @@ export interface LatePriorityFrequencyProfile {
   totalRecentWorkdayCount: number;
 }
 
-function emptyCounts(): Record<
-  LatePriorityFrequencyKind,
-  LatePriorityFrequencyCount
-> {
-  return {
-    supervisor: { currentMonthCount: 0, recentWorkdayCount: 0 },
-    "number-one": { currentMonthCount: 0, recentWorkdayCount: 0 },
-    declaration: { currentMonthCount: 0, recentWorkdayCount: 0 },
-    delivery: { currentMonthCount: 0, recentWorkdayCount: 0 },
-  };
+function emptyCounts(
+  state?: ScheduleGenerationFacts
+): Record<LatePriorityFrequencyKind, LatePriorityFrequencyCount> {
+  return Object.fromEntries(
+    (state ? latePriorityKinds(state) : LATE_PRIORITY_FREQUENCY_ORDER).map(
+      (kind) => [kind, { currentMonthCount: 0, recentWorkdayCount: 0 }]
+    )
+  ) as Record<LatePriorityFrequencyKind, LatePriorityFrequencyCount>;
 }
 
 function emptyBoundaryExcess(): Record<LatePriorityFrequencyKind, number> {
@@ -134,7 +151,11 @@ function historyRule(
 ): PositionRule | undefined {
   return latePriorityHistoryRule(
     state,
-    state.positionRules.filter((rule) => rule.category === "常规"),
+    state.positionRules.filter((rule) =>
+      state.settings.latePriorityPositions == null
+        ? rule.category === "常规"
+        : canSelectLatePriorityPosition(rule)
+    ),
     record
   );
 }
@@ -147,7 +168,7 @@ function scopedLatePriorityHistoryRecord(
   const semantics = latePriorityRecordSemantics(record, rule);
   return rule &&
     latePriorityFlightInScope(
-      state.settings.latePriorityFlightNumbers,
+      latePriorityScopeFlights(state),
       record.flightNo,
       state,
       record.date
@@ -155,7 +176,8 @@ function scopedLatePriorityHistoryRecord(
     isLatePriorityPosition(
       { ...rule, ...semantics },
       record,
-      state.settings.lateShiftEndTime
+      state.settings.lateShiftEndTime,
+      state
     )
     ? // All historical consumers use role evidence without changing the archive.
       { ...record, position: semantics.name, remark: semantics.remark }
@@ -164,14 +186,20 @@ function scopedLatePriorityHistoryRecord(
 
 function countForKind(
   records: readonly HistoryRecord[],
-  kind: LatePriorityFrequencyKind
+  kind: LatePriorityFrequencyKind,
+  state: ScheduleGenerationFacts
 ): number {
   return new Set(
     records.flatMap((record) =>
-      latePriorityFrequencyKinds({
-        name: record.position,
-        remark: record.remark,
-      }).includes(kind) && !(kind === "supervisor" && record.teamLeaderGapFill)
+      latePriorityFrequencyKinds(
+        {
+          name: record.position,
+          remark: record.remark,
+        },
+        state,
+        record.flightNo,
+        record.date
+      ).includes(kind) && !(kind === "supervisor" && record.teamLeaderGapFill)
         ? [
             [
               record.date,
@@ -184,11 +212,19 @@ function countForKind(
   ).size;
 }
 
-function hasCountedLatePriorityKind(record: HistoryRecord): boolean {
-  return latePriorityFrequencyKinds({
-    name: record.position,
-    remark: record.remark,
-  }).some((kind) => !(kind === "supervisor" && record.teamLeaderGapFill));
+function hasCountedLatePriorityKind(
+  record: HistoryRecord,
+  state: ScheduleGenerationFacts
+): boolean {
+  return latePriorityFrequencyKinds(
+    {
+      name: record.position,
+      remark: record.remark,
+    },
+    state,
+    record.flightNo,
+    record.date
+  ).some((kind) => !(kind === "supervisor" && record.teamLeaderGapFill));
 }
 
 function totalCount(
@@ -197,10 +233,7 @@ function totalCount(
   >,
   period: keyof LatePriorityFrequencyCount
 ): number {
-  return LATE_PRIORITY_FREQUENCY_ORDER.reduce(
-    (sum, kind) => sum + counts[kind][period],
-    0
-  );
+  return Object.values(counts).reduce((sum, count) => sum + count[period], 0);
 }
 
 function scopedRecordsForStaff(
@@ -224,8 +257,9 @@ function currentMonthKindCount(
   facts: ScheduleFrequencyFacts,
   cache: LatePriorityHistoryCache
 ): number {
-  return historicalStaffProfile(state, staffId, date, facts, cache).counts[kind]
-    .currentMonthCount;
+  return historicalStaffProfile(state, staffId, date, facts, cache).counts[
+    kind
+  ]!.currentMonthCount;
 }
 
 type HistoricalStaffProfile = Pick<
@@ -250,7 +284,8 @@ function historyCache(
   facts: ScheduleFrequencyFacts
 ): LatePriorityHistoryCache {
   const configuration = JSON.stringify([
-    state.settings.latePriorityFlightNumbers,
+    latePriorityScopeFlights(state),
+    state.settings.latePriorityPositions,
     state.settings.lateShiftEndTime,
     state.positionRules.map((rule) => [
       rule.category,
@@ -287,7 +322,7 @@ function historicalStaffProfile(
   const recent = matching.filter((record) =>
     facts.recentEightWorkdayRecordIds.has(record.id)
   );
-  const counts = emptyCounts();
+  const counts = emptyCounts(state);
   const identityStatistics = flightIdentities(state).length
     ? buildMonthlyLatePriorityStatistics(
         {
@@ -299,23 +334,17 @@ function historicalStaffProfile(
         date
       ).rows.find((r) => r.staff.id === staffId)
     : undefined;
-  for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
-    counts[kind] = {
+  for (const kind of latePriorityKinds(state)) {
+    counts[kind]! = {
       currentMonthCount: identityStatistics
-        ? identityStatistics.categories[
-            {
-              supervisor: "督导",
-              "number-one": "一号",
-              declaration: "申报",
-              delivery: "送资料",
-            }[kind] as "督导" | "一号" | "申报" | "送资料"
-          ].effectiveCount
+        ? identityStatistics.categories[latePriorityKindLabel(kind)]!
+            .effectiveCount
         : Math.max(
             0,
-            countForKind(monthly, kind) +
+            countForKind(monthly, kind, state) +
               manualAdjustmentCount(state, staffId, month, undefined, kind)
           ),
-      recentWorkdayCount: countForKind(recent, kind),
+      recentWorkdayCount: countForKind(recent, kind, state),
     };
   }
   const previousDate = facts.recentConsecutiveWorkdays[0];
@@ -325,7 +354,8 @@ function historicalStaffProfile(
       previousDate &&
       matching.some(
         (record) =>
-          record.date === previousDate && hasCountedLatePriorityKind(record)
+          record.date === previousDate &&
+          hasCountedLatePriorityKind(record, state)
       )
     ),
     supervisorQualified: supervisorQualifiedForScope(state, staffId),
@@ -342,11 +372,11 @@ function supervisorQualifiedForScope(
     (rule) =>
       rule.category === "常规" &&
       latePriorityFlightInScope(
-        state.settings.latePriorityFlightNumbers,
+        latePriorityScopeFlights(state),
         rule.flightNo,
         state
       ) &&
-      isSupervisorPosition(rule) &&
+      latePriorityFrequencyKinds(rule, state).includes("supervisor") &&
       rule.qualifiedStaffIds.includes(staffId)
   );
 }
@@ -363,11 +393,11 @@ function supervisorRotationDeficit(
     state.positionRules.flatMap((rule) =>
       rule.category === "常规" &&
       latePriorityFlightInScope(
-        state.settings.latePriorityFlightNumbers,
+        latePriorityScopeFlights(state),
         rule.flightNo,
         state
       ) &&
-      isSupervisorPosition(rule)
+      latePriorityFrequencyKinds(rule, state).includes("supervisor")
         ? rule.qualifiedStaffIds
         : []
     )
@@ -392,7 +422,10 @@ function supervisorRotationDeficit(
 function categoryBoundaryExcess(
   state: ScheduleGenerationFacts,
   staffId: string,
-  rule: Pick<PositionRule, "qualifiedStaffIds" | "name" | "remark">,
+  rule: Pick<
+    PositionRule,
+    "qualifiedStaffIds" | "name" | "remark" | "flightNo"
+  >,
   date: string,
   facts: ScheduleFrequencyFacts,
   cache: LatePriorityHistoryCache
@@ -403,7 +436,7 @@ function categoryBoundaryExcess(
     return person?.status === "正常" && person.staffType === "常规";
   });
   if (!eligibleIds.length) return result;
-  for (const kind of latePriorityFrequencyKinds(rule)) {
+  for (const kind of latePriorityFrequencyKinds(rule, state)) {
     const counts = eligibleIds.map((qualifiedStaffId) =>
       currentMonthKindCount(state, qualifiedStaffId, date, kind, facts, cache)
     );
@@ -412,7 +445,7 @@ function categoryBoundaryExcess(
       currentMonthKindCount(state, staffId, date, kind, facts, cache) + 1;
     result[kind] = Math.max(
       0,
-      projected - (minimum + LATE_PRIORITY_ALLOWED_DIFFERENCE[kind])
+      projected - (minimum + latePriorityAllowedDifference(kind))
     );
   }
   return result;
@@ -432,11 +465,16 @@ export function latePriorityFrequencyProfileForRule(
   if (
     !state.settings.positionRotationEnabled ||
     !latePriorityFlightInScope(
-      state.settings.latePriorityFlightNumbers,
+      latePriorityScopeFlights(state),
       rule.flightNo,
       state
     ) ||
-    !isLatePriorityPosition(rule, flight, state.settings.lateShiftEndTime)
+    !isLatePriorityPosition(
+      rule,
+      flight,
+      state.settings.lateShiftEndTime,
+      state
+    )
   )
     return EMPTY_LATE_PRIORITY_FREQUENCY;
   const scheduleFacts =
@@ -452,7 +490,7 @@ export function latePriorityFrequencyProfileForRule(
   const counts = historical.counts;
   return {
     applies: true,
-    targetKinds: latePriorityFrequencyKinds(rule),
+    targetKinds: latePriorityFrequencyKinds(rule, state),
     previousWorkdayAssigned: historical.previousWorkdayAssigned,
     supervisorQualified: historical.supervisorQualified,
     supervisorRotationDeficit: supervisorRotationDeficit(
@@ -486,11 +524,16 @@ export function isLatePriorityAssignment(
     assignment.status === "assigned" &&
     assignment.staffId &&
     latePriorityFlightInScope(
-      state.settings.latePriorityFlightNumbers,
+      latePriorityScopeFlights(state),
       assignment.flightNo,
       state
     ) &&
-    isLatePriorityPosition(rule, assignment, state.settings.lateShiftEndTime)
+    isLatePriorityPosition(
+      rule,
+      assignment,
+      state.settings.lateShiftEndTime,
+      state
+    )
   );
 }
 
@@ -534,13 +577,13 @@ export function latePriorityFrequencyProfileWithSchedule(
       assignment.staffId === staffId &&
       isLatePriorityAssignment(state, assignment)
   );
-  const counts = emptyCounts();
-  for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
+  const counts = emptyCounts(state);
+  for (const kind of latePriorityKinds(state)) {
     const currentKeys = new Set(
       current.flatMap((assignment) => {
         const rule = assignmentRule(state, assignment);
         return rule &&
-          latePriorityFrequencyKinds(rule).includes(kind) &&
+          latePriorityFrequencyKinds(rule, state).includes(kind) &&
           !(kind === "supervisor" && assignment.teamLeaderGapFill)
           ? [
               [
@@ -552,10 +595,10 @@ export function latePriorityFrequencyProfileWithSchedule(
           : [];
       })
     );
-    counts[kind] = {
+    counts[kind]! = {
       currentMonthCount:
-        historical.counts[kind].currentMonthCount + currentKeys.size,
-      recentWorkdayCount: historical.counts[kind].recentWorkdayCount,
+        historical.counts[kind]!.currentMonthCount + currentKeys.size,
+      recentWorkdayCount: historical.counts[kind]!.recentWorkdayCount,
     };
   }
   return {
@@ -584,11 +627,11 @@ export function compareLatePriorityCategoryBoundary(
   right: LatePriorityFrequencyProfile
 ): number {
   if (!left.applies || !right.applies) return 0;
-  for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
+  for (const kind of left.targetKinds) {
     if (!left.targetKinds.includes(kind) || !right.targetKinds.includes(kind))
       continue;
     const difference =
-      left.categoryBoundaryExcess[kind] - right.categoryBoundaryExcess[kind];
+      left.categoryBoundaryExcess[kind]! - right.categoryBoundaryExcess[kind]!;
     if (difference) return difference;
   }
   return 0;
@@ -615,11 +658,11 @@ export function compareLatePriorityFrequencyForKind(
     (kind === "declaration" || kind === "delivery") &&
     left.supervisorQualified !== right.supervisorQualified;
   return (
-    left.categoryBoundaryExcess[kind] - right.categoryBoundaryExcess[kind] ||
+    left.categoryBoundaryExcess[kind]! - right.categoryBoundaryExcess[kind]! ||
     (preserveSupervisorRelief
       ? 0
-      : left.counts[kind].currentMonthCount -
-        right.counts[kind].currentMonthCount)
+      : left.counts[kind]!.currentMonthCount -
+        right.counts[kind]!.currentMonthCount)
   );
 }
 
@@ -628,7 +671,7 @@ export function compareLatePriorityFrequency(
   right: LatePriorityFrequencyProfile
 ): number {
   if (!left.applies || !right.applies) return 0;
-  for (const kind of LATE_PRIORITY_FREQUENCY_ORDER) {
+  for (const kind of left.targetKinds) {
     const difference = compareLatePriorityFrequencyForKind(left, right, kind);
     if (difference) return difference;
   }
@@ -640,7 +683,7 @@ export function latePriorityFrequencyComparisonValue(
   kind: LatePriorityFrequencyKind,
   period: keyof LatePriorityFrequencyCount
 ): number {
-  return profile.counts[kind][period];
+  return profile.counts[kind]![period];
 }
 
 export function isTr121NumberOne(

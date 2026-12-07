@@ -2,6 +2,7 @@ import { markActiveScheduleStale } from "../domain/kernel/schedule-lifecycle";
 import { flightIdentityKey } from "../domain/flights/flight-identities";
 import {
   latePriorityKindForLabel,
+  canonicalLatePriorityKind,
   latePriorityKindLabel,
   type LatePriorityFrequencyKind,
 } from "../domain/reviews/late-priority-policy";
@@ -16,6 +17,21 @@ import { ordinaryPriorityConfigurationKey } from "../domain/reviews/position-rot
 import type { LatePriorityCountsImportPreview } from "../infrastructure/late-priority-counts-excel";
 import { buildOrdinaryPriorityStatistics } from "../domain/statistics/ordinary-priority-statistics";
 import { normalizeRelaxedShiftFlights } from "../domain/statistics/relaxed-shift-flight-scope";
+
+function selectedLateCountKeys(
+  statistics: ReturnType<typeof buildMonthlyLatePriorityStatistics>
+): ReadonlySet<string> {
+  return new Set(
+    statistics.rows.flatMap((row) =>
+      Object.values(row.flights).flatMap((flight) =>
+        flight.applicableCategories.map(
+          (category) =>
+            `${flight.flightNo}\u0000${latePriorityKindForLabel(category)}`
+        )
+      )
+    )
+  );
+}
 
 export function setRelaxedShiftFlights(
   state: AppState,
@@ -81,19 +97,19 @@ export function applyLatePriorityCountsImport(
     [...expectedKeys].some((key) => !targetKeys.has(key))
   )
     return false;
-  const importedFlights = new Set(
-    preview.flightNumbers.map(normalizedFlightNo)
-  );
+  const selectedKeys = selectedLateCountKeys(statistics);
   const preserved = state.latePriorityFrequencyAdjustments.filter(
     (item) =>
       item.month !== preview.month ||
-      !importedFlights.has(flightIdentityKey(state, item.flightNo))
+      !selectedKeys.has(
+        `${flightIdentityKey(state, item.flightNo)}\u0000${canonicalLatePriorityKind(state, item.kind)}`
+      )
   );
   const imported = preview.targets.flatMap((target) => {
     const actualCount =
       rowByStaffId.get(target.staffId)?.flights[target.flightNo]?.categories[
         target.category
-      ].details.length ?? 0;
+      ]?.details.length ?? 0;
     const delta = target.finalCount - actualCount;
     if (!delta) return [];
     return [
@@ -146,13 +162,13 @@ export function updateLatePriorityFrequencyAdjustment(
   const flight = row?.flights[normalizedFlightNo];
   if (
     !flight?.applicableCategories.includes(category) ||
-    !canAdjustLatePriorityCategory(flight.categories[category])
+    !canAdjustLatePriorityCategory(flight.categories[category]!)
   )
     return false;
   if (normalizedDelta < 0) {
     normalizedDelta = Math.max(
       normalizedDelta,
-      -flight.categories[category].effectiveCount
+      -flight.categories[category]!.effectiveCount
     );
     if (!normalizedDelta) return false;
   }
@@ -164,9 +180,9 @@ export function updateLatePriorityFrequencyAdjustment(
       item.kind === kind
   );
   normalizedDelta +=
-    flight.categories[category].effectiveCount -
-    (flight.categories[category].baseCount +
-      flight.categories[category].manualCorrection);
+    flight.categories[category]!.effectiveCount -
+    (flight.categories[category]!.baseCount +
+      flight.categories[category]!.manualCorrection);
   if (existing) existing.delta += normalizedDelta;
   else
     state.latePriorityFrequencyAdjustments.push({
@@ -191,28 +207,19 @@ export function resetMonthlyLatePriorityFrequencyCounts(
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const month = date.slice(0, 7);
   const statistics = buildMonthlyLatePriorityStatistics(state, date);
-  const scopeFlights = new Set(statistics.flightNumbers);
-  const kindByCategory = {
-    督导: "supervisor",
-    一号: "number-one",
-    申报: "declaration",
-    送资料: "delivery",
-  } as const;
+  const selectedKeys = selectedLateCountKeys(statistics);
   const counts = new Map<string, number>();
   for (const row of statistics.rows) {
     for (const [category, categoryStatistics] of Object.entries(
       row.categories
-    ) as Array<
-      [
-        keyof typeof kindByCategory,
-        (typeof row.categories)[keyof typeof row.categories],
-      ]
-    >) {
+    )) {
       for (const detail of categoryStatistics.details) {
         const key = [
           row.staff.id,
           flightIdentityKey(state, detail.flightNo, detail.date),
-          kindByCategory[category],
+          latePriorityKindForLabel(
+            category as import("../domain/reviews/late-priority-policy").LatePriorityKindLabel
+          ),
         ].join("\u0000");
         counts.set(key, (counts.get(key) ?? 0) + 1);
       }
@@ -221,7 +228,9 @@ export function resetMonthlyLatePriorityFrequencyCounts(
   const preserved = state.latePriorityFrequencyAdjustments.filter(
     (item) =>
       item.month !== month ||
-      !scopeFlights.has(flightIdentityKey(state, item.flightNo))
+      !selectedKeys.has(
+        `${flightIdentityKey(state, item.flightNo)}\u0000${canonicalLatePriorityKind(state, item.kind)}`
+      )
   );
   const resetAdjustments = [...counts].map(([key, count]) => {
     const [staffId, flightNo, kind] = key.split("\u0000") as [

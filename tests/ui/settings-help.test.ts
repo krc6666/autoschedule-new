@@ -47,6 +47,20 @@ const articles = (root: ParentNode) => [
 ];
 
 describe("设置选项帮助", () => {
+  it("finds manual late job setup and explains its separate recovery and ordinary scope", async () => {
+    const { root } = await openHelp();
+    await search(root, "手动添加");
+    const scope = root.querySelector('[data-help-id="late-scope"]')!;
+    expect(scope).not.toBeNull();
+    expect(scope.textContent).toContain("勾选该航班的具体岗位");
+    expect(scope.textContent).toContain("恢复保护只认单独启用的来源规则");
+    expect(scope.textContent).toContain("普通重点仍按航司＋岗位独立设置");
+    expect(scope.textContent).toContain("历史和未选岗位的人工次数保留");
+    await search(root, "分类公平");
+    expect(
+      root.querySelector('[data-help-id="late-fairness"]')?.textContent
+    ).toContain("沿用现有逐项轮换及安全回退");
+  });
   it("opens from the real navigation and explains settings without changing business data", async () => {
     const { root, store, app } = await openHelp();
     const before = structuredClone(store.getState().model);

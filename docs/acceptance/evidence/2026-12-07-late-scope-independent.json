@@ -1,0 +1,20 @@
+{
+  "sourceArtifact": "docs/acceptance/evidence/2026-12-07-late-scope-worker-final.json",
+  "sourceArtifactSha256": "d39f2fd2fcdb43b510310e5f471fecdfd90e5f0e96153238c74eab400b354948",
+  "fixtureHistoryEvents": [
+    ["2026-12-01", "TR121", "H99", 1],
+    ["2026-12-03", "TR121", "H99", 1],
+    ["2026-12-05", "TR121", "H99", 1]
+  ],
+  "countDefinition": "每人按日期、航班、选中岗位去重；三条历史全部晚于23:00；本次实际最终安排新增一次。",
+  "independentCounts": {
+    "1": 3,
+    "2": 1
+  },
+  "observedCounts": {
+    "2": 1,
+    "1": 3
+  },
+  "equal": true,
+  "browserVerified": false
+}

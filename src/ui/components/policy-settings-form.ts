@@ -1,8 +1,5 @@
+import "./late-priority-position-scope";
 import { html, nothing } from "lit";
-import {
-  flightIdentityKey,
-  flightIdentityLabel,
-} from "../../domain/flights/flight-identities";
 
 import type { SchedulePolicyInput } from "../../app/policy-actions";
 import type { AppState } from "../../model";
@@ -182,6 +179,12 @@ export class PolicySettingsFormElement extends LightDomElement {
       "末班结束界线（晚于）",
       this.draft.lateShiftEndTime,
       this.draft.latePriorityFlightNumbers,
+      this.model.settings.latePriorityPositions,
+      this.model.positionRules.map((rule) => [
+        rule.flightNo,
+        rule.name,
+        rule.remark,
+      ]),
       latePriorityFlightScopeCandidates(this.model.positionRules)
     );
     return html` ${
@@ -304,80 +307,12 @@ export class PolicySettingsFormElement extends LightDomElement {
   }
 
   private latePriorityFlightScope() {
-    const candidates = [
-      ...new Set(
-        [
-          ...latePriorityFlightScopeCandidates(this.model.positionRules),
-          ...this.draft.latePriorityFlightNumbers,
-        ].map((no) => flightIdentityKey(this.model, no))
-      ),
-    ];
-    const selected = new Set(
-      this.draft.latePriorityFlightNumbers.map((no) =>
-        flightIdentityKey(this.model, no)
-      )
-    );
-    const setScope = (flightNumbers: string[]): void =>
-      this.updateDraft("latePriorityFlightNumbers", flightNumbers);
     return html`<fieldset class="late-priority-flight-scope">
-      <legend>
-        <span
-          ><strong>末班重点岗位航班范围</strong
-          ><small
-            >勾选后参与末班岗位轮换、统计及上一班末班人员晚班轻岗保护</small
-          ></span
-        >
-        <span class="btn-group btn-group-sm" role="group">
-          <button
-            class="btn btn-outline-secondary"
-            type="button"
-            @click=${() => setScope(candidates)}
-          >
-            <i class="bi bi-check2-square me-1"></i>全选
-          </button>
-          <button
-            class="btn btn-outline-secondary"
-            type="button"
-            @click=${() => setScope([])}
-          >
-            <i class="bi bi-x-square me-1"></i>清空
-          </button>
-        </span>
-      </legend>
-      <div>
-        ${
-          candidates.length
-            ? candidates.map(
-                (flightNo) =>
-                  html`<label class="form-check">
-                    <input
-                      class="form-check-input"
-                      type="checkbox"
-                      .checked=${selected.has(flightNo)}
-                      @change=${(event: Event) => {
-                        const checked = (
-                          event.currentTarget as HTMLInputElement
-                        ).checked;
-                        setScope(
-                          candidates.filter((candidate) =>
-                            candidate === flightNo
-                              ? checked
-                              : selected.has(candidate)
-                          )
-                        );
-                      }}
-                    />
-                    <span class="form-check-label"
-                      >${flightIdentityLabel(this.model, flightNo)}</span
-                    >
-                  </label>`
-              )
-            : html`<small class="text-body-secondary"
-                >当前岗位配置中没有督导、一号、申报或送资料航班</small
-              >`
-        }
-      </div>
-      ${renderPolicyDiagnostics(diagnoseLatePriorityScope(this.model, this.draft.latePriorityFlightNumbers), "latePriorityFlightNumbers")}
+      <legend><strong>末班重点岗位航班范围</strong></legend>
+      <autoschedule-late-priority-position-scope
+        .model=${this.model}
+      ></autoschedule-late-priority-position-scope>
+      ${this.model.settings.latePriorityPositions == null ? renderPolicyDiagnostics(diagnoseLatePriorityScope(this.model, this.draft.latePriorityFlightNumbers), "latePriorityFlightNumbers") : nothing}
     </fieldset>`;
   }
 

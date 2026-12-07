@@ -179,6 +179,11 @@ export interface OrdinaryPriorityPosition {
   position: string;
 }
 
+export interface LatePriorityPosition {
+  flightNo: string;
+  position: string;
+}
+
 export interface OrdinaryPriorityFrequencyAdjustment {
   month: string;
   staffId: string;
@@ -215,6 +220,8 @@ export interface ScheduleSettings {
   ordinaryPriorityPositions: OrdinaryPriorityPosition[];
   tr121H02CooldownWorkdays: number;
   latePriorityFlightNumbers: string[];
+  /** null preserves the old flight scope; an explicit list owns the exact jobs. */
+  latePriorityPositions: LatePriorityPosition[] | null;
   /** Display scope only; null selects available MF/CX flights, [] clears it. */
   relaxedShiftFlightNumbers: string[] | null;
   lateShiftRecoveryEnabled: boolean;
