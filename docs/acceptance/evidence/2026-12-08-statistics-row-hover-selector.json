@@ -1,0 +1,40 @@
+{
+  "source": "Automated synthetic component; hover selector uses explicit test marker, not real pointer/visual acceptance",
+  "tables": [
+    {
+      "class": "table table-sm align-middle data-table staff-fatigue-table",
+      "rows": 2
+    },
+    {
+      "class": "table table-sm align-middle duty-roster-fairness-table",
+      "rows": 2
+    },
+    {
+      "class": "table table-sm align-middle duty-roster-fairness-table",
+      "rows": 2
+    },
+    {
+      "class": "table table-sm align-middle data-table relaxed-shift-table",
+      "rows": 2
+    },
+    {
+      "class": "table table-sm align-middle data-table ordinary-priority-summary-table",
+      "rows": 2
+    },
+    {
+      "class": "table table-sm align-middle data-table late-priority-summary-table",
+      "rows": 2
+    }
+  ],
+  "selector": "autoschedule-statistics-page\n    :is(\n      .staff-fatigue-table,\n      .duty-roster-fairness-table,\n      .relaxed-shift-table,\n      .ordinary-priority-summary-table,\n      .late-priority-summary-table\n    )\n    > tbody\n    > tr:has(> td:first-child:hover)\n    > td",
+  "checked": [
+    "six table coverage",
+    "all direct cells in current row",
+    "switch rows and clear",
+    "numeric cell excluded",
+    "date editing table excluded",
+    "model unchanged",
+    "mouse media guard",
+    "selected-column intersection rule"
+  ]
+}

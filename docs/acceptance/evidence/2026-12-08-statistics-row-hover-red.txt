@@ -1,0 +1,34 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+node : stderr | tests/ui/statistics-row-hover.test.ts
+所在位置 行:2 字符: 1
++ node node_modules/vitest/vitest.mjs run tests/ui/statistics-row-hover ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/...w-hover.test.ts:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/statistics-row-hover.test.ts (1 test | 1 failed) 163ms
+   × targets only the hovered name's complete row in all six personnel tables 162ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ui/statistics-row-hover.test.ts > targets only the hovered name's complete row in all six personnel tables
+AssertionError: a shared name-hover selector must exist: expected null not to be null
+ ❯ tests/ui/statistics-row-hover.test.ts:26:63
+     24|   // with an explicit hover marker, without reimplementing its table s…
+     25|   const rule = styles.match(/([^{}]+:has\(> td:first-child:hover\) > t…
+     26|   expect(rule, "a shared name-hover selector must exist").not.toBeNull…
+       |                                                               ^
+     27|   const selector = rule![1]!.trim().replaceAll(":hover", "[data-test-h…
+     28|   expect(rule![2]).toContain("--bs-table-bg-state");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  18:49:04
+   Duration  1.31s (transform 454ms, setup 0ms, import 545ms, tests 163ms, environment 392ms)

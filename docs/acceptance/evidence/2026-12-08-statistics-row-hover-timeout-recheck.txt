@@ -1,0 +1,31 @@
+Command: node_modules/vitest/vitest.mjs run tests/domain/scheduling-kernel.test.ts -t does not copy one flight's configured guide positions into every other flight --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 1 failed | 134 skipped) 16219ms
+     × does not copy one flight's configured guide positions into every other flight 16217ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > does not copy one flight's configured guide positions into every other flight
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:5814:3
+    5812|   });
+    5813|
+    5814|   it("does not copy one flight's configured guide positions into every…
+       |   ^
+    5815|     const state = createOrdinarySchedulingState();
+    5816|     const result = await generateSchedule(state, "2026-07-18");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 134 skipped (135)
+   Start at  19:00:52
+   Duration  18.69s (transform 1.96s, setup 0ms, import 2.22s, tests 16.22s, environment 0ms)
+
+
+Exit: 1

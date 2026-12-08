@@ -1,0 +1,13 @@
+Command: node_modules/vitest/vitest.mjs run tests/ui/statistics-row-hover.test.ts tests/ui/statistics-position-highlight.test.ts tests/ui/statistics-view.test.ts tests/ui/relaxed-flight-matrix.test.ts --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  4 passed (4)
+      Tests  29 passed (29)
+   Start at  18:51:03
+   Duration  9.99s (transform 515ms, setup 0ms, import 861ms, tests 6.45s, environment 1.75s)
+
+
+Exit: 0

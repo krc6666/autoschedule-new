@@ -1534,6 +1534,30 @@ select {
   align-items: baseline;
   gap: 4px;
 }
+@media (hover: hover) and (pointer: fine) {
+  autoschedule-statistics-page
+    :is(
+      .staff-fatigue-table,
+      .duty-roster-fairness-table,
+      .relaxed-shift-table,
+      .ordinary-priority-summary-table,
+      .late-priority-summary-table
+    )
+    > tbody
+    > tr:has(> td:first-child:hover)
+    > td {
+    --bs-table-bg-state: #eaf4ff;
+    background-color: #eaf4ff;
+  }
+  autoschedule-statistics-page
+    :is(.ordinary-priority-summary-table, .late-priority-summary-table)
+    > tbody
+    > tr:has(> td:first-child:hover)
+    > td.statistics-position-selected {
+    --bs-table-bg-state: #cfe4ff;
+    background-color: #cfe4ff;
+  }
+}
 .late-priority-range-summary small {
   color: var(--as-muted);
 }

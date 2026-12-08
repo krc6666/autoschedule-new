@@ -1,0 +1,13 @@
+Command: node_modules/vitest/vitest.mjs run tests/domain/scheduling-kernel.test.ts -t does not copy one flight's configured guide positions into every other flight --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  19:52:11
+   Duration  16.87s (transform 1.79s, setup 0ms, import 2.02s, tests 14.61s, environment 0ms)
+
+
+Exit: 0

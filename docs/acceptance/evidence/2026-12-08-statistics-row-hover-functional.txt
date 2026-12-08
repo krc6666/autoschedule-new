@@ -1,0 +1,72 @@
+Command: C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js run verify:functional
+Windows; VITEST_MAX_WORKERS=1
+
+> autoschedule@1.0.0 verify:functional
+> node scripts/verify.mjs functional
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (2.2051ms)
+✔ 历史显示只跑历史性能 (0.304ms)
+✔ 排班规则保留全部压力 (0.2029ms)
+✔ 共享数据保留全部压力 (0.1972ms)
+✔ 依赖保留全部压力 (0.2046ms)
+✔ 验证工具自改保留全部压力 (0.2259ms)
+✔ 普通测试不强制压力 (0.1421ms)
+✔ 修改性能夹具跑全部压力 (0.2852ms)
+✔ 未知路径保守全套 (0.2056ms)
+✔ 协作文档不跑压力 (0.2503ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.1687ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3717.4775ms)
+✔ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (3382.3759ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (5243.3032ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (13729.1385ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (9427.4323ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5273.749ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (3197.8897ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44130.6198
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 1 failed) 84169ms
+     × does not copy one flight's configured guide positions into every other flight 16882ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > does not copy one flight's configured guide positions into every other flight
+Error: Test timed out in 15000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:5814:3
+    5812|   });
+    5813|
+    5814|   it("does not copy one flight's configured guide positions into every…
+       |   ^
+    5815|     const state = createOrdinarySchedulingState();
+    5816|     const result = await generateSchedule(state, "2026-07-18");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 291 passed (292)
+      Tests  1 failed | 2670 passed (2671)
+   Start at  18:52:32
+   Duration  471.22s (transform 12.45s, setup 0ms, import 77.53s, tests 303.38s, environment 25.42s)
+
+验证失败：run test（退出 1）
+
+Exit: 1

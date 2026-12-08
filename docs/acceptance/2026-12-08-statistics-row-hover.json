@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-08-statistics-row-hover",
+  "title": "统计页全部人员表姓名悬停整行高亮",
+  "startedFrom": "565de42187810f7f41817a3131582302e7df73d8",
+  "expectation": {
+    "example": "鼠标停在统计表甲的姓名单元格，该表甲整行浅蓝高亮；转到乙时只有乙行高亮，移出姓名后恢复。",
+    "expected": "人员疲劳、CX航前次数、值班备勤次数、轻松班次、普通重点、末班重点六类人员表共用效果；原选中列边框继续显示，交叉单元格有区别。",
+    "unchanged": "统计数值、排序/切月、数字日期展开、次数加减、日期型轮值编辑表、其他页面和触屏操作保持；不新增状态/持久化。历史教训见统计岗位高亮案例，需核对Bootstrap单元格覆盖与窄屏。",
+    "fallback": "移开即恢复原样，不支持hover的设备保持原展示；真实页面由owner验收，未取得证据则保持未验收。"
+  },
+  "testedVersion": "711fe57fa355e7a7738b7df95361cab89c6a77cf7b4a519952dc44381e2fe045",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "实现前测试缺少姓名悬停规则而失败，改后相同场景通过；新功能不涉及生产数据故障。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-red.txt",
+          "summary": "实现前1项失败：缺少姓名悬停规则。",
+          "sha256": "5b0388ae6498e2c79b5b59a4557aa6755b95f2fd86f434fe960923b8fb4c2edb"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-focused.txt",
+          "summary": "4文件29项通过，六类人员表/姓名当前行/切换移开/数字格排除/日期编辑表排除；原岗位选中、展开、修正命令及统计回归。",
+          "sha256": "cc0bfc38b051123a3c2c7f900c1d1788a24a8523db917e85778f97f04d9aa404"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "五种表类覆盖六类人员表；当前姓名格命中只选中该行全部直接单元格。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-focused.txt",
+          "summary": "4文件29项通过，六类人员表/姓名当前行/切换移开/数字格排除/日期编辑表排除；原岗位选中、展开、修正命令及统计回归。",
+          "sha256": "cc0bfc38b051123a3c2c7f900c1d1788a24a8523db917e85778f97f04d9aa404"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-selector.json",
+          "summary": "自动合成组件与实际CSS选择器，显式标记代替指针命中，非真实鼠标验收。",
+          "sha256": "d4cd46ea51c239af48273effb973e676f2ee3e40318a7cd855e6a8a505da5f80"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "两个不同姓名行轮换和移开无匹配；数字格、日期型轮值编辑表不触发，精确指针/hover媒体规则限制设备。实际媒体命中和窄屏颜色待owner。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-focused.txt",
+          "summary": "4文件29项通过，六类人员表/姓名当前行/切换移开/数字格排除/日期编辑表排除；原岗位选中、展开、修正命令及统计回归。",
+          "sha256": "cc0bfc38b051123a3c2c7f900c1d1788a24a8523db917e85778f97f04d9aa404"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-selector.json",
+          "summary": "自动合成组件与实际CSS选择器，显式标记代替指针命中，非真实鼠标验收。",
+          "sha256": "d4cd46ea51c239af48273effb973e676f2ee3e40318a7cd855e6a8a505da5f80"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "CSS直接从当前DOM关系派生，无缓存姓名或行号；切月排序重新渲染不留旧事件状态，原切月/原岗位选中/原数字展开回归通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-focused.txt",
+          "summary": "4文件29项通过，六类人员表/姓名当前行/切换移开/数字格排除/日期编辑表排除；原岗位选中、展开、修正命令及统计回归。",
+          "sha256": "cc0bfc38b051123a3c2c7f900c1d1788a24a8523db917e85778f97f04d9aa404"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "not_applicable",
+      "reason": "只读悬停样式，不进入assignments、求解、补缺、恢复或安全凭证链；无新硬约束或后置业务写入。",
+      "evidence": []
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "定向29项通过；早先完整/单项/提交检查曾因同一15秒用例超时失败，完整失败材料保留。随后单项14.61秒通过，最终正常verify:commit退出0，2671项功能、18项工具链、类型/构建及整套21项性能通过；未放宽预算或修改排班逻辑。根因未确认，项目缓存清理仅为owner提供线索。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-focused.txt",
+          "summary": "4文件29项通过，六类人员表/姓名当前行/切换移开/数字格排除/日期编辑表排除；原岗位选中、展开、修正命令及统计回归。",
+          "sha256": "cc0bfc38b051123a3c2c7f900c1d1788a24a8523db917e85778f97f04d9aa404"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-functional.txt",
+          "summary": "完整检查失败：类型/工具链18项通过，2670项功能通过，1项超时。",
+          "sha256": "cbce2bc84b81a71e4c5245a695d721f0a8210a0e25c7682cb1b049e53cb8439c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-timeout-recheck.txt",
+          "summary": "原失败用例按原15秒预算单独复测仍超时，退出1。",
+          "sha256": "97f6a2239b7e60562ac1d0df3d3d2ba4187910743c208f49f31ca9a9e9952264"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-build.txt",
+          "summary": "单独生产构建退出0，Vite9.51秒。",
+          "sha256": "df2ebf31153a3901b40c13716bc1c7e9934b61ec202981826f6ae7f010ac7294"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-commit-failed.txt",
+          "summary": "实际提交前检查退出1：2670项通过，同一原用例16.105秒超过15秒。",
+          "sha256": "c2b47756128ab282e263cd882fcdce680720ea8ed6d7632298eb2b01addba4c9"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-commit.txt",
+          "summary": "最终正常提交检查退出0：完整功能2671项、18项工具链、类型/构建及21项性能通过。",
+          "sha256": "2699c22d74868ca494a7c89747442e8c451abf07bd34f858f8cd368d1996ed96"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "合成组件HTML和规则选择证据已保存；尚无owner真实鼠标/颜色/横向查看反馈。真实页面由owner操作，不能用CSS选择器自动测试替代视觉验收。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-selector.json",
+          "summary": "自动合成组件与实际CSS选择器，显式标记代替指针命中，非真实鼠标验收。",
+          "sha256": "d4cd46ea51c239af48273effb973e676f2ee3e40318a7cd855e6a8a505da5f80"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-component.html",
+          "summary": "本次六类人员表匿名合成组件HTML，不含真实浏览器指针效果。",
+          "sha256": "6cec09b20350ddef349b7c17b59d7400a8e8f6984634ae7c3349e9c6b2c0e1e7"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red.txt保留缺规则的失败；focused.txt证明同场景通过。",
+    "laterChanges": "排序/切月/表格重绘不保存hover状态，当前DOM首列直接控制其所在行；既有岗位列边框与交叉规则共存，日期展开和加减命令回归见focused.txt。",
+    "finalArtifact": "component.html与selector.json保存当前六类表及实际样式选择范围；真实指针与视觉仍待owner确认，业务验收未完成。"
+  },
+  "review": {
+    "missedScope": "沿statistics-page三个组件枚举六类人员表，五种表类统一限定当前统计页，排除两个日期编辑表及其他页面。真实鼠标、窄屏和交叉色视觉仍未验证。 完整检查中原排班测试超时及其单独复测均失败，尚未排除运行环境或原逻辑原因，未借UI任务扩大修改。 Owner提供项目缓存清理线索，同一用例最新14.61秒按原15秒预算复测通过；仅证明耗时波动，根因仍未确认，正常提交检查继续。 最终完整提交检查已恢复通过；原超时与项目缓存关系未确认。真实页面仍待owner验收。",
+    "rootCause": "原页面只有岗位列选中背景，没有姓名悬停；Bootstrap实际绘制单元格，必须对td统一设置背景状态，不能只给tr上色。",
+    "earlyDetection": "修改前先列全部人员子表，失败测试覆盖姓名格/数字格/日期表及每行全部td；再由owner现场核对Bootstrap叠加、原列边框和横向阅读效果。"
+  }
+}
