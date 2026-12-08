@@ -1,0 +1,44 @@
+Command: node node_modules/vitest/vitest.mjs run tests/domain/scheduling-kernel.test.ts -t does not copy one flight's configured guide positions into every other flight --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1; Node v24.21.0
+
+Run 1/1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 1 failed | 134 skipped) 343ms
+     × does not copy one flight's configured guide positions into every other flight 342ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > does not copy one flight's configured guide positions into every other flight
+AssertionError: expected { …(14) } to match object { staffId: '<redacted>', workHours: +0, …(1) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "fatiguePoints": 0,
+-   "staffId": "<redacted>",
++   "staffId": null,
+    "workHours": 0,
+  }
+
+ ❯ tests/domain/scheduling-kernel.test.ts:5862:9
+    5860|           (item) => item.flightNo === "CX937" && item.position === pos…
+    5861|         )
+    5862|       ).toMatchObject({
+       |         ^
+    5863|         staffId: source.staffId,
+    5864|         workHours: 0,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 134 skipped (135)
+   Start at  20:20:24
+   Duration  2.42s (transform 1.63s, setup 0ms, import 1.86s, tests 343ms, environment 0ms)
+
+
+Exit: 1

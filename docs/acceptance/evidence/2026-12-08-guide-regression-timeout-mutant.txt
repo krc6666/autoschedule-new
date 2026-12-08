@@ -1,0 +1,54 @@
+Command: node node_modules/vitest/vitest.mjs run --config .tmp/guide-copy-mutant.config.ts -t does not copy one flight's configured guide positions into every other flight
+Windows; VITEST_MAX_WORKERS=1; Node v24.21.0
+
+Run 1/1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 1 failed | 134 skipped) 328ms
+     × does not copy one flight's configured guide positions into every other flight 325ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > does not copy one flight's configured guide positions into every other flight
+AssertionError: expected { …(14) } to be undefined
+
+- Expected:
+undefined
+
++ Received:
+{
+  "endTime": "17:25",
+  "fatiguePoints": 0,
+  "flightId": "flight-fd573",
+  "flightNo": "FD573",
+  "id": "assignment-mxeo4z31-xcd2fd",
+  "manualRemark": "",
+  "position": "柜台引导1",
+  "positionRuleId": "position-cx937-1",
+  "remark": "",
+  "staffId": "<redacted>",
+  "staffName": "<redacted>",
+  "startTime": "15:25",
+  "status": "assigned",
+  "workHours": 0,
+}
+
+ ❯ tests/domain/scheduling-kernel.test.ts:5840:7
+    5838|         (item) => item.flightNo === "FD573" && item.position === "柜台引导…
+    5839|       )
+    5840|     ).toBeUndefined();
+       |       ^
+    5841|     expect(
+    5842|       result.assignments.find(
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 134 skipped (135)
+   Start at  20:21:34
+   Duration  2.40s (transform 1.61s, setup 42ms, import 1.81s, tests 328ms, environment 0ms)
+
+
+Exit: 1

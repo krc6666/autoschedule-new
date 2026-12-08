@@ -1,0 +1,266 @@
+{
+  "note": "Read-only Node/Vitest probe using original kernel and real HiGHS. Temporary 60s observation timeout; formal test remains 15s. Per-objective observer delegates to original diagnostics, no product changes. Runs 1/2 are consecutive calls in one process; warm run remains slower. Candidate 4/5/6 preserves original three assertions; final formal assertions additionally check complete position sets and reuse.",
+  "profiles": [
+    {
+      "run": 1,
+      "input": "original four-flight fixture",
+      "elapsedMs": 14967,
+      "solveMs": 13166,
+      "variables": 1010,
+      "constraints": 1172,
+      "objectives": 32,
+      "assignments": 39,
+      "unfilled": 0
+    },
+    {
+      "run": 2,
+      "input": "original four-flight fixture",
+      "elapsedMs": 15302,
+      "solveMs": 13577,
+      "variables": 1010,
+      "constraints": 1172,
+      "objectives": 32,
+      "assignments": 39,
+      "unfilled": 0
+    },
+    {
+      "run": 3,
+      "input": "original four-flight fixture",
+      "elapsedMs": 15041,
+      "solveMs": 13220,
+      "variables": 1010,
+      "constraints": 1172,
+      "objectives": 32,
+      "initializationMs": 79,
+      "objectiveTimings": [
+        {
+          "index": 1,
+          "id": "duty:morning",
+          "elapsedMs": 230,
+          "status": "optimal"
+        },
+        {
+          "index": 2,
+          "id": "duty:late-target",
+          "elapsedMs": 125,
+          "status": "optimal"
+        },
+        {
+          "index": 3,
+          "id": "pre-noon-vacancies",
+          "elapsedMs": 368,
+          "status": "optimal"
+        },
+        {
+          "index": 4,
+          "id": "regular-system-vacancies",
+          "elapsedMs": 995,
+          "status": "optimal"
+        },
+        {
+          "index": 5,
+          "id": "all-vacancies",
+          "elapsedMs": 126,
+          "status": "optimal"
+        },
+        {
+          "index": 6,
+          "id": "pre-noon-scarcity",
+          "elapsedMs": 128,
+          "status": "optimal"
+        },
+        {
+          "index": 7,
+          "id": "pre-noon-priority-vacancies",
+          "elapsedMs": 0,
+          "status": "bound-optimal"
+        },
+        {
+          "index": 8,
+          "id": "vacancy-order",
+          "elapsedMs": 120,
+          "status": "optimal"
+        },
+        {
+          "index": 9,
+          "id": "duty:preferred-morning",
+          "elapsedMs": 123,
+          "status": "optimal"
+        },
+        {
+          "index": 10,
+          "id": "candidate:late-priority-aggregate-rotation:category-boundary",
+          "elapsedMs": 0,
+          "status": "bound-optimal"
+        },
+        {
+          "index": 11,
+          "id": "candidate:same-day-cross-flight-priority",
+          "elapsedMs": 0,
+          "status": "bound-optimal"
+        },
+        {
+          "index": 12,
+          "id": "duty-position:avoid-afternoon",
+          "elapsedMs": 540,
+          "status": "optimal"
+        },
+        {
+          "index": 13,
+          "id": "duty-position:avoid-extra-morning",
+          "elapsedMs": 103,
+          "status": "optimal"
+        },
+        {
+          "index": 14,
+          "id": "duty-position:flight-count-shortfall",
+          "elapsedMs": 120,
+          "status": "optimal"
+        },
+        {
+          "index": 15,
+          "id": "duty:between-target-rest",
+          "elapsedMs": 246,
+          "status": "optimal"
+        },
+        {
+          "index": 16,
+          "id": "duty:avoid-additional-priority",
+          "elapsedMs": 0,
+          "status": "bound-optimal"
+        },
+        {
+          "index": 17,
+          "id": "duty:between-target-fatigue",
+          "elapsedMs": 0,
+          "status": "bound-optimal"
+        },
+        {
+          "index": 18,
+          "id": "candidate:duty-position",
+          "elapsedMs": 150,
+          "status": "optimal"
+        },
+        {
+          "index": 19,
+          "id": "candidate:scarce-qualification",
+          "elapsedMs": 292,
+          "status": "optimal"
+        },
+        {
+          "index": 20,
+          "id": "candidate:preferred-position-transition",
+          "elapsedMs": 115,
+          "status": "optimal"
+        },
+        {
+          "index": 21,
+          "id": "candidate:staff-coverage",
+          "elapsedMs": 108,
+          "status": "optimal"
+        },
+        {
+          "index": 22,
+          "id": "candidate:daily-flight-count-balance",
+          "elapsedMs": 70,
+          "status": "optimal"
+        },
+        {
+          "index": 23,
+          "id": "candidate:rolling-load",
+          "elapsedMs": 1028,
+          "status": "optimal"
+        },
+        {
+          "index": 24,
+          "id": "candidate:high-load-recovery",
+          "elapsedMs": 3247,
+          "status": "optimal"
+        },
+        {
+          "index": 25,
+          "id": "candidate:workload-balance:target",
+          "elapsedMs": 68,
+          "status": "optimal"
+        },
+        {
+          "index": 26,
+          "id": "candidate:workload-balance:today-hours-excess",
+          "elapsedMs": 1104,
+          "status": "optimal"
+        },
+        {
+          "index": 27,
+          "id": "candidate:workload-balance:rolling-hours-excess",
+          "elapsedMs": 1293,
+          "status": "optimal"
+        },
+        {
+          "index": 28,
+          "id": "candidate:workload-balance:today-fatigue-excess",
+          "elapsedMs": 1714,
+          "status": "optimal"
+        },
+        {
+          "index": 29,
+          "id": "candidate:workload-balance:today-hours-spread",
+          "elapsedMs": 68,
+          "status": "optimal"
+        },
+        {
+          "index": 30,
+          "id": "candidate:workload-balance:rolling-hours-spread",
+          "elapsedMs": 587,
+          "status": "optimal"
+        },
+        {
+          "index": 31,
+          "id": "candidate:workload-balance:today-fatigue-spread",
+          "elapsedMs": 0,
+          "status": "condition-skipped"
+        },
+        {
+          "index": 32,
+          "id": "candidate:historical-fatigue",
+          "elapsedMs": 65,
+          "status": "optimal"
+        }
+      ],
+      "assignments": 39,
+      "unfilled": 0
+    },
+    {
+      "run": 4,
+      "input": "candidate six-position three-flight fixture",
+      "elapsedMs": 314,
+      "solveMs": 211,
+      "variables": 164,
+      "constraints": 283,
+      "objectives": 16,
+      "assignments": 6,
+      "unfilled": 0
+    },
+    {
+      "run": 5,
+      "input": "candidate six-position three-flight fixture",
+      "elapsedMs": 119,
+      "solveMs": 86,
+      "variables": 164,
+      "constraints": 283,
+      "objectives": 16,
+      "assignments": 6,
+      "unfilled": 0
+    },
+    {
+      "run": 6,
+      "input": "candidate six-position three-flight fixture",
+      "elapsedMs": 117,
+      "solveMs": 77,
+      "variables": 164,
+      "constraints": 283,
+      "objectives": 16,
+      "assignments": 6,
+      "unfilled": 0
+    }
+  ]
+}

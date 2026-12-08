@@ -1,0 +1,35 @@
+Final probe source for candidate runs 4/5/6. Earlier runs 1/2 used the original fixture without the objective observer; run 3 added the observer while retaining the original fixture. This is a final-source snapshot, not a historical source snapshot for every earlier run.
+
+import {it,expect,vi} from 'vitest';
+const observed=vi.hoisted(()=>({reports:[] as string[]}));
+vi.mock('../src/infrastructure/solver/solver-timing-diagnostics',async(importOriginal)=>{
+  const original=await importOriginal<typeof import('../src/infrastructure/solver/solver-timing-diagnostics')>();
+  return {createSolverTimingDiagnostics(problem:Parameters<typeof original.createSolverTimingDiagnostics>[0]){
+    const timing=original.createSolverTimingDiagnostics(problem);
+    return {...timing,finishObjective(status:string){timing.finishObjective(status);observed.reports.push(timing.report('profile',new Map()));}};
+  }};
+});
+import {writeFileSync} from 'node:fs';
+import {createOrdinarySchedulingState} from '../tests/helpers/scheduling-scenario';
+import {generateSchedule} from '../src/domain/kernel/scheduling-kernel';
+import {defaultHighsSolver} from '../src/infrastructure/solver/highs-solver';
+for(const run of [4,5,6])it(`profile ${run}`,async()=>{
+  const events:unknown[]=[];const start=performance.now();
+  const state=createOrdinarySchedulingState();
+  const positions = new Map([
+    ['CX937', ['G12', '柜台引导1']],
+    ['FD573', ['G10', '督导/引导']],
+    ['TR121', ['H09', '收费/引导']],
+  ]);
+  state.flights = state.flights.filter(flight=>positions.has(flight.flightNo));
+  state.positionRules = state.positionRules.filter(rule=>positions.get(rule.flightNo)?.includes(rule.name));
+  const result=await generateSchedule(state,'2026-07-18',{
+    onProgress(stage,percent){events.push({type:'stage',stage,percent,ms:Math.round(performance.now()-start)});},
+    solver:{async solve(problem,options){const at=performance.now();const answer=await defaultHighsSolver.solve(problem,options);events.push({type:'solve',at:Math.round(at-start),elapsed:Math.round(performance.now()-at),strategy:problem.strategy,variables:problem.variables.length,constraints:problem.constraints.length,objectives:problem.objectives.map(o=>o.id),status:answer.termination,diagnostic:answer.diagnostic});return answer;}}
+  });
+  const elapsed=Math.round(performance.now()-start);
+  writeFileSync(`.tmp/timeout-profile-${run}.json`,JSON.stringify({run,elapsed,events,report:observed.reports.at(-1),assignmentCount:result.assignments.length,unfilled:result.unfilledCount},null,2));
+  expect(result.assignments.find(a=>a.flightNo==='CX937'&&a.position==='柜台引导1')?.staffId).toEqual(expect.any(String));
+  expect(result.assignments.find(a=>a.flightNo==='FD573'&&a.position==='柜台引导1')).toBeUndefined();
+  expect(result.assignments.find(a=>a.flightNo==='TR121'&&a.position==='收费/引导')).toBeDefined();
+},60000);

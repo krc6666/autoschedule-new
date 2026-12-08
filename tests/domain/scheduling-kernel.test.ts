@@ -5813,6 +5813,20 @@ describe("scheduler domain", { timeout: 15_000 }, () => {
 
   it("does not copy one flight's configured guide positions into every other flight", async () => {
     const state = createOrdinarySchedulingState();
+    // Keep all three guide meanings, without solving unrelated full-day balance.
+    // Flight.positions deliberately retains its default transport snapshot:
+    // configured rules, not that snapshot, own the generated positions.
+    const positionsByFlight = new Map([
+      ["CX937", ["G12", "柜台引导1"]],
+      ["FD573", ["G10", "督导/引导"]],
+      ["TR121", ["H09", "收费/引导"]],
+    ]);
+    state.flights = state.flights.filter((flight) =>
+      positionsByFlight.has(flight.flightNo)
+    );
+    state.positionRules = state.positionRules.filter((rule) =>
+      positionsByFlight.get(rule.flightNo)?.includes(rule.name)
+    );
     const result = await generateSchedule(state, "2026-07-18");
     expect(
       result.assignments.find(
@@ -5829,6 +5843,27 @@ describe("scheduler domain", { timeout: 15_000 }, () => {
         (item) => item.flightNo === "TR121" && item.position === "收费/引导"
       )
     ).toBeDefined();
+    for (const [flightNo, positions] of positionsByFlight) {
+      expect(
+        result.assignments
+          .filter((item) => item.flightNo === flightNo)
+          .map((item) => item.position)
+          .sort()
+      ).toEqual([...positions].sort());
+    }
+    const source = result.assignments.find(
+      (item) => item.flightNo === "CX937" && item.position === "G12"
+    )!;
+    expect(
+      result.assignments.find(
+        (item) => item.flightNo === "CX937" && item.position === "柜台引导1"
+      )
+    ).toMatchObject({
+      staffId: source.staffId,
+      workHours: 0,
+      fatiguePoints: 0,
+    });
+    expect(result.unfilledCount).toBe(0);
   });
 
   it("generates only configured positions and never adds generic support to afternoon flights", async () => {

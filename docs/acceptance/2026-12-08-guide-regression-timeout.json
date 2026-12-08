@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-08-guide-regression-timeout",
+  "title": "引导岗位隔离回归不再依赖整套默认班表求解",
+  "startedFrom": "40cce47846246db1c73fe4d89b5516f7d9bdc35e",
+  "expectation": {
+    "example": "原引导岗位测试直接计算四航班39岗位，15秒时限内多次超时。保留CX937专属引导、FD573督导/引导、TR121收费/引导三类业务场景，用真实内核与求解器检查最终结果。",
+    "expected": "在原15秒时限内稳定检查本航班引导复用及跨航班隔离；注入跨航班复制错误时仍必须失败。",
+    "unchanged": "仅修改该项测试的局部数据和断言。产品实现、规则、目标顺序、求解预算、测试时限、共享辅助函数和现有性能测试保持原样。完整默认场景继续由现有性能用例验证。",
+    "fallback": "任何原断言、变异检查或完整门禁失败都继续定位，不跳过测试、不增加预算。未核实具体被清缓存，不认定缓存或12月5日台式机现场超时的根因。"
+  },
+  "testedVersion": "eb1c29cf5d3298398c50ad40df5d99c349af84230a358fdf0b902e8f5c329297",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "原失败与主求解阶段证据闭合；原用例过宽已缩小且保持原时限。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-statistics-row-hover-timeout-recheck.txt",
+          "summary": "原15秒时限下真实内核回归单项16217毫秒超时，退出1。原证据保持不改。",
+          "sha256": "97f6a2239b7e60562ac1d0df3d3d2ba4187910743c208f49f31ca9a9e9952264"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-profile.json",
+          "summary": "真实内核阶段及逐目标计时；冷/热默认场景均在15秒附近，主求解约13秒；初始化79毫秒。候选缩小后保留原断言。",
+          "sha256": "7246e4301ea8974e5a0c09ab05056c49bd2cf5d403af466564d896a6be01ee40"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-repeat.txt",
+          "summary": "最终正式回归独立进程5次全部通过，原15秒时限保留，各次304至316毫秒。",
+          "sha256": "6d99f539742aa2f01eda62d767a1bdfdedbd7c7dd734e3aa05efc799ec3eac2c"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "三个原断言均保留，真实内核加HiGHS输出三航班六岗位，完整岗位集合、同航班引导复用及零重复负荷、零空缺通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-repeat.txt",
+          "summary": "最终正式回归独立进程5次全部通过，原15秒时限保留，各次304至316毫秒。",
+          "sha256": "6d99f539742aa2f01eda62d767a1bdfdedbd7c7dd734e3aa05efc799ec3eac2c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-commit.txt",
+          "summary": "最终npm.cmd run verify:commit完整入口实际输出；具体通过数量和范围见日志，不据此宣称现场排班提速。",
+          "sha256": "d4e147df4346f422ee650ff3531e0c4e130ea2c4aa8abac6b84da21aea1cca2d"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "专属引导、督导/引导、收费/引导三类含义同时检查；跨航班复制变异仍被原断言捕获，完整默认场景另有实际性能结果。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-mutant.txt",
+          "summary": "临时模块变异复制跨航班引导规则，原FD573隔离断言失败；真实求解器及最终生成链路不变。已脱敏。",
+          "sha256": "21e1b1f0742100a87fa0aba6b1599f0d0a57dd8dc363af91806146d72300e184"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-performance.txt",
+          "summary": "既有全默认数据连续两工作日排班性能用例通过，原30秒性能断言及40秒时限不变；单项运行总测试24.56秒。",
+          "sha256": "341fdc16118576a66666b3976f486b17eec172f48533014925accf37d394d6df"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "保留真实generateSchedule完整后置管线，所有断言检查最终输出，不替换求解器或绕过最终复核；未改后置实现。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-repeat.txt",
+          "summary": "最终正式回归独立进程5次全部通过，原15秒时限保留，各次304至316毫秒。",
+          "sha256": "6d99f539742aa2f01eda62d767a1bdfdedbd7c7dd734e3aa05efc799ec3eac2c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-scope.txt",
+          "summary": "实际Git差异检查：src、公共辅助函数、性能测试、配置和依赖与HEAD一致；保留功能用例15秒时限。",
+          "sha256": "dfdeb179e68903d7f7a1dd9844d7b7d97911eb0fae896bb293aa105ad0769e0d"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "最终六岗位集合逐航班核对并验证复用来源及零重复工时疲劳，没有新增硬约束或守卫判断。原隔离断言能拒绝变异最终产物。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-repeat.txt",
+          "summary": "最终正式回归独立进程5次全部通过，原15秒时限保留，各次304至316毫秒。",
+          "sha256": "6d99f539742aa2f01eda62d767a1bdfdedbd7c7dd734e3aa05efc799ec3eac2c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-mutant.txt",
+          "summary": "临时模块变异复制跨航班引导规则，原FD573隔离断言失败；真实求解器及最终生成链路不变。已脱敏。",
+          "sha256": "21e1b1f0742100a87fa0aba6b1599f0d0a57dd8dc363af91806146d72300e184"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "只变更单项测试局部数据及附加断言；产品/规则/预算/持久化/UI/公共辅助/性能合同不变，无需传播矩阵或规则帮助变更。完整功能门禁及原默认规模性能用例通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-scope.txt",
+          "summary": "实际Git差异检查：src、公共辅助函数、性能测试、配置和依赖与HEAD一致；保留功能用例15秒时限。",
+          "sha256": "dfdeb179e68903d7f7a1dd9844d7b7d97911eb0fae896bb293aa105ad0769e0d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-performance.txt",
+          "summary": "既有全默认数据连续两工作日排班性能用例通过，原30秒性能断言及40秒时限不变；单项运行总测试24.56秒。",
+          "sha256": "341fdc16118576a66666b3976f486b17eec172f48533014925accf37d394d6df"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-commit.txt",
+          "summary": "最终npm.cmd run verify:commit完整入口实际输出；具体通过数量和范围见日志，不据此宣称现场排班提速。",
+          "sha256": "d4e147df4346f422ee650ff3531e0c4e130ea2c4aa8abac6b84da21aea1cca2d"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "verified",
+      "reason": "CLI测试故障以实际CLI最终输出验收，独立5次及完整提交入口均通过；不涉及浏览器交互变更或真实业务数据。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-repeat.txt",
+          "summary": "最终正式回归独立进程5次全部通过，原15秒时限保留，各次304至316毫秒。",
+          "sha256": "6d99f539742aa2f01eda62d767a1bdfdedbd7c7dd734e3aa05efc799ec3eac2c"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-commit.txt",
+          "summary": "最终npm.cmd run verify:commit完整入口实际输出；具体通过数量和范围见日志，不据此宣称现场排班提速。",
+          "sha256": "d4e147df4346f422ee650ff3531e0c4e130ea2c4aa8abac6b84da21aea1cca2d"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-guide-regression-timeout-performance.txt",
+          "summary": "既有全默认数据连续两工作日排班性能用例通过，原30秒性能断言及40秒时限不变；单项运行总测试24.56秒。",
+          "sha256": "341fdc16118576a66666b3976f486b17eec172f48533014925accf37d394d6df"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "原单项16.217秒超过15秒，profile证实冷/热主求解均约13秒；缩小本用例无关数据后原时限内五次通过，且跨航班复制变异仍触发原断言。见reproduction/alternatePath证据。",
+    "laterChanges": "真实内核的后置恢复、轮岗及最终复核仍执行，断言针对最终岗位集合、来源及零负荷；未改任何产品写入路径。全默认两日排班性能用例另行通过。见postProcessing、finalGuard与unchanged证据。",
+    "finalArtifact": "本次实际verify:commit输出及五次独立CLI运行结果证明测试在原时限内稳定；这不是缓存根因认定或生产排班提速证明。见finalArtifact证据。"
+  },
+  "review": {
+    "missedScope": "排查了初始化、主求解和后置三类原因；三航班六岗位保留所有原断言，并额外验证变异会失败。全规模由未改变的现有性能场景实际覆盖；未复现12月5日另一设备现场问题，不纳入本案结论。",
+    "rootCause": "单项引导配置隔离回归直接求解四航班39岗位的默认整日班表，包含32个分层目标；其正常计算时间已贴近固定15秒测试时限，运行波动导致偶发失败。主求解约13秒、初始化约79毫秒且热调用不改善，不支持将被清缓存认定为根因。",
+    "earlyDetection": "新增配置隔离功能回归时先列必需航班/岗位关系，用最小夹具保留原业务断言，再注入目标错误验证可检出；完整规模和速度由独立性能用例检测。首次出现15秒边界失败时先采阶段计时，避免反复重跑全量或放宽预算。"
+  }
+}

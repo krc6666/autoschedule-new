@@ -1,0 +1,15 @@
+Command: node node_modules/vitest/vitest.mjs run tests/performance/scheduling-kernel.performance.test.ts -t reuses one run's protection facts and reports stable scheduling phases --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1; Node v24.21.0
+
+Run 1/1
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 8 skipped (9)
+   Start at  20:21:51
+   Duration  26.60s (transform 1.49s, setup 0ms, import 1.81s, tests 24.56s, environment 0ms)
+
+
+Exit: 0

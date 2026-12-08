@@ -1,0 +1,7 @@
+import {vi} from 'vitest';
+vi.mock('../src/domain/flights/schedule-position-rules',async(importOriginal)=>{
+ const original=await importOriginal<typeof import('../src/domain/flights/schedule-position-rules')>();
+ return {...original,activeFlightRules(state:Parameters<typeof original.activeFlightRules>[0],flight:Parameters<typeof original.activeFlightRules>[1]){
+  return [...original.activeFlightRules(state,flight),...state.positionRules.filter(rule=>rule.category==='引导'&&rule.flightNo!==flight.flightNo)];
+ }};
+});

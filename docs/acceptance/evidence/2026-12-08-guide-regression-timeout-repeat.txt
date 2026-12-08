@@ -1,0 +1,67 @@
+Command: node node_modules/vitest/vitest.mjs run tests/domain/scheduling-kernel.test.ts -t does not copy one flight's configured guide positions into every other flight --maxWorkers=1
+Windows; VITEST_MAX_WORKERS=1; Node v24.21.0
+
+Run 1/5
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  20:21:18
+   Duration  2.40s (transform 1.65s, setup 0ms, import 1.87s, tests 311ms, environment 0ms)
+
+
+Exit: 0
+
+Run 2/5
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  20:21:21
+   Duration  2.41s (transform 1.66s, setup 0ms, import 1.89s, tests 304ms, environment 0ms)
+
+
+Exit: 0
+
+Run 3/5
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  20:21:24
+   Duration  2.32s (transform 1.58s, setup 0ms, import 1.80s, tests 308ms, environment 0ms)
+
+
+Exit: 0
+
+Run 4/5
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  20:21:27
+   Duration  2.34s (transform 1.59s, setup 0ms, import 1.82s, tests 311ms, environment 0ms)
+
+
+Exit: 0
+
+Run 5/5
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 134 skipped (135)
+   Start at  20:21:30
+   Duration  2.34s (transform 1.60s, setup 0ms, import 1.82s, tests 316ms, environment 0ms)
+
+
+Exit: 0
