@@ -1,0 +1,23 @@
+Command: npm run verify:performance
+Environment: Windows, VITEST_MAX_WORKERS=1
+
+> autoschedule@1.0.0 verify:performance
+> node scripts/verify.mjs performance
+
+[验证执行] performance:all
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  8 passed (8)
+      Tests  21 passed (21)
+   Start at  18:04:28
+   Duration  572.63s (transform 1.96s, setup 0ms, import 3.53s, tests 567.06s, environment 412ms)
+
+[验证完成] 当前所需检查全部通过。
+
+Exit: 0

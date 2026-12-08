@@ -248,6 +248,15 @@ describe("设置选项帮助", () => {
     await search(root, "统计时段设置");
     expect(root.textContent).toContain("不改变半休限制或夜班资格");
     expect(root.textContent).toContain("不算“下午空”");
+    expect(root.textContent).toContain("下午半休");
+    expect(root.textContent).toContain("不重复计入");
+    await search(root, "下午半休");
+    expect(
+      root.querySelector('[data-help-id="statistics-windows"]')
+    ).not.toBeNull();
+    expect(
+      root.querySelector('[data-help-id="afternoon-balance"]')?.textContent
+    ).toContain("均衡");
     await search(root, "督导补位关系");
     expect(root.textContent).toContain("配置补位柜台不重复计工时疲劳");
     expect(root.textContent).toContain("通用兼任工时不重复、两岗疲劳分别累计");

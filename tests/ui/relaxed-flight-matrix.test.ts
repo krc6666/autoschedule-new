@@ -43,15 +43,17 @@ it.each([false, true])(
         `.relaxed-shift-table tbody tr:first-child td[data-label="${label}"]`
       )!;
     expect(cell("下午空").querySelector("summary")!.textContent?.trim()).toBe(
-      "1"
+      evening ? "1" : "0"
     );
-    expect(cell("下午休").querySelector("summary")!.textContent?.trim()).toBe(
+    expect(cell("下午半休").querySelector("summary")!.textContent?.trim()).toBe(
       evening ? "0" : "1"
     );
-    expect(cell("下午空").textContent).toContain("11-18");
-    if (!evening) expect(cell("下午休").textContent).toContain("11-18");
-    expect(page.textContent).toContain("可与下午休同时计次");
-    const base = `docs/acceptance/evidence/2026-12-02-afternoon-free-${evening ? "evening" : "morning"}`;
+    expect(cell("下午空").textContent).toContain(
+      evening ? "11-18" : "暂无日期"
+    );
+    if (!evening) expect(cell("下午半休").textContent).toContain("11-18");
+    expect(page.textContent).toContain("不包含下午半休");
+    const base = `docs/acceptance/evidence/2026-12-08-afternoon-exclusive-${evening ? "evening" : "morning"}`;
     mkdirSync("docs/acceptance/evidence", { recursive: true });
     writeFileSync(
       `${base}.html`,
@@ -80,7 +82,7 @@ it.each([false, true])(
           ),
           observed: rows.map((row, i) => ({
             staffId: state.staff[i]!.id,
-            columns: ["下午空", "下午休"].map((label) => {
+            columns: ["下午空", "下午半休"].map((label) => {
               const td = row.querySelector(`td[data-label="${label}"]`)!;
               return {
                 count: Number(td.querySelector("summary")!.textContent?.trim()),
@@ -107,7 +109,7 @@ it.each([false, true])(
     expect(cell("下午空").querySelector("summary")!.textContent?.trim()).toBe(
       "0"
     );
-    expect(cell("下午休").querySelector("summary")!.textContent?.trim()).toBe(
+    expect(cell("下午半休").querySelector("summary")!.textContent?.trim()).toBe(
       "0"
     );
   }
@@ -122,7 +124,7 @@ it("renders personnel × selectable flights and opens date-only details using th
   const table = page.querySelector(".relaxed-shift-table")!;
   expect(
     [...table.querySelectorAll("th")].map((c) => c.textContent?.trim())
-  ).toEqual(["人员", "MF8001", "CX937", "下午空", "下午休"]);
+  ).toEqual(["人员", "MF8001", "CX937", "下午空", "下午半休"]);
   expect(
     [...table.querySelectorAll("tbody tr td:first-child")].map((c) =>
       c.textContent?.trim()
@@ -201,7 +203,7 @@ it("switches months independently, keeps 0 clickable and recomputes after final 
   expect(
     page
       .querySelector(
-        '.relaxed-shift-table tr:first-child td[data-label="下午休"] summary'
+        '.relaxed-shift-table tr:first-child td[data-label="下午半休"] summary'
       )!
       .textContent?.trim()
   ).toBe("0");

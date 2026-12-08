@@ -159,8 +159,8 @@ export class StatisticsPageElement extends LightDomElement {
       </details>
       <p class="small text-body-secondary px-3 mb-2">
         下午空：${this.model.settings.afternoonRestStartTime}—${this.model.settings.afternoonRestEndTime}
-        无岗位重叠，上午下班或全员下午无航班也计入，可与下午休同时计次；下午休：没有开始时间晚于
-        12:00 的航班。仅统计当天实际参加排班的常规人员。
+        无岗位或附加出勤重叠，不包含下午半休；下午半休：没有开始时间晚于 12:00
+        的工作（含附加出勤）。两项同日不重复计数。仅统计当天实际参加排班的常规人员。
       </p>
       ${
         month === this.date.slice(0, 7)
@@ -197,7 +197,7 @@ export class StatisticsPageElement extends LightDomElement {
               <th>人员</th>
               ${scope.selected.map((flightNo) => html`<th>${flightIdentityLabel(this.model, flightNo)}</th>`)}
               <th>下午空</th>
-              <th>下午休</th>
+              <th>下午半休</th>
             </tr>
           </thead>
           <tbody>
@@ -209,8 +209,8 @@ export class StatisticsPageElement extends LightDomElement {
                   <td data-label="下午空">
                     ${this.relaxedShiftDateCell(row.staff.id, month, "下午空", row.afternoonFreeDates)}
                   </td>
-                  <td data-label="下午休">
-                    ${this.relaxedShiftDateCell(row.staff.id, month, "下午休", row.afternoonOffDates)}
+                  <td data-label="下午半休">
+                    ${this.relaxedShiftDateCell(row.staff.id, month, "下午半休", row.afternoonOffDates)}
                   </td>
                 </tr>`
             )}

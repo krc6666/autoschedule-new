@@ -1,0 +1,9 @@
+Command: npm run verify:commit
+Environment: Windows, VITEST_MAX_WORKERS=1
+
+> autoschedule@1.0.0 verify:commit
+> node scripts/verify.mjs commit
+
+无法读取Git验证输入：diff
+
+Exit: 1

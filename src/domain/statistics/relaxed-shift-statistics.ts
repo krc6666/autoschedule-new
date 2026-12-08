@@ -275,7 +275,9 @@ export function buildMonthlyRelaxedShiftStatistics(
         state.settings.nightEnd
       );
       const afternoonFree =
-        afternoonWindow !== null && !attendance.some(inAfternoon);
+        !afternoonOff &&
+        afternoonWindow !== null &&
+        !attendance.some(inAfternoon);
       for (const [matches, target] of [
         [afternoonOff, afternoonOffByStaff],
         [afternoonFree, afternoonFreeByStaff],

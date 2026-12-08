@@ -1,0 +1,45 @@
+{
+  "source": "Independent raw-interval calculation; no production statistics imports. Automated synthetic component evidence only, not owner browser acceptance.",
+  "results": [
+    {
+      "variant": "morning",
+      "source": "Automated happy-dom component; synthetic facts, not owner browser acceptance",
+      "expected": [
+        [0, 1],
+        [0, 1],
+        [0, 0],
+        [0, 0],
+        [0, 0]
+      ],
+      "observed": [
+        [0, 1],
+        [0, 1],
+        [0, 0],
+        [0, 0],
+        [0, 0]
+      ],
+      "totals": [0, 2],
+      "datesMatch": true
+    },
+    {
+      "variant": "evening",
+      "source": "Automated happy-dom component; synthetic facts, not owner browser acceptance",
+      "expected": [
+        [1, 0],
+        [1, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0]
+      ],
+      "observed": [
+        [1, 0],
+        [1, 0],
+        [0, 0],
+        [0, 0],
+        [0, 0]
+      ],
+      "totals": [2, 0],
+      "datesMatch": true
+    }
+  ]
+}

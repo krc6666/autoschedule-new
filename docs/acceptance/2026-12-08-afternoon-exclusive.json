@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-08-afternoon-exclusive",
+  "title": "下午空排除下午半休，统计与均衡共用互斥口径",
+  "startedFrom": "6714aa25bff1edb4c31e530ab4e7a430618bbe5b",
+  "expectation": {
+    "example": "下午窗口12:00—18:00；甲仅08:00—10:00工作，乙08:00—10:00及19:00—21:00工作。Owner确认统计与均衡一起修改，下午休改名下午半休。",
+    "expected": "甲下午空0、下午半休1；乙下午空1、下午半休0；所有当日与历史计次互斥，均衡及保持检查消费同一新口径；页面和帮助改名。",
+    "unchanged": "严格晚于12:00开始、跨午及窗口正时长重叠、完整归档/当前整日替代、全天无岗/行政支援/部分历史排除；原下午无航班及提前下班、安全和覆盖优先级均不变。历史教训见history索引 afternoon-free、relaxed-flight-matrix、relaxed-shift-quality。",
+    "fallback": "缺完整事实不补计；不迁移或改写原出勤。没有安全完整均衡方案保留原安排；未取得owner真实页面证据则保持现场未验收。Owner随后明确授权开发commit和push，部署未授权。"
+  },
+  "testedVersion": "49c2e64fe665d4150afc1f5a2ec32ef80cc946866e68e9f4de3b73231b474283",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "保留实现前14项失败及修改后64项通过；新需求替代12-02并计合同。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-red.txt",
+          "summary": "改实现前14项新合同失败：并计、历史合计、均衡保持与旧列名/帮助。",
+          "sha256": "c6fd8310bf127851f0b027e513be4c36d95b289d9ef95968804cb7a55ce146d2"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "上午班仅下午半休、早晚班仅下午空；页面数字及日期按原始输入独立复核。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-independent.json",
+          "summary": "从匿名原始出勤独立计算，不导入产品统计函数；上午班合计[0,2]，早晚班[2,0]，日期和列名一致。",
+          "sha256": "46c81427912d8b48047792a3bf2f30d6f81da6a325680dd729a14c3b8988d2e6"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "完整归档、同日替代、附加出勤、存储与实际XLSX字节往返；200人、12:00/跨午/窗口端点及跨午夜边界；原摘要不变。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "人工加岗/清空后重算；上午半休历史不触发下午空均衡/守卫，晚班历史继续参与并拒绝恶化公平的后置换人。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "完整生成无空岗且具安全凭证；现有Worker/安全拒绝/后置均衡消费相同统计，未增加新排班硬约束。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-functional.txt",
+          "summary": "实际verify:functional退出0，Windows单worker；完整结果见日志。",
+          "sha256": "8c3bf8b9e1e5e87e361feb19b8393f49bad39e532317b7a49150f219cae2be60"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "原下午无航班前提、半休开始时间、提前下班边界/23点/值班及显示范围独立性保持；帮助afternoon-balance和statistics-windows搜索展示同步。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-focused.txt",
+          "summary": "5文件64项定向回归通过，含真实XLSX/存储、完整生成及Worker路径、均衡/保持反向、帮助搜索。",
+          "sha256": "04e0cad2017593b2355477c53be85d8ef9e35b499a8f574196c239f91b88bb6e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-functional.txt",
+          "summary": "实际verify:functional退出0，Windows单worker；完整结果见日志。",
+          "sha256": "8c3bf8b9e1e5e87e361feb19b8393f49bad39e532317b7a49150f219cae2be60"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-performance.txt",
+          "summary": "实际verify:performance退出0，Windows单worker；完整结果见日志。",
+          "sha256": "066c8d3a29a3cb4e31054e9cd7f6ea5ed4182e607bb4faff29750ebe2b8c9148"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "合成组件HTML/原始输入及独立核对已生成；已请求owner核对真实统计页面，尚无现场反馈。不得以组件或完整测试替代。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-independent.json",
+          "summary": "从匿名原始出勤独立计算，不导入产品统计函数；上午班合计[0,2]，早晚班[2,0]，日期和列名一致。",
+          "sha256": "46c81427912d8b48047792a3bf2f30d6f81da6a325680dd729a14c3b8988d2e6"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-morning.html",
+          "summary": "自动合成组件：上午班下午空0、下午半休1。",
+          "sha256": "cb2fc2f3368ef5b4efe0bc09ecb03358cc03a4142b510bafa1a82bf2b7539d6e"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-08-afternoon-exclusive-evening.html",
+          "summary": "自动合成组件：早晚班下午空1、下午半休0。",
+          "sha256": "607c924437ec3b83afd38508622b3cd8180e3241e56c8cb46a0d752abc96c11e"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "red.txt保留新合同14项失败；focused.txt证明同一场景64项通过。",
+    "laterChanges": "人工换人、归档恢复、月度均衡及连续集中/航司搭配/督导补位保持检查可能改变最终事实；统一消费统计owner，反向公平守卫和完整生成/Worker回归见focused.txt，完整功能及性能结果另附。",
+    "finalArtifact": "morning/evening.html与json为本次匿名合成组件产物，independent.json独立复核数字、互斥和日期；真实页面尚待owner反馈，最终业务验收未完成。"
+  },
+  "review": {
+    "missedScope": "已查全afternoonFreeDates/afternoonOffDates消费者，均衡评分/机会人数/历史差异/保持守卫共用唯一事实；页面、两条帮助和新名搜索同步。未取得owner真实页面反馈，未部署。",
+    "rootCause": "本次是owner改变已于12-02确认的并计口径，旧实现按原合同独立计算两列；需在domain统计点排除半休，不能只过滤表格或仅改均衡。",
+    "earlyDetection": "确认计次关系时同时列上午班、早晚班、跨午三例，写入矩阵后先跑统计与均衡/后置守卫的同场景失败测试，并独立核对页面日期交集和原始时间。"
+  }
+}

@@ -1,0 +1,13 @@
+Command: npm run verify:commit
+Environment: Windows, VITEST_MAX_WORKERS=1
+
+> autoschedule@1.0.0 verify:commit
+> node scripts/verify.mjs commit
+
+[验证复用] typecheck
+[验证复用] test
+[验证复用] build
+[验证复用] performance:all
+[验证完成] 当前所需检查全部通过。
+
+Exit: 0

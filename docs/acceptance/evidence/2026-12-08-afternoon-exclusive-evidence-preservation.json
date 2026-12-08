@@ -1,0 +1,62 @@
+{
+  "source": "Byte snapshot taken before full functional suite; only old generated evidence restored, current task evidence retained.",
+  "restored": [
+    {
+      "path": "docs/acceptance/evidence/2026-11-17-history-time-final.json",
+      "originalSha256": "c23f8e33874ff28a3867f45b43f2d79c877bee8f94d113394141e6ca294da46a"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-17-latest-view.html",
+      "originalSha256": "5beaa0ff94d1a7972cdc7035958747a7c10309cc26b209c84e90f2523eab8935"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-17-ordinary-dates.html",
+      "originalSha256": "edd2d99ddef93de81eadebae5193fa063f21a790842f90af6df0af8ac58aeaea"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-17-versions-final-database.json",
+      "originalSha256": "2d28f69f120bdde3c6da29f8e2f5281e1b8113f1981f1458686e12f26e772b27"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-18-session-approval-rejected.html",
+      "originalSha256": "636fc7b6438b932430bbefb8b225f51e276c77587fe1605b8722ff14b5a12a22"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-20-history-temporary-final.json",
+      "originalSha256": "f86aa7d59fa531faa3e5dc3d761f19010ebf09fc74389753507dee786bedd4eb"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-21-late-airline-final.json",
+      "originalSha256": "c5fe3521cd6a77b7798a9cf2e290919dd3f99a2d518b96a45d15e952c82df815"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-final.json",
+      "originalSha256": "ace921d6394a56be28a2bcafd584cf5325fd9d1ad6a3e383a59a47920e02c863"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-22-flight-leader-by-flight-result.xlsx",
+      "originalSha256": "f32e693b840c4663cd07c32c1bf7f46c3fc4641ab3b27979f9b991410fd4249d"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-12-02-duty-standby-final.json",
+      "originalSha256": "d5dee57184aa1c078d6d725dbac39af1f5f46fc711e12975e78fd6855f754d30"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-12-05-schedule-timeout-result.txt",
+      "originalSha256": "718b8d47a573cc25145293075c685c1ee04f2f8e446ad51d5df6a81a254065a9"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-12-07-role-select-noop-ui.html",
+      "originalSha256": "3850547ac1eee59dca21cd52b8b8c2579ddf72c62d8a71464a7f128dce2eeccf"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-12-07-tr-credit-ui.html",
+      "originalSha256": "c9c4b2c6aabcf16860f0807a4c03730e5c670dd5f81658d1ad5a55b2b12dcfc5"
+    },
+    {
+      "path": "docs/acceptance/evidence/2026-11-22-flight-leader-performance.json",
+      "originalSha256": "bfbdcf86641ff484deb56f021afd8fe46bf033b575c6ac305721936dcf102ea6"
+    }
+  ],
+  "checkedOriginalFiles": 1207
+}

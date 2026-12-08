@@ -41,13 +41,13 @@ function noAfternoonFixture(evening = false) {
 }
 
 it.each([false, true])(
-  "counts everyone's empty afternoon with evening work=%s and keeps afternoon-off",
+  "excludes afternoon-half-rest from afternoon-free with evening work=%s",
   (evening) => {
     const state = noAfternoonFixture(evening);
     const report = statistics(state, date);
     expect(report.rows.map((r) => r.afternoonFreeDates)).toEqual([
-      [date],
-      [date],
+      evening ? [date] : [],
+      evening ? [date] : [],
       [],
       [],
       [],
@@ -95,8 +95,8 @@ it.each([false, true])(
       date
     );
     expect(report.rows.map((r) => r.afternoonFreeDates)).toEqual([
-      [date],
-      [date],
+      evening ? [date] : [],
+      evening ? [date] : [],
     ]);
     expect(report.rows.map((r) => r.afternoonOffDates)).toEqual(
       evening ? [[], []] : [[date], [date]]
@@ -105,7 +105,7 @@ it.each([false, true])(
 );
 
 it("recomputes dates after manual assignment, clearing and duplicate roles", () => {
-  const state = noAfternoonFixture();
+  const state = noAfternoonFixture(true);
   const morning = state.assignments[0]!;
   state.assignments.push({ ...morning, id: "duplicate" });
   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual([date]);
@@ -117,7 +117,7 @@ it("recomputes dates after manual assignment, clearing and duplicate roles", () 
   });
   expect(statistics(state, date).rows[0]).toMatchObject({
     afternoonFreeDates: [],
-    afternoonOffDates: [date],
+    afternoonOffDates: [],
   });
   state.assignments.pop();
   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual([date]);
@@ -131,13 +131,13 @@ it("recomputes dates after manual assignment, clearing and duplicate roles", () 
 });
 
 it.each([
-  ["12:00", "18:00", "08:00", "12:00", true],
+  ["12:00", "18:00", "08:00", "12:00", false],
   ["12:00", "18:00", "11:50", "12:01", false],
   ["12:00", "18:00", "17:59", "19:00", false],
   ["12:00", "18:00", "18:00", "20:00", true],
   ["14:00", "18:00", "12:30", "13:30", true],
   ["22:00", "02:00", "01:00", "03:00", false],
-  ["22:00", "02:00", "08:00", "10:00", true],
+  ["22:00", "02:00", "08:00", "10:00", false],
 ] as const)(
   "uses actual positive overlap for window %s—%s and task %s—%s",
   (from, until, startTime, endTime, free) => {
@@ -159,8 +159,8 @@ it("keeps the new counts through complete archive, local storage and real XLSX b
       .slice(0, 2)
       .map((r) => [r.afternoonFreeDates, r.afternoonOffDates])
   ).toEqual([
-    [[date], [date]],
-    [[date], [date]],
+    [[], [date]],
+    [[], [date]],
   ]);
   state.history = currentScheduleHistory(state, date);
   state.assignments = [];
@@ -197,7 +197,7 @@ it("keeps the new counts through complete archive, local storage and real XLSX b
 });
 
 it("uses saved extra attendance, excludes partial facts and support, and lets current results replace history", () => {
-  const state = noAfternoonFixture();
+  const state = noAfternoonFixture(true);
   state.history = [
     {
       ...matrixHistory(state.assignments[0]!, date),
@@ -211,7 +211,9 @@ it("uses saved extra attendance, excludes partial facts and support, and lets cu
     afternoonFreeDates: [],
     afternoonOffDates: [],
   });
-  state.history[0]!.attendanceIntervals = [];
+  state.history[0]!.attendanceIntervals = [
+    { startTime: "19:00", endTime: "20:00" },
+  ];
   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual([date]);
   state.staff[0]!.status = "病假";
   expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqual([date]);
@@ -224,14 +226,14 @@ it("uses saved extra attendance, excludes partial facts and support, and lets cu
   ).toBe(false);
 });
 
-it("shares morning-only history with balancing and rejects a later transfer that worsens afternoon-free fairness", () => {
-  const state = noAfternoonFixture();
+it("shares evening history with balancing and rejects a later transfer that worsens afternoon-free fairness", () => {
+  const state = noAfternoonFixture(true);
   state.staff = state.staff.slice(0, 2);
   state.settings.earlyDepartureBalanceEnabled = false;
   state.settings.workloadBalanceEnabled = false;
   const afternoon = relaxedMatrixFixture().assignments[2]!;
   state.flights.push(relaxedMatrixFixture().flights[2]!);
-  state.history = [matrixHistory(state.assignments[1]!, "2026-11-16")];
+  state.history = [matrixHistory(state.assignments[3]!, "2026-11-16")];
   const before = [
     ...state.assignments,
     {
@@ -266,4 +268,47 @@ it("shares morning-only history with balancing and rejects a later transfer that
   expect(balanced.filter((a) => a.status === "assigned")).toHaveLength(
     before.length
   );
+});
+
+it("excludes morning-only history from both balancing and the later-transfer guard", () => {
+  const state = noAfternoonFixture(true);
+  state.staff = state.staff.slice(0, 2);
+  state.settings.earlyDepartureBalanceEnabled = false;
+  state.settings.workloadBalanceEnabled = false;
+  const fixture = relaxedMatrixFixture();
+  const afternoon = fixture.assignments[2]!;
+  state.flights.push(fixture.flights[2]!);
+  state.history = [matrixHistory(state.assignments[2]!, "2026-11-16")];
+  const before = [
+    ...state.assignments,
+    {
+      ...afternoon,
+      staffId: state.staff[1]!.id,
+      staffName: state.staff[1]!.name,
+    },
+  ];
+  const after = before.map((a) =>
+    a.id === afternoon.id
+      ? { ...a, staffId: state.staff[0]!.id, staffName: state.staff[0]!.name }
+      : a
+  );
+  expect(
+    statistics({ ...state, assignments: before }, date).rows.map((r) => [
+      r.afternoonFreeDates.length,
+      r.afternoonOffDates.length,
+    ])
+  ).toEqual([
+    [1, 0],
+    [0, 1],
+  ]);
+  expect(preservesRelaxedShiftBalance(state, date, before, after)).toBe(true);
+  expect(
+    balanceRelaxedShifts({
+      state,
+      date,
+      assignments: after,
+      lockedAssignmentIds: new Set(),
+      assertSafe: () => undefined,
+    })
+  ).toEqual(after);
 });

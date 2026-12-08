@@ -1,0 +1,507 @@
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+node : stderr | tests/ui/settings-help.test.ts
+所在位置 行:2 字符: 54
++ ... | Out-Null; node node_modules/vitest/vitest.mjs run tests/domain/afte ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (stderr | tests/ui/settings-help.test.ts:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/settings-help.test.ts (10 tests | 1 failed) 897ms
+     × explains interacting settings and the limits of fairness with concrete examples 55ms
+stderr | tests/ui/relaxed-flight-matrix.test.ts
+Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.
+
+ ❯ tests/ui/relaxed-flight-matrix.test.ts (4 tests | 4 failed) 393ms
+   × shows the all-team empty afternoon with evening work=false and updates after attendance is added 144ms
+   × shows the all-team empty afternoon with evening work=true and updates after attendance is added 92ms
+   × renders personnel × selectable flights and opens date-only details using the existing late table style 60ms
+   × switches months independently, keeps 0 clickable and recomputes after final assignments change 97ms
+ ❯ tests/domain/afternoon-free.test.ts (16 tests | 6 failed) 383ms
+   × excludes afternoon-half-rest from afternoon-free with evening work=false 18ms
+   × counts final generated schedules with evening work=false 200ms
+   × uses actual positive overlap for window 12:00—18:00 and task 08:00—12:00 2ms
+   × uses actual positive overlap for window 22:00—02:00 and task 08:00—10:00 2ms
+   × keeps the new counts through complete archive, local storage and real XLSX bytes 2ms
+   × excludes morning-only history from both balancing and the later-transfer guard 4ms
+ ❯ tests/domain/relaxed-flight-matrix.test.ts (10 tests | 3 failed) 63ms
+   × keeps afternoon free and half-rest exclusive without changing the original rest statistic 19ms
+   × uses complete saved facts, keeps current-over-history replacement and does not invent missing attendance 5ms
+   × keeps default scope, explicit empty scope and 200 staff facts independent of display selection 22ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 14 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > excludes afternoon-half-rest from afternoon-free with evening work=false
+AssertionError: expected [ [ '2026-11-18' ], …(4) ] to deeply equal [ [], [], [], [], [] ]
+
+- Expected
++ Received
+
+  [
+-   [],
+-   [],
++   [
++     "2026-11-18",
++   ],
++   [
++     "2026-11-18",
++   ],
+    [],
+    [],
+    [],
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:48:58
+     46|     const state = noAfternoonFixture(evening);
+     47|     const report = statistics(state, date);
+     48|     expect(report.rows.map((r) => r.afternoonFreeDates)).toEqual([
+       |                                                          ^
+     49|       evening ? [date] : [],
+     50|       evening ? [date] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/14]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > counts final generated schedules with evening work=false
+AssertionError: expected [ [ '2026-11-18' ], [ '2026-11-18' ] ] to deeply equal [ [], [] ]
+
+- Expected
++ Received
+
+  [
+-   [],
+-   [],
++   [
++     "2026-11-18",
++   ],
++   [
++     "2026-11-18",
++   ],
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:97:58
+     95|       date
+     96|     );
+     97|     expect(report.rows.map((r) => r.afternoonFreeDates)).toEqual([
+       |                                                          ^
+     98|       evening ? [date] : [],
+     99|       evening ? [date] : [],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/14]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > uses actual positive overlap for window 12:00—18:00 and task 08:00—12:00
+ FAIL  tests/domain/afternoon-free.test.ts > uses actual positive overlap for window 22:00—02:00 and task 08:00—10:00
+AssertionError: expected [ '2026-11-18' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "2026-11-18",
++ ]
+
+ ❯ tests/domain/afternoon-free.test.ts:148:65
+    146|     state.settings.afternoonRestEndTime = until;
+    147|     state.assignments = [{ ...state.assignments[0]!, startTime, endTim…
+    148|     expect(statistics(state, date).rows[0]!.afternoonFreeDates).toEqua…
+       |                                                                 ^
+    149|       free ? [date] : []
+    150|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/14]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > keeps the new counts through complete archive, local storage and real XLSX
+ bytes
+AssertionError: expected [ [ [ '2026-11-18' ], …(1) ], …(1) ] to deeply equal [ [ [], [ '2026-11-18' ] ], …(1) ]
+
+- Expected
++ Received
+
+  [
+    [
+-     [],
++     [
++       "2026-11-18",
++     ],
+      [
+        "2026-11-18",
+      ],
+    ],
++   [
+      [
+-     [],
++       "2026-11-18",
++     ],
+      [
+        "2026-11-18",
+      ],
+    ],
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:161:5
+    159|       .slice(0, 2)
+    160|       .map((r) => [r.afternoonFreeDates, r.afternoonOffDates])
+    161|   ).toEqual([
+       |     ^
+    162|     [[], [date]],
+    163|     [[], [date]],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/14]⎯
+
+ FAIL  tests/domain/afternoon-free.test.ts > excludes morning-only history from both balancing and the later-transfer g
+uard
+AssertionError: expected [ [ 1, +0 ], [ 1, 1 ] ] to deeply equal [ [ 1, +0 ], [ +0, 1 ] ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,9 @@
+    [
+      1,
+      0,
+    ],
+    [
+-     0,
++     1,
+      1,
+    ],
+  ]
+
+ ❯ tests/domain/afternoon-free.test.ts:291:6
+    289|   expect(statistics({ ...state, assignments: before }, date).rows.map(…
+    290|     [r.afternoonFreeDates.length, r.afternoonOffDates.length]
+    291|   )).toEqual([[1, 0], [0, 1]]);
+       |      ^
+    292|   expect(preservesRelaxedShiftBalance(state, date, before, after)).toB…
+    293|   expect(balanceRelaxedShifts({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/14]⎯
+
+ FAIL  tests/domain/relaxed-flight-matrix.test.ts > keeps afternoon free and half-rest exclusive without changing the o
+riginal rest statistic
+AssertionError: expected { …(7) } to match object { afternoonFreeDates: [], …(2) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,9 @@
+  {
+-   "afternoonFreeDates": [],
++   "afternoonFreeDates": [
++     "2026-11-18",
++   ],
+    "afternoonOffDates": [
+      "2026-11-18",
+    ],
+    "earlyDepartureDatesByFlight": {
+      "MF8001": [
+
+ ❯ tests/domain/relaxed-flight-matrix.test.ts:19:26
+     17|     [],
+     18|   ]);
+     19|   expect(report.rows[0]).toMatchObject({
+       |                          ^
+     20|     afternoonFreeDates: [],
+     21|     afternoonOffDates: ["2026-11-18"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/14]⎯
+
+ FAIL  tests/domain/relaxed-flight-matrix.test.ts > uses complete saved facts, keeps current-over-history replacement a
+nd does not invent missing attendance
+AssertionError: expected { …(7) } to match object { …(2) }
+(17 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "afternoonFreeDates": [
+      "2026-11-12",
++     "2026-11-18",
+    ],
+    "afternoonOffDates": [
+      "2026-11-18",
+    ],
+  }
+
+ ❯ tests/domain/relaxed-flight-matrix.test.ts:55:26
+     53|   ];
+     54|   const report = buildMonthlyRelaxedShiftStatistics(state, "2026-11-18…
+     55|   expect(report.rows[0]).toMatchObject({
+       |                          ^
+     56|     afternoonOffDates: ["2026-11-18"],
+     57|     afternoonFreeDates: ["2026-11-12"],
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/14]⎯
+
+ FAIL  tests/domain/relaxed-flight-matrix.test.ts > keeps default scope, explicit empty scope and 200 staff facts indep
+endent of display selection
+AssertionError: expected 200 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ 200
+
+ ❯ tests/domain/relaxed-flight-matrix.test.ts:143:73
+    141|   const rows = buildMonthlyRelaxedShiftStatistics(state, "2026-11-18")…
+    142|   expect(rows).toHaveLength(200);
+    143|   expect(rows.reduce((sum, r) => sum + r.afternoonFreeDates.length, 0)…
+       |                                                                         ^
+    144|     100
+    145|   );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/14]⎯
+
+ FAIL  tests/ui/relaxed-flight-matrix.test.ts > shows the all-team empty afternoon with evening work=false and updates
+after attendance is added
+AssertionError: expected '1' to be '0' // Object.is equality
+
+Expected: "0"
+Received: "1"
+
+ ❯ tests/ui/relaxed-flight-matrix.test.ts:45:71
+     43|         `.relaxed-shift-table tbody tr:first-child td[data-label="${la…
+     44|       )!;
+     45|     expect(cell("下午空").querySelector("summary")!.textContent?.trim()).…
+       |                                                                       ^
+     46|       evening ? "1" : "0"
+     47|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/14]⎯
+
+ FAIL  tests/ui/relaxed-flight-matrix.test.ts > shows the all-team empty afternoon with evening work=true and updates a
+fter attendance is added
+TypeError: Cannot read properties of null (reading 'querySelector')
+ ❯ tests/ui/relaxed-flight-matrix.test.ts:48:23
+     46|       evening ? "1" : "0"
+     47|     );
+     48|     expect(cell("下午半休").querySelector("summary")!.textContent?.trim())…
+       |                       ^
+     49|       evening ? "0" : "1"
+     50|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/14]⎯
+
+ FAIL  tests/ui/relaxed-flight-matrix.test.ts > renders personnel × selectable flights and opens date-only details usin
+g the existing late table style
+AssertionError: expected [ Array(5) ] to deeply equal [ Array(5) ]
+
+- Expected
++ Received
+
+  [
+    "人员",
+    "MF8001",
+    "CX937",
+    "下午空",
+-   "下午半休",
++   "下午休",
+  ]
+
+ ❯ tests/ui/relaxed-flight-matrix.test.ts:125:5
+    123|   expect(
+    124|     [...table.querySelectorAll("th")].map((c) => c.textContent?.trim())
+
+ Test Files  4 failed (4)
+      Tests  14 failed | 26 passed (40)
+   Start at  17:53:04
+   Duration  8.73s (transform 4.07s, setup 0ms, import 5.01s, tests 1.74s, environment 1.04s)
+
+    125|   ).toEqual(["人员", "MF8001", "CX937", "下午空", "下午半休"]);
+       |     ^
+    126|   expect(
+    127|     [...table.querySelectorAll("tbody tr td:first-child")].map((c) =>
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/14]⎯
+
+ FAIL  tests/ui/relaxed-flight-matrix.test.ts > switches months independently, keeps 0 clickable and recomputes after f
+inal assignments change
+TypeError: Cannot read properties of null (reading 'textContent')
+ ❯ tests/ui/relaxed-flight-matrix.test.ts:205:7
+    203|       .querySelector(
+    204|         '.relaxed-shift-table tr:first-child td[data-label="下午半休"] sum…
+    205|       )!
+       |       ^
+    206|       .textContent?.trim()
+    207|   ).toBe("0");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/14]⎯
+
+ FAIL  tests/ui/settings-help.test.ts > 设置选项帮助 > explains interacting settings and the limits of fairness with concrete
+ examples
+AssertionError: expected '\n      \n        当前组\n        \n    …' to contain '下午半休'
+
+- Expected
++ Received
+
+- 下午半休
++
++
++         当前组
++
++
++                   A 组
++
++
++                   B 组
++
++
++
++
++
++
++
++
++
++             自动排班
++
++               机场地勤 · 本地工作台
++
++
++
++
++
++
++           已保存
++
++
++
++
++
++                 总览
++
++                 配置
++
++                 航班
++
++                 排班
++
++                 规则
++
++                 统计
++
++                 历史
++
++                 帮助
++
++
++
++             导入数据
++
++
++             导出配置
++
++
++
++
++
++               帮助
++
++                 4 个航班 ·
++                 16
++                 人可用 · 0
++                 个岗位已排
++
++
++
++
++
++
++
++           设置说明与均衡逻辑
++           讲清选项用途、相互关系和公平取舍；展开可看例子。
++
++
++
++         搜索设置说明
++
++
++         说明分类
++
++             全部分类
++             重点岗位与轮换设置之间怎样配合负荷与恢复机会与次数均衡补位与岗位参数
++
++
++
++
++         找到 1 项说明，共 41
++         项。例子中的数值用于解释，不代表当前设置。
++
++
++
++
++         统计时段设置（上午／下午／晚上）机会与次数均衡
++
++
++
++           设置位置：规则 → 通用规则 → 核心保护与公平参数
++
++
++           管什么
++           定义相关统计采用的时间区间，尤其是下午有无出勤的判断。
++           调整影响
++           修改下午窗口会改变哪些出勤与下午重叠。“下午空”核对实际岗位及附加出勤是否与窗口重叠；“下午休”仍按是否存在12:00以后开始的工作判断。上午和晚上可维护，但不因此新增相应计次。
++           举个例子
++           下午窗口12:00至18:00，某人11:00开始、13:00结束，工作跨进下午，不算“下午空”；若没有其他工作，却可能符合“下午休”的开始时间口径。
++           注意事项
++           统计时段不改变半休限制或夜班资格。全天没参加排班的人不会因此补计休息机会；只在边界接触而无正时长重叠不算占用窗口。
++
++
++
++
++
++
++
++
++
++
++         排班进度
++         0%
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
++
+
+ ❯ tests/ui/settings-help.test.ts:251:30
+    249|     expect(root.textContent).toContain("不改变半休限制或夜班资格");
+    250|     expect(root.textContent).toContain("不算“下午空”");
+    251|     expect(root.textContent).toContain("下午半休");
+       |                              ^
+    252|     expect(root.textContent).toContain("不重复计入");
+    253|     await search(root, "下午半休");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/14]⎯
