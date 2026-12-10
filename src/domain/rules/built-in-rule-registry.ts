@@ -246,6 +246,9 @@ const RULE_EXECUTION: Readonly<
   ],
   "ke166-supervisor": [candidate(compareKe166Reservation)],
   "duty-position": [candidate(compareDutyPosition)],
+  "temporary-designation": [
+    { kind: "daily-model", id: "temporary-designation" },
+  ],
   "scarce-qualification": [candidate(compareScarceQualification)],
   "position-compaction": [
     {

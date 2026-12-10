@@ -21,6 +21,7 @@ import {
 } from "../flights/schedule-position-rules";
 import type { ScheduleProgressStage } from "./schedule-progress";
 import type { ScheduleRunFacts } from "../shared/schedule-run-facts";
+import { matchesTemporaryDesignation } from "../rules/temporary-designations";
 import { isPreNoonFlight, isMobileSupervisor } from "../flights/schedule-tasks";
 import type { SolverPort } from "../solver/solver-port";
 import {
@@ -263,6 +264,7 @@ export async function finalizeSchedule({
     });
   }
   let dutyMorningBaseline: readonly Assignment[] | null = null;
+  let flightCountBalanceSpread = 0;
   const assertFinalSafety = (current: readonly Assignment[]): void => {
     const morningReason =
       dutyMorningBaseline &&
@@ -304,16 +306,37 @@ export async function finalizeSchedule({
       ...balanceOptions,
       lockedAssignmentIds,
     });
-    if (balance.spread > 1)
-      enforceDailyFlightCountBalance(state, assignments, {
-        ...balanceOptions,
-        allowTransfers: false,
-      });
+    const temporaryDesignationLocks = new Set(
+      assignments.flatMap((assignment) =>
+        (safetySession.context.temporaryDesignations ?? []).some((request) =>
+          matchesTemporaryDesignation(request, assignment)
+        )
+          ? [assignment.id]
+          : []
+      )
+    );
+    const finalBalance =
+      balance.spread > 1
+        ? enforceDailyFlightCountBalance(state, assignments, {
+            ...balanceOptions,
+            lockedAssignmentIds: temporaryDesignationLocks,
+            allowTransfers: false,
+          })
+        : balance;
+    flightCountBalanceSpread = finalBalance.spread;
     assertFinalSafety(assignments);
   });
   // Hard-safety recovery can remove an invalid row. Protect the safe result,
   // rather than forcing that invalid morning assignment to survive recovery.
   dutyMorningBaseline = structuredClone(assignments);
+  if (
+    flightCountBalanceSpread > 1 &&
+    safetySession.context.temporaryDesignations?.length
+  ) {
+    postReviewWarnings.push(
+      `当天临时指定优先保留，当前航班数最多相差${flightCountBalanceSpread}；其他岗位已尽量均衡，请核对预览。`
+    );
+  }
   const validateFinalRegularProposal = (proposed: Assignment[]): boolean => {
     if (
       proposed.some(

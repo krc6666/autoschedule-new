@@ -127,6 +127,20 @@ export async function finalizeMobileSupervisors({
   };
 
   for (const task of tasks) {
+    const existing = assignments.find(
+      (row) =>
+        row.flightId === task.flight.id && row.positionRuleId === task.rule.id
+    );
+    if (
+      existing &&
+      lockedAssignmentIds.has(existing.id) &&
+      existing.status === "assigned"
+    ) {
+      processedTasks.add(task.key);
+      continue;
+    }
+    if (existing?.status === "unfilled")
+      assignments.splice(assignments.indexOf(existing), 1);
     const ke166 = isKe166MobileSupervisor(task.flight, task.rule, state);
     const searchFailureNotes: string[] = [];
     const recordSearchFailure: Parameters<

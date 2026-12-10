@@ -14,6 +14,18 @@ import type { HalfRestMode } from "../../domain/shared/schedule-run-preferences"
 export type EditableValue = string | number | boolean;
 
 export type UiCommand =
+  | { type: "open-temporary-designations" }
+  | {
+      type: "set-temporary-designation";
+      request: import("../../domain/rules/temporary-designations").TemporaryDesignation;
+    }
+  | {
+      type: "remove-temporary-designation";
+      flightId: string;
+      positionRuleId: string;
+    }
+  | { type: "preview-temporary-designations" }
+  | { type: "apply-temporary-designations" }
   | {
       type: "save-flight-identities";
       identities: import("../../model").FlightIdentity[];

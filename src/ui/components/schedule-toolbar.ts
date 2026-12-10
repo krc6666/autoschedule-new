@@ -50,6 +50,7 @@ export class ScheduleToolbarElement extends LightDomElement {
             : null
         }
         ${this.command("arrow-repeat", "重新排班", "open-reschedule-flight-picker", "btn-primary")}
+        ${this.historyEditDate === this.date ? null : this.command("person-check", "当天临时指定", "open-temporary-designations", "btn-outline-primary")}
         ${
           this.historyEditDate === this.date
             ? null
@@ -125,6 +126,7 @@ export class ScheduleToolbarElement extends LightDomElement {
     label: string,
     type:
       | "generate-schedule"
+      | "open-temporary-designations"
       | "open-reschedule-flight-picker"
       | "open-team-leader-gap-fill"
       | "archive-next-duty-day"

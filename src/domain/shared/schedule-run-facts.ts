@@ -1,4 +1,5 @@
 import type { ScheduleGenerationFacts } from "./scheduling-facts";
+import type { TemporaryDesignation } from "../rules/temporary-designations";
 import {
   createCrossDayRecoveryFacts,
   type CrossDayRecoveryFacts,
@@ -24,6 +25,7 @@ import {
 } from "./schedule-run-preferences";
 
 export interface ScheduleRunFacts {
+  temporaryDesignations?: readonly TemporaryDesignation[];
   currentDutyStaffId: string | null;
   crossDayRecovery: CrossDayRecoveryFacts;
   previousWorkdayLoad: PreviousWorkdayLoadFacts;
@@ -38,6 +40,7 @@ export function createScheduleRunFacts(
   date: string,
   preferences?: ScheduleRunPreferences
 ): ScheduleRunFacts {
+  const normalized = normalizeScheduleRunPreferences(preferences);
   const currentDutyStaffId = getDutyRosterForDate(state, date).dutyStaffId;
   const historicalFatigueByStaff = new Map(
     state.staff.map((person) => [
@@ -46,6 +49,10 @@ export function createScheduleRunFacts(
     ])
   );
   return {
+    temporaryDesignations:
+      normalized.temporaryDesignations?.date === date
+        ? normalized.temporaryDesignations.assignments
+        : [],
     currentDutyStaffId,
     crossDayRecovery: createCrossDayRecoveryFacts(state, date),
     previousWorkdayLoad: createPreviousWorkdayLoadFacts(state, date),

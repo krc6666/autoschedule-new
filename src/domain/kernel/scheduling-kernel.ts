@@ -1,4 +1,5 @@
 import type { ScheduleResult } from "../../model";
+import { fulfilledTemporaryDesignations } from "../rules/temporary-designations";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import { finalizeMobileSupervisors } from "../assignments/ke166-supervisor-finalizer";
 import { evaluateAutomaticHardConstraints } from "../rules/built-in-rule-registry";
@@ -53,7 +54,12 @@ async function finalizeDailyPlan({
 }: FinalizePlanOptions): Promise<ScheduleResult> {
   const warnings = [...plan.warnings];
   const guardWarnings: string[] = [];
+  const temporaryDesignations = fulfilledTemporaryDesignations(
+    preparation.runFacts.temporaryDesignations ?? [],
+    plan.assignments
+  );
   const partialSafetySession = createScheduleSafetySession({
+    temporaryDesignations,
     phase: "partial",
     state,
     date,
@@ -94,6 +100,7 @@ async function finalizeDailyPlan({
     date,
     ledger,
     safetySession: createScheduleSafetySession({
+      temporaryDesignations,
       phase: "final",
       state,
       date,

@@ -36,6 +36,7 @@ export interface PlannedScheduleMutation {
 }
 
 export interface DailyObjectiveBuckets {
+  readonly temporaryDesignations?: readonly LexicographicObjective[];
   readonly ke166Capacity?: readonly LexicographicObjective[];
   readonly ke166Reservation: readonly LexicographicObjective[];
   readonly ke166Availability?: readonly LexicographicObjective[];
@@ -206,6 +207,7 @@ export function orderDailyObjectiveBuckets(
     ...(coverageBeforeKe166 ? buckets.coverage.slice(0, 2) : []),
     ...buckets.ke166Reservation,
     ...(buckets.ke166Availability ?? []),
+    ...(buckets.temporaryDesignations ?? []),
     ...buckets.duty.filter(
       (objective) => objective.id !== "duty:preferred-morning"
     ),

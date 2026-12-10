@@ -8,6 +8,7 @@ import { ConfigurationController } from "./controllers/configuration-controller"
 import { PolicyController } from "./controllers/policy-controller";
 import { RecordsController } from "./controllers/records-controller";
 import { ScheduleController } from "./controllers/schedule-controller";
+import { TemporaryDesignationController } from "./controllers/temporary-designation-controller";
 import { TransferController } from "./controllers/transfer-controller";
 import type {
   ApplicationContext,
@@ -64,6 +65,7 @@ const COMMANDS_ALLOWED_DURING_SCHEDULE_RUN = new Set<UiCommand["type"]>([
 ]);
 
 const COMMANDS_THAT_MAY_RUN_SCHEDULE = new Set<UiCommand["type"]>([
+  "preview-temporary-designations",
   "generate-schedule",
   "confirm-schedule-preflight",
   "confirm-reschedule-flight-picker",
@@ -99,6 +101,8 @@ function mayRunSchedule(command: UiCommand): boolean {
 }
 
 const COMMANDS_USING_CURRENT_SCHEDULE = new Set<UiCommand["type"]>([
+  "open-temporary-designations",
+  "apply-temporary-designations",
   "assign-staff",
   "update-assignment",
   "create-temporary-assignment",
@@ -234,6 +238,7 @@ export class ApplicationCoordinator implements ApplicationContext {
       new ConfigurationController(this),
       new PolicyController(this),
       new ScheduleController(this),
+      new TemporaryDesignationController(this),
       new RecordsController(this),
       new TransferController(this),
     ];

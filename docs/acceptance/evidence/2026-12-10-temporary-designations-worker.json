@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-10",
+  "source": "actual schedule.worker module and WASM; no browser/site access",
+  "assignments": [
+    {
+      "flightNo": "AB100",
+      "position": "一号",
+      "staffId": "a",
+      "hours": 2,
+      "fatigue": 1
+    },
+    {
+      "flightNo": "AB100",
+      "position": "申报",
+      "staffId": "b",
+      "hours": 2,
+      "fatigue": 2
+    }
+  ],
+  "independentTotals": {
+    "positions": 2,
+    "assigned": 2,
+    "totalHours": 4,
+    "totalFatigue": 3
+  },
+  "credential": {
+    "kind": "schedule-safety-credential",
+    "phase": "final",
+    "date": "2026-12-10",
+    "assignmentsFingerprint": "credential-v1:87aa666392d1b95f",
+    "contextFingerprint": "credential-v1:01bc5fc1ebd73cbf",
+    "flightIdentityFingerprint": "credential-v1:09612b07b5ecb5a5",
+    "integrityFingerprint": "credential-v1:0919393e66fc8cc4"
+  },
+  "storageRoundTrip": true,
+  "xlsxReadBack": true,
+  "temporaryInputPersisted": false
+}

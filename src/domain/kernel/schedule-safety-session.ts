@@ -1,4 +1,5 @@
 import type { Assignment } from "../../model";
+import type { TemporaryDesignation } from "../rules/temporary-designations";
 import { flightIdentities } from "../flights/flight-identities";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import type { ScheduleRunFacts } from "../shared/schedule-run-facts";
@@ -27,6 +28,7 @@ export interface ScheduleSafetySession {
 }
 
 export interface ScheduleSafetySessionOptions {
+  temporaryDesignations?: readonly TemporaryDesignation[];
   phase: ScheduleGuardPhase;
   state: ScheduleGenerationFacts;
   date: string;
@@ -41,10 +43,12 @@ export function createScheduleGuardContext({
   date,
   runFacts,
   warningSink,
+  temporaryDesignations,
 }: Omit<ScheduleSafetySessionOptions, "guards">): ScheduleGuardContext {
   if (flightIdentities(state).length)
     state = { ...state, flightIdentityDate: date };
   return {
+    temporaryDesignations,
     phase,
     sameFlightStaffExclusionFacts: { state },
     dailyPrimaryPositionFacts: { state },

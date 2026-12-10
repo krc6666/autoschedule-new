@@ -1,4 +1,8 @@
 import type { Staff } from "../../model";
+import {
+  designatedStaffId,
+  temporaryDesignationObjectives,
+} from "../rules/temporary-designations";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import { diagnoseBaseAssignmentEligibility } from "../candidates/assignment-eligibility";
 import { isAutomaticRegularStaff } from "../candidates/assignment-eligibility-facts";
@@ -303,7 +307,8 @@ function ke166SupervisorAvailabilityModel(
       variables.push({ id: availableId });
       availableIds.push(availableId);
       const ownChoices = choices.filter(
-        (choice) => choice.person.id === person.id
+        (choice) =>
+          choice.person.id === person.id && choice.task.key !== task.key
       );
       const compatibleCounterIds = new Set(
         ownChoices
@@ -352,6 +357,7 @@ function ke166SupervisorAvailabilityModel(
       });
       for (const choice of choices) {
         if (choice.person.id !== person.id) continue;
+        if (choice.task.key === task.key) continue;
         if (compatibleCounterIds.has(choice.id)) continue;
         const assignment = createAssignedPosition(
           choice.task,
@@ -499,7 +505,18 @@ function staffChoicesForTasks(
   const halfRestAffectedStaffIdsByTask = new Map<string, readonly string[]>();
   const strictRecoveryExcludedStaffIdsByTask = new Map<string, string[]>();
   for (const task of scheduledTasks) {
-    const candidates = state.staff.filter(
+    const supervisor = isMobileSupervisor(task.flight, task.rule);
+    const designatedSupervisorId = supervisor
+      ? designatedStaffId(
+          preparation.runFacts.temporaryDesignations ?? [],
+          task
+        )
+      : undefined;
+    if (supervisor && !designatedSupervisorId) continue;
+    const candidateStaff = supervisor
+      ? state.staff.filter((person) => person.id === designatedSupervisorId)
+      : state.staff;
+    const candidates = candidateStaff.filter(
       (person) =>
         isAutomaticRegularStaff(person) &&
         diagnoseBaseAssignmentEligibility(state, task.flight, task.rule, person)
@@ -1621,7 +1638,14 @@ export function buildDailyScheduleModel({
   timeoutMs,
 }: BuildDailyScheduleModelOptions): DailyScheduleModel | null {
   const scheduledTasks = preparation.tasks.filter(
-    (task) => !isMobileSupervisor(task.flight, task.rule)
+    (task) =>
+      !isMobileSupervisor(task.flight, task.rule) ||
+      Boolean(
+        designatedStaffId(
+          preparation.runFacts.temporaryDesignations ?? [],
+          task
+        )
+      )
   );
   if (!scheduledTasks.length) return null;
   const rulePlan = createCandidateRulePlan(state.settings);
@@ -1849,6 +1873,10 @@ export function buildDailyScheduleModel({
     simplifyLexicographicObjectives(
       orderDailyObjectiveBuckets({
         ke166Capacity: ke166Availability.capacityObjectives,
+        temporaryDesignations: temporaryDesignationObjectives(
+          preparation.runFacts.temporaryDesignations ?? [],
+          staffChoices
+        ),
         ke166Reservation: ke166ReservationObjectives,
         ke166Availability: ke166Availability.availabilityObjectives,
         duty: duty.objectives,

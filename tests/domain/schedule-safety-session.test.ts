@@ -50,6 +50,7 @@ describe("schedule safety session", () => {
       "sameFlightStaffExclusionFacts",
       "scarceQualificationFacts",
       "strictNextWorkdayRecoveryFacts",
+      "temporaryDesignations",
       "warningSink",
       "workloadBalanceFacts",
     ]);

@@ -1,4 +1,8 @@
 import { isSupervisorFillTarget } from "../coverage/supervisor-fill-configuration";
+import {
+  temporaryDesignationViolations,
+  type TemporaryDesignation,
+} from "../rules/temporary-designations";
 import type { Assignment, PositionRule } from "../../model";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import type { FlightIdentityFacts } from "../flights/flight-identities";
@@ -142,6 +146,7 @@ export type SnapshotRuleFacts = {
 };
 
 export interface ScheduleGuardContext {
+  temporaryDesignations?: readonly TemporaryDesignation[];
   phase: ScheduleGuardPhase;
   /** Facts are supplied by the run boundary; rules remain the fact owners. */
   halfRestFacts?: HalfRestFacts;
@@ -1152,6 +1157,14 @@ export function createDutyPositionScheduleGuard(): ScheduleGuard {
 
 export function createDefaultScheduleGuards(): readonly ScheduleGuard[] {
   return Object.freeze([
+    {
+      id: "temporary-designation",
+      validate: (assignments, context) =>
+        temporaryDesignationViolations(
+          context.temporaryDesignations ?? [],
+          assignments
+        ).map((message) => ({ ruleId: "temporary-designation", message })),
+    },
     createSameFlightStaffExclusionScheduleGuard(),
     createDailyPrimaryPositionScheduleGuard(),
     createHalfRestScheduleGuard(),

@@ -73,6 +73,12 @@ export const SCHEDULING_RULES = [
     feedbackMode: "aggregated",
   },
   {
+    id: "temporary-designation",
+    stage: "reserved-assignment",
+    label: "当天临时指定（硬约束及KE166保障优先）",
+    feedbackMode: "aggregated",
+  },
+  {
     id: "duty-position",
     stage: "reserved-assignment",
     label: "值班岗位锁定与下午避排",

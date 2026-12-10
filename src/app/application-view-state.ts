@@ -29,6 +29,18 @@ import type { ScheduleFailureDetails } from "../domain/shared/schedule-failure-d
 import type { PolicyEditingView } from "./policy-editing-session";
 
 export type ApplicationDialog =
+  | {
+      kind: "temporary-designations";
+      date: string;
+      groupId: ScheduleGroupId;
+      requests: import("../domain/rules/temporary-designations").TemporaryDesignation[];
+      planning: boolean;
+      error: string;
+      preview: {
+        fingerprint: string;
+        result: import("../model").ScheduleResult;
+      } | null;
+    }
   | { kind: "templates" }
   | {
       kind: "schedule-preflight";

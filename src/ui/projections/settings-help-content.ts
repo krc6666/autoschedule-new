@@ -13,6 +13,31 @@ export interface SettingsHelpArticle {
 /** Read-only explanations. Business decisions remain in the domain rule contracts. */
 export const SETTINGS_HELP_ARTICLES: readonly SettingsHelpArticle[] = [
   {
+    id: "temporary-designations",
+    category: "排班与人员安排",
+    title: "怎样临时指定当天重点岗位人员？",
+    location: "排班 → 当天临时指定",
+    purpose:
+      "为当天一个或多个已启用岗位临时选择合格人员，再按整班结果检查并决定是否采用。",
+    effect:
+      "资格、状态、时间冲突、工时等硬安全条件继续生效；KE166特殊保障优先。满足安全条件后，指定优先于普通公平和负荷目标，锁定指定岗位并围绕它重排其余人员。关闭或计算失败保留原班表，指定只用于当前日期的本次排班。",
+    example:
+      "当天AB100一号指定甲、CD200申报指定乙，分别生成整班预览；查看两人的岗位、其他人员调整、工时、疲劳和待补岗位后再采用。",
+    caution:
+      "指定不授予岗位资质，也不能覆盖KE166保障或其他硬约束。岗位重叠、同人冲突或资源不足时，预览会说明未落实原因；指定造成航班数差距无法压到1时，会提示实际差距并尽量均衡其他岗位。预览输入过期须重新计算，采用后的人工调整沿用原权限。",
+    keywords: [
+      "当天临时指定",
+      "重点岗位指定",
+      "整班预览",
+      "指定人员",
+      "岗位临时安排",
+      "KE166",
+      "未落实",
+      "航班数均衡",
+      "预览后采用",
+    ],
+  },
+  {
     id: "priority-position-role",
     category: "重点岗位与轮换",
     title: "岗位类别不对，怎样修改？",

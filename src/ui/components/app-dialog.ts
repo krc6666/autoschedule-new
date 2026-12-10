@@ -16,6 +16,7 @@ import "./legacy-schedule-import-dialog";
 import "./late-priority-counts-import-dialog";
 import "./swap-analysis-dialog";
 import "./team-leader-gap-fill-dialog";
+import "./temporary-designation-dialog";
 import { weekdayLabel } from "../../domain/flights/weekly-flight-plan";
 
 export class AppDialogElement extends LightDomElement {
@@ -61,6 +62,8 @@ export class AppDialogElement extends LightDomElement {
 
   private titleText(): string {
     const dialog = this.dialog;
+    if (dialog?.kind === "temporary-designations")
+      return `${dialog.date} 当天临时指定`;
     if (dialog?.kind === "schedule-preflight")
       return "确认 " + dialog.date + " 航班、状态与轮值";
     if (dialog?.kind === "templates") return "从模板添加航班";
@@ -88,6 +91,12 @@ export class AppDialogElement extends LightDomElement {
 
   private content() {
     const dialog = this.dialog;
+    if (dialog?.kind === "temporary-designations")
+      return html`<autoschedule-temporary-designation-dialog
+        class="modal-content-stack"
+        .model=${this.model}
+        .dialog=${dialog}
+      ></autoschedule-temporary-designation-dialog>`;
     if (dialog?.kind === "templates")
       return html`<autoschedule-template-picker
         class="modal-content-stack"

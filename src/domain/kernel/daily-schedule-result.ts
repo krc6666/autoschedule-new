@@ -1,4 +1,5 @@
 import type { Assignment } from "../../model";
+import { matchesTemporaryDesignation } from "../rules/temporary-designations";
 import type { ScheduleGenerationFacts } from "../shared/scheduling-facts";
 import { buildAssignmentDecisionTrace } from "../assignments/assignment-decision-trace";
 import { createAssignedPosition } from "../assignments/assignment-factory";
@@ -379,16 +380,35 @@ export function materializeDailySchedulePlan({
   attachVacancyEvidence(state, preparation, model, assignments);
   const lockedAssignmentIds = new Set(
     assignments.flatMap((assignment) =>
-      assignment.staffId === preparation.dutyStaffId &&
-      preparation.preferredDutyLateTaskCandidates.some(
-        (task) =>
-          task.flight.id === assignment.flightId &&
-          task.rule.id === assignment.positionRuleId
-      )
+      (preparation.runFacts.temporaryDesignations ?? []).some((request) =>
+        matchesTemporaryDesignation(request, assignment)
+      ) ||
+      (assignment.staffId === preparation.dutyStaffId &&
+        preparation.preferredDutyLateTaskCandidates.some(
+          (task) =>
+            task.flight.id === assignment.flightId &&
+            task.rule.id === assignment.positionRuleId
+        ))
         ? [assignment.id]
         : []
     )
   );
+  for (const assignment of assignments) {
+    if (
+      !(preparation.runFacts.temporaryDesignations ?? []).some((request) =>
+        matchesTemporaryDesignation(request, assignment)
+      )
+    )
+      continue;
+    assignment.decisionTrace = [
+      ...(assignment.decisionTrace ?? []),
+      schedulingDecision(
+        "temporary-designation",
+        "selected",
+        "按当天临时指定安排，后续自动轮岗保留该岗位人员"
+      ),
+    ];
+  }
   if (!model.dailyFlightCountBalanceEnforced && state.flights.length <= 5) {
     enforceDailyFlightCountBalance(state, assignments, {
       dutyStaffId: preparation.dutyStaffId,

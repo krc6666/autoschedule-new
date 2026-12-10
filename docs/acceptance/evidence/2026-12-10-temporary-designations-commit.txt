@@ -1,0 +1,122 @@
+
+> autoschedule@1.0.0 verify:commit
+> node scripts/verify.mjs commit
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.8714ms)
+✔ 历史显示只跑历史性能 (0.2977ms)
+✔ 排班规则保留全部压力 (0.1984ms)
+✔ 共享数据保留全部压力 (0.1953ms)
+✔ 依赖保留全部压力 (0.2092ms)
+✔ 验证工具自改保留全部压力 (0.2042ms)
+✔ 普通测试不强制压力 (0.1432ms)
+✔ 修改性能夹具跑全部压力 (0.1979ms)
+✔ 未知路径保守全套 (0.1674ms)
+✔ 协作文档不跑压力 (1.0438ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.1757ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3410.0564ms)
+✔ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (3326.1487ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (4789.6857ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (13574.4973ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (9758.5644ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5286.3634ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (3092.7782ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43380.2409
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  296 passed (296)
+      Tests  2694 passed (2694)
+   Start at  19:26:06
+   Duration  225.51s (transform 12.53s, setup 0ms, import 81.58s, tests 278.61s, environment 25.49s)
+
+[验证执行] build
+
+> autoschedule@1.0.0 build
+> tsc -b && vite build
+
+vite v7.3.6 building client environment for production...
+transforming...
+npm.cmd : [plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/a
+utoschedule-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/trouble
+shooting.html#module-externalized-for-browser-compatibility for more details.
+所在位置 行:2 字符: 30
++ ... ORKERS='2'; npm.cmd run verify:commit *> .tmp/temporary-designation-c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([plugin vite:re...r more details.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedul
+e-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-external
+ized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedul
+e-migrate/autoschedule/node_modules/@bubblyworld/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.h
+tml#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "D:/autoschedul
+e-migrate/autoschedule/vendor/highs-ts/build/highs.js". See https://vite.dev/guide/troubleshooting.html#module-external
+ized-for-browser-compatibility for more details.
+✓ 447 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         0.55 kB │ gzip:     0.37 kB
+dist/assets/highs-37NNrOzi.js                          42.30 kB
+dist/assets/highs-BieEkZmS.js                          42.97 kB
+dist/assets/bootstrap-icons-mSm7cUeB.woff2            134.04 kB
+dist/assets/bootstrap-icons-BeopsB42.woff             180.29 kB
+dist/assets/schedule.worker-NlnjBRIk.js               484.03 kB
+dist/assets/highs-D01W9kFF.wasm                     3,651.47 kB │ gzip: 1,097.46 kB
+dist/assets/highs-DEeTqoGR.wasm                     3,674.43 kB │ gzip: 1,092.08 kB
+dist/assets/style-BhEuqxnN.css                        379.75 kB │ gzip:    57.83 kB
+dist/assets/__vite-browser-external-D7Ct-6yo.js         0.19 kB │ gzip:     0.18 kB │ map:     0.21 kB
+dist/assets/excel-worksheet-CbRh6bnb.js                 0.64 kB │ gzip:     0.41 kB │ map:     2.59 kB
+
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-m
+anualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+dist/assets/readonly-workbook-BaRTPO3X.js               0.79 kB │ gzip:     0.51 kB │ map:     2.02 kB
+dist/assets/late-priority-counts-excel-CUfHrEja.js      3.17 kB │ gzip:     1.75 kB │ map:    12.85 kB
+dist/assets/duty-roster-excel-CpjmGu1g.js               6.91 kB │ gzip:     3.23 kB │ map:    25.21 kB
+dist/assets/highs-solver-BvcHCOvW.js                   26.88 kB │ gzip:     6.89 kB │ map:   149.59 kB
+dist/assets/highs-_N_YG-kp.js                          42.42 kB │ gzip:    15.10 kB │ map:   207.57 kB
+dist/assets/highs-SBJ41jQq.js                          43.09 kB │ gzip:    15.33 kB │ map:   211.51 kB
+dist/assets/excel-Cv1lVypW.js                          52.21 kB │ gzip:    17.33 kB │ map:   209.10 kB
+dist/assets/cloud-application-HJfG-Bh5.js              67.51 kB │ gzip:    19.88 kB │ map:   170.89 kB
+dist/assets/html2canvas.esm-DXEQVQnt.js               201.09 kB │ gzip:    47.47 kB │ map:   602.72 kB
+dist/assets/supabase-backend-DSwxQdo0.js              243.43 kB │ gzip:    65.54 kB │ map: 1,294.47 kB
+dist/assets/xlsx.min-B2ooy7P4.js                      869.59 kB │ gzip:   322.61 kB │ map: 1,678.38 kB
+dist/assets/index-DooViVzo.js                       1,141.52 kB │ gzip:   320.10 kB │ map: 3,880.31 kB
+✓ built in 7.75s
+[验证执行] performance:all
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance
+
+
+ RUN  v4.1.10 D:/autoschedule-migrate/autoschedule
+
+
+ Test Files  8 passed (8)
+      Tests  21 passed (21)
+   Start at  19:30:13
+   Duration  349.48s (transform 2.88s, setup 0ms, import 4.61s, tests 579.06s, environment 464ms)
+
+[验证完成] 当前所需检查全部通过。

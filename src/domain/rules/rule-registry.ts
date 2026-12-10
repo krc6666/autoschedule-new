@@ -71,6 +71,7 @@ export interface DailyModelExecutor {
     | "cross-flight-priority"
     | "cross-workday-qualification-reservation"
     | "strict-next-workday-recovery"
+    | "temporary-designation"
     | "half-rest-morning"
     | "half-rest-early-finish"
     | "same-day-late-obligation"

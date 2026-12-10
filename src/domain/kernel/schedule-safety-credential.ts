@@ -48,6 +48,7 @@ function contextFingerprint(context: ScheduleGuardContext): string {
   const sameFlightStaffExclusion = context.sameFlightStaffExclusionFacts;
   return fingerprint({
     phase: context.phase,
+    temporaryDesignations: context.temporaryDesignations,
     priorityPositionRoleContexts: [
       latePriorityFrequency,
       latePriorityAggregateRotation,

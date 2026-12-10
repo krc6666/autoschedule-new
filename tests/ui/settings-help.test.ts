@@ -47,6 +47,25 @@ const articles = (root: ParentNode) => [
 ];
 
 describe("设置选项帮助", () => {
+  it("searches temporary designation priority and its safety limits", async () => {
+    const { root, store } = await openHelp();
+    const original = structuredClone(store.getState().model);
+    await search(root, "当天临时指定");
+    const article = root.querySelector(
+      '[data-help-id="temporary-designations"]'
+    );
+    expect(article).not.toBeNull();
+    for (const text of [
+      "KE166特殊保障优先",
+      "硬安全条件",
+      "整班预览",
+      "航班数差距",
+      "当前日期",
+    ])
+      expect(article!.textContent).toContain(text);
+    expect(store.getState().model).toEqual(original);
+  });
+
   it("searches manual role selection and explains remarks, old records and independent scope", async () => {
     const { root, store } = await openHelp();
     const original = structuredClone(store.getState().model);

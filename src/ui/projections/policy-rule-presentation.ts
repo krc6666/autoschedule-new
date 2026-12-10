@@ -41,6 +41,8 @@ const USER_RULE_STAGES: Readonly<
 };
 
 const USER_RULE_DESCRIPTIONS: Readonly<Record<SchedulingRuleId, string>> = {
+  "temporary-designation":
+    "在排班页为当天选择岗位与合格人员。硬约束及KE166保障优先，其余岗位围绕指定重新安排，先预览再采用；未落实的指定会单独说明，不自动沿用其他日期。",
   "flight-leader-coverage":
     "在“航班负责人”子页设置每航班人数，未单独设置沿用默认1名。同一人多岗位只计一次。原有安全、资格、锁定、覆盖、恢复、公平、负荷、休息和航司搭配均优先，最后尽量安全换人补足；不新增岗位，不比较同时段分布。不足只提示，允许保存、归档和人工保留；旧归档不重算。",
   "staff-airline-mix":

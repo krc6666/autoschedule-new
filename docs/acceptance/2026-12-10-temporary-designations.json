@@ -1,0 +1,142 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-10-temporary-designations",
+  "title": "当天临时指定与整班预览",
+  "startedFrom": "3ac1a31720645d79858b89afb65463822d6830a0",
+  "expectation": {
+    "example": "当天指定甲承担AB100一号、乙承担CD200申报，甲乙具备资质。若甲是KE166唯一可用保障人员且时段重叠，保留KE166并在预览说明指定未落实。",
+    "expected": "当天入口维护多条指定，硬安全及KE166之后优先指定，其余整班沿原方式重排均衡。预览完整班表、落实及调整，确认后才采用。",
+    "unchanged": "资质、状态、夜班、真实冲突、全局衔接、工时、硬互斥及KE166专项不突破；值班身份不自动换人；原人工权限、其他日期和长期设置不变。",
+    "fallback": "取消、计算失败、停止无结果及预览输入过期均保留原班表。不能全部落实时明确列出原因，允许查看安全方案后决定是否采用。"
+  },
+  "testedVersion": "3258ddb03eb3be478ac15aaaa8ff7db9efea434db16e377f5eb8467cd6a830a9",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "先复现大于五航班分支的最终安全复核异常；修复后新增临时指定场景通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-validation.txt",
+          "summary": "记录修复前ScheduleGuardError、锁定回退修复、定向测试和默认并发全量超时事实。",
+          "sha256": "6de9ba9c0d1759a6c0a9fd1d1db202427df461cefa4c528fc9c8bd48cfea81ee"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "完整挂载应用DOM命令链覆盖岗位与人员选择、预览、确认采用；最终标准verify:commit在官方并发环境参数2下完成296文件2694项功能、类型、构建和全部21项性能，退出0。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-validation.txt",
+          "summary": "33项直接消费者回归；最终标准提交检查2694项功能、18项工具链、类型、构建和21项性能通过。",
+          "sha256": "6de9ba9c0d1759a6c0a9fd1d1db202427df461cefa4c528fc9c8bd48cfea81ee"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-worker.json",
+          "summary": "Worker/WASM生成两条指定岗位、安全凭证、工时疲劳独立合计及存储和Excel读回。",
+          "sha256": "ff762ac05ccb741485f8d24e4a6f43cdc03cf977b468a1374dd6cbfb7831b1f1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "覆盖KE166唯一保障冲突、同人重叠指定、岗位资格失败、多人指定、指定督导临时病假替代及无法达到航班数差距1的安全回退。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-validation.txt",
+          "summary": "13项领域场景及KE166/冲突分支通过；指定优先保留、航班数差距2提示和无效督导指定不重复建岗均有回归。",
+          "sha256": "6de9ba9c0d1759a6c0a9fd1d1db202427df461cefa4c528fc9c8bd48cfea81ee"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "verified",
+      "reason": "换人、删除和清空已落实指定的后置提案均被拒绝；大航班数末尾留空回退继续保留指定。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-validation.txt",
+          "summary": "后置反向改写、均衡回退及指定督导不可用回归通过；完整提交检查2694项功能通过。",
+          "sha256": "6de9ba9c0d1759a6c0a9fd1d1db202427df461cefa4c528fc9c8bd48cfea81ee"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "finalGuard": {
+      "status": "verified",
+      "reason": "partial/final安全会话持有同一已落实指定事实，最终结果和Worker均带有效安全凭证。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-worker.json",
+          "summary": "实际Worker最终结果含安全凭证，指定后的两条岗位均合法落实。",
+          "sha256": "ff762ac05ccb741485f8d24e4a6f43cdc03cf977b468a1374dd6cbfb7831b1f1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "取消、失败、过期不改原班表；资格与KE166不突破；本次输入不进入localStorage或配置Excel，最终assignments可保存和导出。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-validation.txt",
+          "summary": "取消/失败/过期应用测试、资格与KE166安全测试及文档搜索回归通过。",
+          "sha256": "6de9ba9c0d1759a6c0a9fd1d1db202427df461cefa4c528fc9c8bd48cfea81ee"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-worker.json",
+          "summary": "localStorage往返不含临时输入，配置Excel无临时指定表，班表XLSX保留最终岗位人员。",
+          "sha256": "ff762ac05ccb741485f8d24e4a6f43cdc03cf977b468a1374dd6cbfb7831b1f1"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-commit.txt",
+          "summary": "标准verify:commit在VITEST_MAX_WORKERS=2环境下退出0：类型、18项工具链、2694项功能、构建及21项性能通过；不改变原测试阈值。",
+          "sha256": "89157e690e1708c4fbfb6e721a57414d9b99b0a8ffa060d081ddcf23cfb36030"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动Worker、DOM和应用集成可验证，但项目要求真实页面由owner提供现场证据；当前没有执行完整浏览器操作。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-10-temporary-designations-worker.json",
+          "summary": "真实Worker/WASM最终排班、岗位人员、工时疲劳、安全凭证和存储/XLSX结果；不代表真实页面已验收。",
+          "sha256": "ff762ac05ccb741485f8d24e4a6f43cdc03cf977b468a1374dd6cbfb7831b1f1"
+        }
+      ]
+    }
+  },
+  "answers": {
+    "originalFailure": "均衡回退移动指定触发最终安全复核；提交前又捕获不可用督导指定导致重复建岗。两条反向回归现通过，原始均衡、督导和完整2694项功能继续通过，详见validation.txt和commit.txt。",
+    "laterChanges": "末尾均衡回退、督导收尾、恢复轮岗、最终守卫和Worker都可能影响岗位；已落实岗位锁、后置换人/删除/清空反向测试、KE166冲突及实际Worker安全凭证均通过。",
+    "finalArtifact": "Worker/WASM最终结果、工时疲劳独立合计及localStorage/Excel读回见temporary-designations-worker.json；浏览器真实页面从工具栏完整操作到采用仍未验收。"
+  },
+  "review": {
+    "missedScope": "首轮遗漏末尾只留空回退的指定锁；移候选判断到岗位级时又遗漏指定督导的候选限定，导致不可用指定被非指定初排替代后收尾重复创建。均由真实生成负例捕获并补长期回归；完整DOM链及帮助搜索也补齐。",
+    "rootCause": "临时指定跨初排和收尾消费：普通锁可在均衡回退释放，但指定锁需保留；机动督导原在独立收尾生成，指定引入初排后必须限制候选并使未落实者回到原收尾，不能两阶段分别创建。",
+    "earlyDetection": "设计任何岗位锁或最高优先级规则时，先列完模型后的每个重排及回退路径；对每种回退同时验证被保护事实、其他既有锁行为和确实无解时的用户提醒。"
+  }
+}

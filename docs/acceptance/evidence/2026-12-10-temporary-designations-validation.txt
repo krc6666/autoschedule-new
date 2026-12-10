@@ -1,0 +1,22 @@
+Task: 2026-12-10-temporary-designations
+
+Regression reproduction:
+Initial `npm.cmd test -- tests/domain/temporary-designations.test.ts` failed in the >5-flight case. Final safety threw `ScheduleGuardError: 后续调整改变了已落实的当天临时指定，保留调整前的安排` from `schedule-finalizer.ts` after the final flight-count fallback.
+
+Focused validation:
+`npx.cmd vitest run tests/domain/temporary-designations.test.ts tests/ui/temporary-designations.test.ts tests/app/temporary-designations.test.ts tests/infrastructure/temporary-designations-worker.test.ts tests/ui/settings-help.test.ts`: 5 files, 33 tests passed. The mounted app UI command chain was exercised from toolbar open through designation, preview and adoption; source model stayed unchanged until adoption.
+`npm.cmd run typecheck`: passed.
+`npx.cmd vitest run tests/domain/temporary-designations.test.ts -t "指定督导临时不可用"`: passed after adding a guard for the designated mobile-supervisor unavailable path; the first run failed because the same supervisor task was materialized twice.
+`npx.cmd vitest run tests/domain/temporary-designations.test.ts tests/domain/schedule-finalizer-local-recovery.test.ts tests/domain/schedule-safety-session.test.ts`: 3 files, 22 tests passed.
+The original large candidate flight-count test and three scheduling-kernel timeout cases passed individually.
+
+Full validation:
+`npx.cmd vitest run --exclude tests/performance/** --maxWorkers=2`: 296 files, 2691 tests passed.
+`npm.cmd run build`: passed; existing `node:module` browser-externalization and large-chunk warnings remain.
+`npm.cmd run test:performance`: 8 files, 21 tests passed.
+
+The standard `npm.cmd run verify` was attempted three times and did not complete successfully because long scheduling tests exceeded their existing 5-second/30-second limits under default parallel execution. The final default-parallel attempt had 2 such timeouts; both passed individually, and the full functional set passed with two workers. This is recorded as a verification limitation, not a passing standard verify result.
+
+Subsequent pre-commit verification of the formatted final implementation used the supported Vitest environment variable VITEST_MAX_WORKERS=2 with the unchanged standard `npm.cmd run verify:commit` entry. Exit code 0: typecheck, 18 tooling tests, 296 files / 2694 functional tests, production build, and 8 files / 21 performance tests passed. No test threshold or verification implementation was changed. Actual full output is in 2026-12-10-temporary-designations-commit.txt.
+
+Real browser operation of toolbar -> add designations -> preview -> adopt was not run. Project instructions reserve that verification for owner-provided evidence or an explicit request to run the browser. Automated DOM, application, Worker/WASM, storage, and XLSX checks passed.
