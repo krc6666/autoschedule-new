@@ -1,5 +1,8 @@
 import { dutyFatigueByStaff } from "../duty-roster/roster";
-import { countedWorkloadAssignments } from "../shared/workload-accounting";
+import {
+  countedWorkloadAssignments,
+  isManualGuideReuseHistory,
+} from "../shared/workload-accounting";
 import type { SchedulingFacts } from "../shared/scheduling-facts";
 
 type StaffFatigueFacts = Pick<
@@ -33,7 +36,11 @@ export function buildMonthlyStaffFatigue(
     byStaff.set(staffId, (byStaff.get(staffId) ?? 0) + points);
   };
   for (const record of state.history) {
-    if (record.date !== currentDate && record.staffId)
+    if (
+      record.date !== currentDate &&
+      record.staffId &&
+      !isManualGuideReuseHistory(record)
+    )
       add(record.date, record.staffId, record.fatiguePoints);
   }
   if (currentDate) {

@@ -120,6 +120,8 @@ export interface HistoryRecord
   historyCoverage?: "complete" | "late-priority-only";
   /** True only for a team leader assignment confirmed through gap fill. */
   teamLeaderGapFill?: true;
+  /** Manually selected same-flight guide reuse, retained for display only. */
+  manualGuideReuse?: true;
 }
 
 export interface Assignment

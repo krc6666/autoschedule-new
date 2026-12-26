@@ -6,7 +6,10 @@ import {
 } from "../shared/time";
 import type { Assignment, Flight, HistoryRecord, Staff } from "../../model";
 import type { SchedulingFacts } from "../shared/scheduling-facts";
-import { isCountedWorkloadAssignment } from "../shared/workload-accounting";
+import {
+  isCountedWorkloadAssignment,
+  isManualGuideReuseHistory,
+} from "../shared/workload-accounting";
 import { flightIdentityKey } from "../flights/flight-identities";
 
 interface ActualTask {
@@ -114,6 +117,7 @@ function fromAssignment(
 function fromHistory(record: HistoryRecord): ActualTask | null {
   if (
     record.historyCoverage === "late-priority-only" ||
+    isManualGuideReuseHistory(record) ||
     !record.staffId ||
     !record.staffName ||
     record.flightNo === "轮值" ||

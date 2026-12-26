@@ -1,4 +1,5 @@
 import type { Assignment, HistoryRecord, PositionRule } from "../../model";
+import { isGuideHistoryExcludedFromPositionCounts } from "../shared/workload-accounting";
 import type {
   HistoryRuleFacts,
   PositionFrequencyFacts,
@@ -99,8 +100,8 @@ export function createScheduleFrequencyFacts(
     return resolved;
   };
   for (const record of state.history) {
-    // Independent guide history records workload, not priority-position counts.
-    if (record.guideMode === "independent") continue;
+    // Guide history rows do not contribute to priority-position counts.
+    if (isGuideHistoryExcludedFromPositionCounts(record)) continue;
     const recordAirline = cachedAirlineCode(record.flightNo);
     const positionKey = positionHistoryKey(
       record.staffId,

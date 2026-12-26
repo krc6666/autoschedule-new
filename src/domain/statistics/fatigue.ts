@@ -5,6 +5,7 @@ import type {
   Staff,
 } from "../../model";
 import { isClearedCountRecord } from "./manual-count-evidence";
+import { isManualGuideReuseHistory } from "../shared/workload-accounting";
 
 function isoDateToTime(value: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -39,7 +40,8 @@ export function recentArchivedWorkdays(
   const target = isoDateToTime(date);
   if (target === null) return [];
   const actualRecords = records.filter(
-    (record) => !isClearedCountRecord(record)
+    (record) =>
+      !isClearedCountRecord(record) && !isManualGuideReuseHistory(record)
   );
   const dates = [
     ...new Set(
@@ -90,14 +92,19 @@ export function historyFatigue(
   settings: ScheduleSettings
 ): number {
   const recent = recentHistory(records, date, settings.historyWindowDays);
-  const points = recent
+  const workloadRecords = recent.filter(
+    (record) => !isManualGuideReuseHistory(record)
+  );
+  const points = workloadRecords
     .filter((record) => record.staffId === staffId)
     .reduce(
       (sum, record) => sum + (record.fatiguePoints || record.workHours),
       0
     );
   const consecutive = consecutiveWorkDays(
-    recent.filter((record) => record.historyCoverage !== "late-priority-only"),
+    workloadRecords.filter(
+      (record) => record.historyCoverage !== "late-priority-only"
+    ),
     staffId,
     date
   );

@@ -1,0 +1,8 @@
+
+ RUN  v4.1.10 <workspace>
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:19:26
+   Duration  2.95s (transform 2.02s, setup 0ms, import 2.33s, tests 395ms, environment 0ms)

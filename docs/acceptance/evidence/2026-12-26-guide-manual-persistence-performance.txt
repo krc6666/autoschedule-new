@@ -1,0 +1,12 @@
+
+> autoschedule@1.0.0 test:performance
+> vitest run tests/performance --maxWorkers=2
+
+
+ RUN  v4.1.10 <workspace>
+
+
+ Test Files  8 passed (8)
+      Tests  21 passed (21)
+   Start at  13:43:49
+   Duration  313.53s (transform 3.69s, setup 0ms, import 5.92s, tests 569.21s, environment 490ms)

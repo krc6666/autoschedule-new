@@ -1,0 +1,122 @@
+
+> autoschedule@1.0.0 verify
+> node scripts/verify.mjs full --force
+
+[验证执行] typecheck
+
+> autoschedule@1.0.0 typecheck
+> tsc -b --pretty false
+
+[验证执行] test
+
+> autoschedule@1.0.0 test
+> node --test tests/tooling/verification.test.mjs && vitest run --exclude tests/performance/**
+
+✔ 普通页面不跑排班压力 (1.9474ms)
+✔ 历史显示只跑历史性能 (0.3024ms)
+✔ 排班规则保留全部压力 (0.2173ms)
+✔ 共享数据保留全部压力 (0.2844ms)
+✔ 依赖保留全部压力 (0.3686ms)
+✔ 验证工具自改保留全部压力 (0.3556ms)
+✔ 普通测试不强制压力 (0.1526ms)
+✔ 修改性能夹具跑全部压力 (0.309ms)
+✔ 未知路径保守全套 (0.1915ms)
+✔ 协作文档不跑压力 (0.2535ms)
+✔ 环境文件保留指纹，证据和本地备份不进入运行输入 (0.1825ms)
+✔ 同一npm路径的不同斜杠表示不应触发重复验证 (3439.2133ms)
+✔ npm启动脚本的NODE_EXE与实际Node执行路径重复，不应使记录失效 (3381.279ms)
+✔ Windows实际cmd验证后Git Bash提交入口复用同版结果 (4927.3514ms)
+✔ 真实CLI功能与性能分开，同版提交复用；代码和环境变化自动失效 (13536.6665ms)
+✔ 失败和执行期间输入改变不能生成可复用成功记录 (9615.8746ms)
+✔ 部分暂存代码不能冒充已验证提交；损坏记录保守重验 (5354.3172ms)
+✔ CI发布和缺失基准保守全套，PR普通页面不跑排班压力 (3129.682ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43542.5689
+
+ RUN  v4.1.10 <workspace>
+
+ ❯ tests/app/temporary-designations.test.ts (4 tests | 1 failed) 1232ms
+     × 预览不写入，确认后才安装；关闭、换日期及输入变化不误用预览 348ms
+ ❯ tests/domain/scheduling-kernel.test.ts (135 tests | 3 failed) 147419ms
+     × assigns only available and qualified staff without time conflicts 30992ms
+     × rejects manual changes that violate time constraints 38485ms
+     × gives every available regular worker actual hours in the configured default schedule 36468ms
+npm.cmd :
+所在位置 行:2 字符: 1
++ npm.cmd run verify -- --force 2>&1 | Tee-Object -FilePath docs/accept ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/app/temporary-designations.test.ts > 临时指定预览采用 > 预览不写入，确认后才安装；关闭、换日期及输入变化不误用预览
+AssertionError: expected '2026-12-26' to be '2026-12-10' // Object.is equality
+
+Expected: "2026-12-10"
+Received: "2026-12-26"
+
+ ❯ tests/app/temporary-designations.test.ts:162:52
+    160|     expect(dialog.preview?.result.safetyCredential).toBeDefined();
+    161|     await coordinator.handle({ type: "apply-temporary-designations" });
+    162|     expect(coordinator.model().activeScheduleDate).toBe(date);
+       |                                                    ^
+    163|     expect(
+    164|       coordinator.model().assignments.find((a) => a.positionRuleId ===…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > assigns only available and qualified staff without t
+ime conflicts
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:656:3
+    654|   });
+    655|
+    656|   it("assigns only available and qualified staff without time conflict…
+       |   ^
+    657|     const state = createOrdinarySchedulingState();
+    658|     const result = await generateSchedule(state, "2026-07-18");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > rejects manual changes that violate time constraints
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:3287:3
+    3285|   });
+    3286|
+    3287|   it("rejects manual changes that violate time constraints", async () …
+       |   ^
+    3288|     const state = createOrdinarySchedulingState();
+    3289|     state.assignments = (
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/domain/scheduling-kernel.test.ts > scheduler domain > gives every available regular worker actual hours in
+ the configured default schedule
+Error: Test timed out in 30000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/domain/scheduling-kernel.test.ts:6039:3
+    6037|   });
+    6038|
+    6039|   it("gives every available regular worker actual hours in the configu…
+       |   ^
+    6040|     const state = createOrdinarySchedulingState();
+    6041|     const assignments = (await generateSchedule(state, "2026-07-18"))
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed | 294 passed (296)
+      Tests  4 failed | 2692 passed (2696)
+   Start at  13:37:30
+   Duration  162.83s (transform 43.52s, setup 0ms, import 208.97s, tests 678.08s, environment 71.51s)
+
+验证失败：run test（退出 1）

@@ -967,6 +967,10 @@ function parseHistory(
         ...(guideModeIndex >= 0 && normalizeText(row[guideModeIndex]) === "独立"
           ? { guideMode: "independent" as const }
           : {}),
+        ...(guideModeIndex >= 0 &&
+        normalizeText(row[guideModeIndex]) === "手动复用"
+          ? { manualGuideReuse: true as const }
+          : {}),
         ...evidence,
       },
     ];
@@ -1417,7 +1421,11 @@ export function buildConfigWorkbook(state: AppState): XLSX.WorkBook {
         record.attendanceIntervals
           ? JSON.stringify(record.attendanceIntervals)
           : "",
-        record.guideMode === "independent" ? "独立" : "",
+        record.guideMode === "independent"
+          ? "独立"
+          : record.manualGuideReuse
+            ? "手动复用"
+            : "",
         record.flightStartTime ?? "",
       ]),
     ],
@@ -1516,7 +1524,15 @@ export function buildScheduleWorkbook(
           },
         }),
         attendance.has(item.id) ? JSON.stringify(attendance.get(item.id)) : "",
-        item.guideMode === "independent" ? "独立" : "",
+        item.guideMode === "independent"
+          ? "独立"
+          : item.status === "manual" &&
+              state.positionRules.some(
+                (rule) =>
+                  rule.id === item.positionRuleId && rule.category === "引导"
+              )
+            ? "手动复用"
+            : "",
         (originalStarts
           ? originalStarts.get(item.flightNo)
           : state.flights.find((flight) => flight.id === item.flightId)

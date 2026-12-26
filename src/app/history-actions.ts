@@ -8,6 +8,7 @@ import type { AppState, HistoryRecord } from "../model";
 import { assignmentWarningRemark, createId } from "../utils";
 import {
   activeFlightRules,
+  isGuideAssignment,
   makeUnfilled,
 } from "../domain/flights/schedule-position-rules";
 import type { Assignment } from "../model";
@@ -185,7 +186,11 @@ export function buildHistoricalScheduleDraft(
     if (record.teamLeaderGapFill) assignment.teamLeaderGapFill = true;
     if (record.guideMode) assignment.guideMode = record.guideMode;
     assignment.manualRemark = record.assignmentRemarks?.manualRemark ?? "";
-    assignment.status = assignment.staffId ? "assigned" : assignment.status;
+    assignment.status = assignment.staffId
+      ? record.manualGuideReuse
+        ? "manual"
+        : "assigned"
+      : assignment.status;
   }
   const warnings = [...unmatched].map((id) => {
     const record = assignableRecords.find((item) => item.id === id)!;
@@ -223,6 +228,9 @@ export function currentScheduleHistory(
     .filter(
       (item) =>
         (item.status === "assigned" && item.staffName) ||
+        (item.status === "manual" &&
+          item.staffName &&
+          isGuideAssignment(state, item)) ||
         isClearedCountRecord({ ...item, staffId: item.staffId ?? "" }) ||
         Boolean(temporaryPositionEvidence(item).temporaryPosition)
     )
@@ -231,7 +239,11 @@ export function currentScheduleHistory(
         options.includeUnavailableStaff ||
         !assignmentUsesUnavailableStaff(state, item)
     )
-    .filter((item) => isCountedWorkloadAssignment(state, item))
+    .filter(
+      (item) =>
+        isCountedWorkloadAssignment(state, item) ||
+        (item.status === "manual" && isGuideAssignment(state, item))
+    )
     .map((item) => {
       const flight = flights.get(item.flightId);
       const flightStartTime = archivedStarts
@@ -260,6 +272,11 @@ export function currentScheduleHistory(
         ),
         ...(item.teamLeaderGapFill ? { teamLeaderGapFill: true as const } : {}),
         ...(item.guideMode ? { guideMode: item.guideMode } : {}),
+        ...(item.status === "manual" &&
+        item.guideMode !== "independent" &&
+        isGuideAssignment(state, item)
+          ? { manualGuideReuse: true as const }
+          : {}),
         ...(item.countBaseline
           ? { countBaseline: structuredClone(item.countBaseline) }
           : {}),

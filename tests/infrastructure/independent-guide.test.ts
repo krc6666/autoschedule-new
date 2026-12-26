@@ -202,6 +202,51 @@ it("独立引导保存重启、归档、配置到空状态及结果Excel往返�
   ).toMatchObject({ todayHours: 2, todayFatigue: 5 });
 });
 
+it("手动复用引导经过本地恢复、排班结果及配置历史Excel往返保留", () => {
+  const state = independentGuideScenario();
+  expect(assignStaff(state, "a2", "p0").changed).toBe(true);
+  state.history = currentScheduleHistory(state, GUIDE_DATE);
+  const restored = restart(state);
+  expect(
+    restored.history.find((record) => record.position === "柜台引导")
+  ).toMatchObject({ staffId: "p0", manualGuideReuse: true, workHours: 0 });
+
+  const workbook = throughBytes(buildScheduleWorkbook(restored, GUIDE_DATE));
+  const parsed = parseWorkbook(workbook, restored.staff);
+  expect(
+    parsed.history?.find((record) => record.position === "柜台引导")
+  ).toMatchObject({ staffId: "p0", manualGuideReuse: true, workHours: 0 });
+
+  const configWorkbook = throughBytes(buildConfigWorkbook(restored));
+  const configHistoryRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+    configWorkbook.Sheets["历史排班"]!
+  );
+  expect(
+    configHistoryRows.find((row) => row["岗位"] === "柜台引导")
+  ).toMatchObject({ 引导安排: "手动复用" });
+  expect(
+    parseWorkbook(configWorkbook, restored.staff).history?.find(
+      (record) => record.position === "柜台引导"
+    )
+  ).toMatchObject({ staffId: "p0", manualGuideReuse: true, workHours: 0 });
+
+  const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
+    workbook.Sheets["排班结果"]!
+  );
+  expect(rows.find((row) => row["岗位"] === "柜台引导")).toMatchObject({
+    引导安排: "手动复用",
+  });
+  const resultOnly = {
+    SheetNames: ["排班结果"],
+    Sheets: { 排班结果: workbook.Sheets["排班结果"]! },
+  } as XLSX.WorkBook;
+  expect(
+    parseWorkbook(resultOnly, restored.staff).history?.find(
+      (record) => record.position === "柜台引导"
+    )
+  ).toMatchObject({ staffId: "p0", manualGuideReuse: true });
+});
+
 it("旧数据和缺列不猜独立；原自动复用负荷仍为零", () => {
   const state = independentGuideScenario();
   expect(restart(state).assignments[2]?.guideMode).toBeUndefined();

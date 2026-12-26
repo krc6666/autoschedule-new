@@ -482,6 +482,9 @@ function restoreHistory(value: unknown[]): HistoryRecord[] {
         ...(item.guideMode === "independent"
           ? { guideMode: "independent" as const }
           : {}),
+        ...(item.manualGuideReuse === true
+          ? { manualGuideReuse: true as const }
+          : {}),
         ...restoreManualCountEvidence(item),
       },
     ];

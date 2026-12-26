@@ -123,6 +123,7 @@ describe("临时指定预览采用", () => {
   });
   it("预览不写入，确认后才安装；关闭、换日期及输入变化不误用预览", async () => {
     const { coordinator } = application();
+    await coordinator.handle({ type: "change-date", date });
     await coordinator.handle({ type: "open-temporary-designations" });
     expect(coordinator.view().dialog?.kind).toBe("temporary-designations");
     const flight = coordinator.model().flights[0]!;

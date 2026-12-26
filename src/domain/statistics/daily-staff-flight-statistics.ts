@@ -3,6 +3,7 @@ import type { SchedulingFacts } from "../shared/scheduling-facts";
 import { staffStatusLabel } from "../staff-status";
 import { timeToMinutes } from "../shared/time";
 import { groupStaffFlightsByNormalizedNumber } from "./staff-flight-count";
+import { isManualGuideReuseHistory } from "../shared/workload-accounting";
 
 export interface DailyStaffFlightRow {
   staffId: string;
@@ -108,7 +109,9 @@ export function buildDailyStaffFlightStatistics(
     allRows = rowsFromEntries(state, entries, true);
     rows = allRows.filter((row) => row.flightCount > 0);
   } else {
-    const records = state.history.filter((record) => record.date === date);
+    const records = state.history.filter(
+      (record) => record.date === date && !isManualGuideReuseHistory(record)
+    );
     if (
       records.some((record) => record.historyCoverage === "late-priority-only")
     ) {

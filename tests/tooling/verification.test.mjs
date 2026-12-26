@@ -139,7 +139,15 @@ function steps(root) {
   return readFileSync(join(root, ".git/task-log"), "utf8").trim().split("\n");
 }
 function pass(result) {
-  assert.equal(result.status, 0, result.stdout + result.stderr);
+  const details = [
+    result.error?.stack,
+    result.signal ? `signal=${result.signal}` : "",
+    result.stdout,
+    result.stderr,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  assert.equal(result.status, 0, details);
 }
 
 test("同一npm路径的不同斜杠表示不应触发重复验证", { timeout: 30_000 }, () => {

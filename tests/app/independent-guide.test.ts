@@ -22,6 +22,8 @@ import { recoverLocalScheduleIssues } from "../../src/domain/kernel/schedule-loc
 import { ScheduleGuardError } from "../../src/domain/kernel/schedule-guard";
 import { monthlyCountRecords } from "../../src/domain/statistics/manual-count-evidence";
 import { buildMonthlyStaffFatigue } from "../../src/domain/statistics/monthly-staff-fatigue";
+import { recentArchivedWorkdays } from "../../src/domain/statistics/fatigue";
+import { buildMonthlyRelaxedShiftStatistics } from "../../src/domain/statistics/relaxed-shift-statistics";
 
 describe("人工独立引导", () => {
   it.each([
@@ -188,6 +190,9 @@ describe("人工独立引导", () => {
       fatiguePoints: 5,
     });
     expect(
+      state.history.find((r) => r.position === "柜台引导")?.manualGuideReuse
+    ).toBeUndefined();
+    expect(
       buildHistoricalScheduleDraft(state, GUIDE_DATE).assignments.find(
         (a) => a.position === "柜台引导"
       )
@@ -211,10 +216,92 @@ describe("人工独立引导", () => {
       fatiguePoints: 0,
     });
     expect(
-      currentScheduleHistory(state, GUIDE_DATE).filter(
+      currentScheduleHistory(state, GUIDE_DATE).find(
         (r) => r.position === "柜台引导"
       )
-    ).toEqual([]);
+    ).toMatchObject({
+      manualGuideReuse: true,
+      staffId: "p0",
+      workHours: 0,
+      fatiguePoints: 0,
+    });
+  });
+
+  it("手动指定同航班复用引导会随归档和历史编辑往返保留，自动复用仍不归档", () => {
+    const state = independentGuideScenario();
+    expect(assignStaff(state, "a2", "p0").changed).toBe(true);
+    expect(state.assignments[2]).toMatchObject({
+      status: "manual",
+      staffId: "p0",
+      workHours: 0,
+      fatiguePoints: 0,
+    });
+
+    const archived = currentScheduleHistory(state, GUIDE_DATE);
+    expect(
+      archived.find((record) => record.position === "柜台引导")
+    ).toMatchObject({
+      staffId: "p0",
+      manualGuideReuse: true,
+      workHours: 0,
+      fatiguePoints: 0,
+    });
+    state.history = archived;
+    state.assignments = [];
+    const guideHistory = state.history.find(
+      (record) => record.position === "柜台引导"
+    )!;
+    expect(monthlyCountRecords(state, GUIDE_DATE)).not.toContain(guideHistory);
+    const withoutGuide = {
+      ...state,
+      history: state.history.filter((record) => record !== guideHistory),
+    };
+    expect(recentArchivedWorkdays(state.history, "2026-11-26", 1)).toEqual(
+      recentArchivedWorkdays(withoutGuide.history, "2026-11-26", 1)
+    );
+    expect(
+      createScheduleFrequencyFacts(state, GUIDE_DATE).recordsByStaffId
+    ).toEqual(
+      createScheduleFrequencyFacts(withoutGuide, GUIDE_DATE).recordsByStaffId
+    );
+    expect(buildMonthlyRelaxedShiftStatistics(state, GUIDE_DATE)).toEqual(
+      buildMonthlyRelaxedShiftStatistics(withoutGuide, GUIDE_DATE)
+    );
+    expect(
+      buildMonthlyStaffFatigue(state, "2026-11", GUIDE_DATE).rows.find(
+        (row) => row.staff.id === "p0"
+      )?.monthFatigue
+    ).toBe(
+      buildMonthlyStaffFatigue(withoutGuide, "2026-11", GUIDE_DATE).rows.find(
+        (row) => row.staff.id === "p0"
+      )?.monthFatigue
+    );
+    const reopened = buildHistoricalScheduleDraft(state, GUIDE_DATE);
+    expect(reopened.warnings).toEqual([]);
+    expect(
+      reopened.assignments.find((item) => item.position === "柜台引导")
+    ).toMatchObject({
+      status: "manual",
+      staffId: "p0",
+      workHours: 0,
+      fatiguePoints: 0,
+    });
+
+    state.assignments = reopened.assignments;
+    const resaved = currentScheduleHistory(state, GUIDE_DATE);
+    expect(
+      resaved.find((record) => record.position === "柜台引导")
+    ).toMatchObject({
+      staffId: "p0",
+      manualGuideReuse: true,
+    });
+
+    const automatic = independentGuideScenario();
+    expect(
+      currentScheduleHistory(automatic, GUIDE_DATE).some(
+        (record) => record.position === "柜台引导"
+      )
+    ).toBe(false);
   });
 
   it("名单包含独立人选，病休、行政人员、夜班能力不足仍不能手填", () => {

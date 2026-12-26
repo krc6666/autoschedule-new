@@ -1,0 +1,70 @@
+npm.cmd : npm warn "手动指定同航班复用引导会随归档和历史编辑往返保留，自动复用仍不归档" is being parsed as a normal command line argument.
+所在位置 行:2 字符: 225
++ ... .ts -Force; npm.cmd exec vitest run tests/app/independent-guide.test. ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn "手动指定同... line argument.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+npm warn Unknown cli config "--t". This will stop working in the next major version of npm.
+
+ RUN  v4.1.10 C:/Users/19598/AppData/Local/Temp/autoschedule-guide-baseline-20261226
+
+ ❯ tests/app/independent-guide.test.ts (12 tests | 2 failed) 83ms
+     × 柜台人员兼任仍为零负荷，清空独立再选柜台人可回到兼任 11ms
+     × 手动指定同航班复用引导会随归档和历史编辑往返保留，自动复用仍不归档 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/app/independent-guide.test.ts > 人工独立引导 > 柜台人员兼任仍为零负荷，清空独立再选柜台人可回到兼任
+AssertionError: expected undefined to match object { manualGuideReuse: true, …(3) }
+
+- Expected:
+{
+  "fatiguePoints": 0,
+  "manualGuideReuse": true,
+  "staffId": "p0",
+  "workHours": 0,
+}
+
++ Received:
+undefined
+
+ ❯ tests/app/independent-guide.test.ts:222:7
+    220|         (r) => r.position === "柜台引导"
+    221|       )
+    222|     ).toMatchObject({
+       |       ^
+    223|       manualGuideReuse: true,
+    224|       staffId: "p0",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/app/independent-guide.test.ts > 人工独立引导 > 手动指定同航班复用引导会随归档和历史编辑往返保留，自动复用仍不归档
+AssertionError: expected undefined to match object { staffId: 'p0', …(3) }
+
+- Expected:
+{
+  "fatiguePoints": 0,
+  "manualGuideReuse": true,
+  "staffId": "p0",
+  "workHours": 0,
+}
+
++ Received:
+undefined
+
+ ❯ tests/app/independent-guide.test.ts:243:7
+    241|     expect(
+    242|       archived.find((record) => record.position === "柜台引导")
+    243|     ).toMatchObject({
+       |       ^
+    244|       staffId: "p0",
+    245|       manualGuideReuse: true,
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  13:50:43
+   Duration  2.11s (transform 1.48s, setup 0ms, import 1.72s, tests 83ms, environment 0ms)

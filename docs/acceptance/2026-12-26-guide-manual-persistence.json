@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "taskId": "2026-12-26-guide-manual-persistence",
+  "title": "手动指定的复用引导在保存后保留",
+  "startedFrom": "eac8a2e2f37eb628a6cba566687ed660e217c8c7",
+  "expectation": {
+    "example": "同一航班已有岗位安排甲，排班员把最下面的引导人员手动改为该航班已上岗的乙，然后保存并重新打开该日排班。",
+    "expected": "重新打开后引导仍显示乙；归档和历史编辑保存后再次打开也保留乙。",
+    "unchanged": "自动生成的复用引导仍不单独归档；引导复用不增加工时、疲劳、普通/末班次数或轮岗负荷；独立引导和其他岗位行为保持原样。",
+    "fallback": "人员不存在、状态不允许或原人工硬阻断时沿用现有拒绝与提示；历史记录格式异常时按现有恢复校验处理，不猜测为独立引导。"
+  },
+  "testedVersion": "76f8f73a938a9f22db0b164066d1062c862174b15f7cec3105742b4f85ab71d5",
+  "checks": {
+    "reproduction": {
+      "status": "verified",
+      "reason": "在起始版本 eac8a2e 的临时隔离工作树运行同一回归，手动引导归档记录缺失；当前版本定向测试通过。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-before-fix.txt",
+          "summary": "修复前回归失败，当前手动复用引导历史行是 undefined。",
+          "sha256": "58bce3aff606a57960752d57b400014190db573dc110abaa3814c2353e2ed712"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-targeted-tests.txt",
+          "summary": "修复后13个定向测试文件、186项测试通过。",
+          "sha256": "283c317306f63df161c95313c1d0110d2661744579253b8ef99e265cfa8b0019"
+        }
+      ]
+    },
+    "normalPath": {
+      "status": "verified",
+      "reason": "手动指定后归档、历史编辑恢复和重复保存均保留同一人员及零工作量标记。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-targeted-tests.txt",
+          "summary": "当前归档和历史编辑往返回归通过。",
+          "sha256": "283c317306f63df161c95313c1d0110d2661744579253b8ef99e265cfa8b0019"
+        },
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-commit-verify.txt",
+          "summary": "提交门禁类型、2696项功能、生产构建与21项性能全部通过。",
+          "sha256": "6e534878ab1564742efeab75bf6fb7b1bfd34f9a459f822a46ec50a4f4d8f6db"
+        }
+      ]
+    },
+    "alternatePath": {
+      "status": "verified",
+      "reason": "本地 JSON 恢复、排班结果表和配置历史表均完成 XLSX 字节往返。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-targeted-tests.txt",
+          "summary": "本地状态重启与两类 Excel 导入导出保留手动复用标记。",
+          "sha256": "283c317306f63df161c95313c1d0110d2661744579253b8ef99e265cfa8b0019"
+        }
+      ]
+    },
+    "postProcessing": {
+      "status": "not_applicable",
+      "reason": "该改动只影响历史保存和恢复，不改变生成、补缺、恢复或轮岗阶段；现有手动选择后置刷新由原流程负责。",
+      "evidence": []
+    },
+    "finalGuard": {
+      "status": "not_applicable",
+      "reason": "不改变岗位资格、人员冲突、工作量或最终安全守卫，只在归档历史中保留展示标记。",
+      "evidence": []
+    },
+    "unchanged": {
+      "status": "verified",
+      "reason": "自动复用仍不单独归档；独立引导负荷、普通次数、轮岗与其他统计保持不变。",
+      "evidence": [
+        {
+          "path": "docs/acceptance/evidence/2026-12-26-guide-manual-persistence-targeted-tests.txt",
+          "summary": "独立、自动复用、统计一致性及相关消费者定向回归通过。",
+          "sha256": "283c317306f63df161c95313c1d0110d2661744579253b8ef99e265cfa8b0019"
+        }
+      ]
+    },
+    "finalArtifact": {
+      "status": "unverified",
+      "reason": "自动测试和 Excel 最终文件往返通过，但尚无 owner 的真实页面操作证据，本次未获授权自行打开浏览器验收。",
+      "evidence": []
+    }
+  },
+  "answers": {
+    "originalFailure": "手动复用引导状态为 manual，同时被引导复用工作量过滤排除，导致归档投影完全漏掉该行。起始版本回归在证据文件中失败，修复后定向回归通过。",
+    "laterChanges": "最近工作日筛选也会把新历史行带入跨日负荷和轮岗，我已在同一共享历史筛选处排除 manualGuideReuse。自动复用、独立引导和其他岗位的回归通过。",
+    "finalArtifact": "当前源码归档行带 manualGuideReuse，重开历史排班恢复同一人员，排班结果表与配置历史表字节往返均保留该标记。真实页面操作仍待 owner 验收。"
+  },
+  "review": {
+    "missedScope": "最初先检查了工时和岗位次数，后续查漏发现最近工作日筛选还会影响跨日恢复与轮岗，已补统一排除逻辑和对照回归。两种 Excel 历史入口也分别覆盖。",
+    "rootCause": "归档入口以 assigned 状态作为普通行条件，而同航班复用引导是 manual，且工作量计数主动排除复用引导，两个条件叠加使其从历史中消失。",
+    "earlyDetection": "以后改历史投影时，在改代码前先列出所有保存入口和 history 消费者；用手动、自动、独立三种引导分别跑归档重开、两种 Excel、本地恢复和统计差异测试。"
+  }
+}

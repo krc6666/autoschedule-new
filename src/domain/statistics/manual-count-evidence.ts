@@ -4,7 +4,10 @@ import type {
   ManualCountEvidence,
 } from "../../model";
 import type { SchedulingFacts } from "../shared/scheduling-facts";
-import { isCountedWorkloadAssignment } from "../shared/workload-accounting";
+import {
+  isCountedWorkloadAssignment,
+  isGuideHistoryExcludedFromPositionCounts,
+} from "../shared/workload-accounting";
 import { isGuideAssignment } from "../flights/schedule-position-rules";
 
 export function captureCountBaseline(
@@ -53,7 +56,7 @@ export function monthlyCountRecords(
       (r) =>
         r.date.startsWith(date.slice(0, 7)) &&
         r.date !== activeDate &&
-        r.guideMode !== "independent"
+        !isGuideHistoryExcludedFromPositionCounts(r)
     ),
     ...(activeDate
       ? state.assignments
